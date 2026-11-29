@@ -1,0 +1,525 @@
+<script lang="ts">
+  import { windowManager } from "../../stores/windowManager.svelte";
+  import { wiraSave } from "../../stores/wiraSave.svelte";
+  import BreadboardCanvas from "./BreadboardCanvas.svelte";
+  import ComponentToolbox from "./ComponentToolbox.svelte";
+  import ExperimentArchiveView from "./ExperimentArchiveView.svelte";
+  import {
+    DEFAULT_LOGIC_LAB_STATS,
+    EXPERIMENTS,
+    calculateArcadeScore,
+    createCircuitNode,
+    createSandboxStarterCircuit,
+    evaluateCircuit,
+    submitScoreToBackend,
+    validateExperiment,
+    type Bit,
+    type CircuitNode,
+    type ComponentType,
+    type LogicLabStats,
+    type WireConnection,
+  } from "./logicEngine";
+  import LogicHandbookModal from "./LogicHandbookModal.svelte";
+  import {
+    registerLogicMenuHandler,
+    setLogicMenuArchiveMode,
+  } from "./LogicLabMenuBar.svelte";
+  import LogicToolbar from "./LogicToolbar.svelte";
+  import MissionPanel from "./MissionPanel.svelte";
+  import {
+    playComponentDropSound,
+    playResetWiresSound,
+    playVaultCrackedSound,
+  } from "./retroSound";
+  import SmartTipsCarousel from "./SmartTipsCarousel.svelte";
+  import VaultSolvedModal from "./VaultSolvedModal.svelte";
+
+  let { windowId, appId }: { windowId: string; appId: string } = $props();
+
+  function generateGuestName(): string {
+    const num = Math.floor(1000 + Math.random() * 9000);
+    return `GUEST-${num}`;
+  }
+
+  const fallbackStats: LogicLabStats = {
+    ...DEFAULT_LOGIC_LAB_STATS,
+    callSign: generateGuestName(),
+  };
+
+  const savedStats = wiraSave.getPreference<LogicLabStats>(
+    "logicLabStats",
+    fallbackStats,
+  );
+
+  let stats = $state<LogicLabStats>({
+    callSign: savedStats?.callSign?.trim() || fallbackStats.callSign,
+    solvedExperiments: Array.isArray(savedStats?.solvedExperiments)
+      ? [...savedStats.solvedExperiments]
+      : [],
+    bestScores: savedStats?.bestScores ? { ...savedStats.bestScores } : {},
+    arcadeHistory: Array.isArray(savedStats?.arcadeHistory)
+      ? [...savedStats.arcadeHistory]
+      : [],
+  });
+
+  let viewMode = $state<"archive" | "puzzle" | "sandbox">("archive");
+  let activeExperimentId = $state<number>(1);
+  let nodes = $state<CircuitNode[]>(
+    structuredClone(EXPERIMENTS[0].initialNodes),
+  );
+  let wires = $state<WireConnection[]>(
+    structuredClone(EXPERIMENTS[0].initialWires),
+  );
+  let isRunning = $state<boolean>(true);
+  let elapsedSeconds = $state<number>(0);
+  let selectedNodeId = $state<string | null>(null);
+  let isHandbookOpen = $state<boolean>(false);
+  let showExitConfirm = $state<boolean>(false);
+  let oscilloscopeHistory = $state<
+    Array<{ clk: Bit; out: Bit; highCount: number }>
+  >([]);
+
+  let victoryState = $state<{
+    isOpen: boolean;
+    scoreBreakdown: {
+      basePoints: number;
+      wireBonus: number;
+      timeBonus: number;
+      totalScore: number;
+    };
+    elapsedSeconds: number;
+    wireCount: number;
+  }>({
+    isOpen: false,
+    scoreBreakdown: {
+      basePoints: 1000,
+      wireBonus: 0,
+      timeBonus: 0,
+      totalScore: 1000,
+    },
+    elapsedSeconds: 0,
+    wireCount: 0,
+  });
+
+  let activeExperiment = $derived(
+    EXPERIMENTS.find((e) => e.id === activeExperimentId) ?? EXPERIMENTS[0],
+  );
+
+  let hasNextExperiment = $derived(
+    EXPERIMENTS.some((e) => e.id === activeExperimentId + 1),
+  );
+
+  let totalScore = $derived(
+    Object.values(stats.bestScores).reduce((sum, val) => sum + val, 0),
+  );
+
+  let evaluation = $derived(evaluateCircuit(nodes, wires));
+
+  let validation = $derived(validateExperiment(nodes, wires, activeExperiment));
+
+  $effect(() => {
+    setLogicMenuArchiveMode(windowId, viewMode === "archive");
+  });
+
+  function persistStats(next: LogicLabStats) {
+    stats = next;
+    wiraSave.setPreference("logicLabStats", next);
+  }
+
+  function loadExperiment(expId: number) {
+    const found = EXPERIMENTS.find((e) => e.id === expId) ?? EXPERIMENTS[0];
+    activeExperimentId = found.id;
+    nodes = structuredClone(found.initialNodes);
+    wires = structuredClone(found.initialWires);
+    elapsedSeconds = 0;
+    selectedNodeId = null;
+    isRunning = true;
+    victoryState.isOpen = false;
+    viewMode = "puzzle";
+  }
+
+  function enterSandboxMode(useStarterPreset = true) {
+    viewMode = "sandbox";
+    selectedNodeId = null;
+    victoryState.isOpen = false;
+    isRunning = true;
+    if (useStarterPreset) {
+      const starter = createSandboxStarterCircuit();
+      nodes = starter.nodes;
+      wires = starter.wires;
+    } else {
+      nodes = [];
+      wires = [];
+    }
+  }
+
+  function handleSwitchViewMode(nextMode: "archive" | "puzzle" | "sandbox") {
+    if (nextMode === "archive") {
+      viewMode = "archive";
+      victoryState.isOpen = false;
+    } else if (nextMode === "puzzle") {
+      loadExperiment(activeExperimentId);
+    } else {
+      enterSandboxMode(true);
+    }
+  }
+
+  function handleToggleSwitch(nodeId: string) {
+    nodes = nodes.map((n) => {
+      if (n.id === nodeId && (n.type === "SWITCH" || n.type === "CLOCK")) {
+        return { ...n, state: n.state === 1 ? 0 : 1 };
+      }
+      return n;
+    });
+  }
+
+  function handleMoveNode(nodeId: string, x: number, y: number) {
+    nodes = nodes.map((n) => (n.id === nodeId ? { ...n, x, y } : n));
+  }
+
+  function handleDeleteNode(nodeId: string) {
+    const target = nodes.find((n) => n.id === nodeId);
+    if (!target || target.locked) return;
+    nodes = nodes.filter((n) => n.id !== nodeId);
+    wires = wires.filter(
+      (w) => w.fromNodeId !== nodeId && w.toNodeId !== nodeId,
+    );
+    if (selectedNodeId === nodeId) selectedNodeId = null;
+  }
+
+  function handleAddWire(
+    fromNodeId: string,
+    fromPinIndex: number,
+    toNodeId: string,
+    toPinIndex: number,
+  ) {
+    const filtered = wires.filter(
+      (w) => !(w.toNodeId === toNodeId && w.toPinIndex === toPinIndex),
+    );
+    const newWire: WireConnection = {
+      id: `wire-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      fromNodeId,
+      fromPinIndex,
+      toNodeId,
+      toPinIndex,
+    };
+    wires = [...filtered, newWire];
+  }
+
+  function handleDeleteWire(wireId: string) {
+    wires = wires.filter((w) => w.id !== wireId);
+    playResetWiresSound();
+  }
+
+  function handleResetWires() {
+    wires = [];
+    playResetWiresSound();
+  }
+
+  function handleAddComponent(
+    type: ComponentType,
+    customX?: number,
+    customY?: number,
+  ) {
+    const countOfType = nodes.filter((n) => n.type === type).length + 1;
+    const spawnX = customX ?? 192 + ((nodes.length * 24) % 160);
+    const spawnY = customY ?? 96 + ((nodes.length * 24) % 160);
+    const newNode = createCircuitNode(type, spawnX, spawnY, countOfType);
+    nodes = [...nodes, newNode];
+    selectedNodeId = newNode.id;
+    playComponentDropSound();
+  }
+
+  function handleVerifyLevel() {
+    if (!validation.isSolved) return;
+
+    const breakdown = calculateArcadeScore(
+      activeExperiment.basePoints,
+      elapsedSeconds,
+      wires.length,
+      activeExperiment.parWires,
+    );
+
+    const prevBest = stats.bestScores[activeExperiment.id] ?? 0;
+    const nextBestScores = {
+      ...stats.bestScores,
+      [activeExperiment.id]: Math.max(prevBest, breakdown.totalScore),
+    };
+
+    const nextSolved = stats.solvedExperiments.includes(activeExperiment.id)
+      ? stats.solvedExperiments
+      : [...stats.solvedExperiments, activeExperiment.id];
+
+    persistStats({
+      ...stats,
+      solvedExperiments: nextSolved,
+      bestScores: nextBestScores,
+      arcadeHistory: [
+        {
+          id: `run-${Date.now()}`,
+          callSign: stats.callSign,
+          experimentId: activeExperiment.id,
+          score: breakdown.totalScore,
+          elapsedSeconds,
+          wireCount: wires.length,
+          timestamp: Date.now(),
+        },
+        ...stats.arcadeHistory,
+      ],
+    });
+
+    // Aktifkan pemanggilan di bawah ini saat backend Express.js sudah siap:
+    // void submitScoreToBackend({
+    // 	playerName: stats.callSign,
+    // 	appId: 'logic-lab',
+    // 	experimentId: activeExperiment.id,
+    // 	elapsedSeconds,
+    // 	wireCount: wires.length,
+    // 	clientCalculatedScore: breakdown.totalScore
+    // });
+    void submitScoreToBackend;
+
+    playVaultCrackedSound();
+    victoryState = {
+      isOpen: true,
+      scoreBreakdown: breakdown,
+      elapsedSeconds,
+      wireCount: wires.length,
+    };
+  }
+
+  function handleSaveCallSign(nextName: string) {
+    persistStats({
+      ...stats,
+      callSign: nextName,
+    });
+  }
+
+  function handleNextExperiment() {
+    const nextId = activeExperimentId + 1;
+    if (EXPERIMENTS.some((e) => e.id === nextId)) {
+      loadExperiment(nextId);
+    } else {
+      victoryState.isOpen = false;
+      viewMode = "archive";
+    }
+  }
+
+  $effect(() => {
+    if (!isRunning) return;
+
+    const interval = setInterval(() => {
+      if (viewMode === "puzzle" && !victoryState.isOpen) {
+        elapsedSeconds += 1;
+      }
+
+      if (viewMode === "sandbox") {
+        const hasClock = nodes.some((n) => n.type === "CLOCK");
+        if (hasClock) {
+          nodes = nodes.map((n) =>
+            n.type === "CLOCK" ? { ...n, state: n.state === 1 ? 0 : 1 } : n,
+          );
+        }
+
+        const firstClock = nodes.find((n) => n.type === "CLOCK");
+        const firstBulb = nodes.find((n) => n.type === "BULB");
+        const clkBit: Bit = firstClock
+          ? (evaluation.nodeOutputs[firstClock.id] ?? 0)
+          : 0;
+        const outBit: Bit = firstBulb
+          ? (evaluation.nodeOutputs[firstBulb.id] ?? 0)
+          : 0;
+
+        oscilloscopeHistory = [
+          ...oscilloscopeHistory.slice(-30),
+          { clk: clkBit, out: outBit, highCount: evaluation.highWireCount },
+        ];
+      }
+    }, 1000);
+
+    return () => clearInterval(interval);
+  });
+
+  $effect(() => {
+    return registerLogicMenuHandler(windowId, (action) => {
+      if (action === "open-archive") {
+        viewMode = "archive";
+      } else if (action === "open-sandbox") {
+        enterSandboxMode(false);
+      } else if (action === "reset-wires") {
+        if (viewMode !== "archive") handleResetWires();
+      } else if (action === "reset-experiment") {
+        if (viewMode === "puzzle") loadExperiment(activeExperimentId);
+        else if (viewMode === "sandbox") enterSandboxMode(true);
+      } else if (action === "run-sim") {
+        if (viewMode !== "archive") isRunning = true;
+      } else if (action === "pause-sim") {
+        if (viewMode !== "archive") isRunning = false;
+      } else if (action === "open-handbook") {
+        isHandbookOpen = true;
+      } else if (action === "request-exit") {
+        showExitConfirm = true;
+      }
+    });
+  });
+</script>
+
+<div
+  class="relative flex flex-col h-full bg-[#ECE9D8] text-black overflow-hidden"
+  data-testid="logic-lab-app"
+  data-app-id={appId}
+>
+  <!-- Toolbar Utama -->
+  <LogicToolbar
+    {viewMode}
+    {isRunning}
+    {totalScore}
+    {elapsedSeconds}
+    onStartSimulation={() => (isRunning = true)}
+    onPauseSimulation={() => (isRunning = false)}
+    onResetWires={handleResetWires}
+    onClearCanvas={() => {
+      nodes = [];
+      wires = [];
+    }}
+    onSwitchViewMode={handleSwitchViewMode}
+    onOpenHandbook={() => (isHandbookOpen = true)}
+  />
+
+  <!-- Area Konten Utama -->
+  {#if viewMode === "archive"}
+    <div class="flex-1 overflow-hidden">
+      <ExperimentArchiveView
+        experiments={EXPERIMENTS}
+        {stats}
+        onSelectExperiment={loadExperiment}
+        onLaunchSandbox={() => enterSandboxMode(true)}
+        onOpenHandbook={() => (isHandbookOpen = true)}
+      />
+    </div>
+  {:else}
+    <div
+      class="flex-1 flex flex-col md:flex-row gap-3 p-3 overflow-y-auto md:overflow-hidden"
+    >
+      <!-- Panel Kiri: Toolbox Komponen -->
+      <div
+        class="w-full md:w-[190px] shrink-0 max-h-40 md:max-h-none overflow-hidden"
+      >
+        <ComponentToolbox
+          mode={viewMode}
+          onAddComponent={(type) => handleAddComponent(type)}
+        />
+      </div>
+
+      <!-- Panel Tengah: Breadboard Canvas -->
+      <div class="flex-1 min-w-0 min-h-[280px] md:min-h-0 overflow-hidden">
+        <BreadboardCanvas
+          {nodes}
+          {wires}
+          {evaluation}
+          {isRunning}
+          mode={viewMode}
+          fileName={viewMode === "sandbox"
+            ? "Untitled_Circuit.ckt"
+            : activeExperiment.fileName}
+          {selectedNodeId}
+          {oscilloscopeHistory}
+          onToggleSwitch={handleToggleSwitch}
+          onMoveNode={handleMoveNode}
+          onDeleteNode={handleDeleteNode}
+          onAddWire={handleAddWire}
+          onDeleteWire={handleDeleteWire}
+          onDropNewComponent={(type, x, y) => handleAddComponent(type, x, y)}
+          onSelectNode={(id) => (selectedNodeId = id)}
+        />
+      </div>
+
+      <!-- Panel Kanan: Mission Briefing (Hanya di Puzzle Mode) -->
+      {#if viewMode === "puzzle"}
+        <div
+          class="w-full md:w-[260px] shrink-0 max-h-60 md:max-h-none overflow-hidden"
+        >
+          <MissionPanel
+            experiment={activeExperiment}
+            {validation}
+            wireCount={wires.length}
+            onVerifyLevel={handleVerifyLevel}
+          />
+        </div>
+      {/if}
+    </div>
+  {/if}
+
+  <!-- Bar Bawah: Smart Tips Carousel -->
+  <SmartTipsCarousel nodeCount={nodes.length} wireCount={wires.length} />
+
+  <!-- Modal Panduan Logic Gates 101 -->
+  <LogicHandbookModal
+    isOpen={isHandbookOpen}
+    onClose={() => (isHandbookOpen = false)}
+  />
+
+  <!-- Modal Kemenangan Vault Cracked -->
+  <VaultSolvedModal
+    isOpen={victoryState.isOpen}
+    experiment={activeExperiment}
+    scoreBreakdown={victoryState.scoreBreakdown}
+    elapsedSeconds={victoryState.elapsedSeconds}
+    wireCount={victoryState.wireCount}
+    callSign={stats.callSign}
+    {hasNextExperiment}
+    onSaveCallSign={handleSaveCallSign}
+    onBackToLab={() => {
+      victoryState.isOpen = false;
+      viewMode = "archive";
+    }}
+    onNextExperiment={handleNextExperiment}
+  />
+
+  <!-- Dialog Konfirmasi Keluar ala Windows XP -->
+  {#if showExitConfirm}
+    <div
+      class="absolute inset-0 z-50 flex items-center justify-center bg-black/45 p-4"
+    >
+      <div
+        class="w-full max-w-[360px] bg-[#ECE9D8] border-2 border-[#0055EA] shadow-2xl text-black"
+      >
+        <div
+          class="flex items-center justify-between px-3 py-1 bg-gradient-to-r from-[#0055EA] to-[#3E80ED] text-white text-xs font-bold"
+        >
+          <span>Exit LogicLab.exe</span>
+          <button
+            type="button"
+            onclick={() => (showExitConfirm = false)}
+            class="w-4 h-4 bg-red-600 text-white text-[10px] font-bold flex items-center justify-center cursor-pointer"
+          >
+            ×
+          </button>
+        </div>
+        <div class="p-4 flex items-start gap-3 text-xs">
+          <div class="text-2xl leading-none">⚠️</div>
+          <p class="leading-relaxed">
+            Are you sure you want to exit <strong>LogicLab.exe</strong>? Any
+            unsaved wire connections will be lost.
+          </p>
+        </div>
+        <div class="flex justify-center gap-2 pb-3">
+          <button
+            type="button"
+            onclick={() => windowManager.closeWindow(windowId)}
+            class="px-4 py-1 text-xs font-bold bg-[#ECE9D8] hover:bg-gray-200 border-2 border-[#0055EA] cursor-pointer"
+          >
+            Yes, Exit
+          </button>
+          <button
+            type="button"
+            onclick={() => (showExitConfirm = false)}
+            class="px-4 py-1 text-xs font-bold bg-[#ECE9D8] hover:bg-gray-200 border-2 border-white border-b-gray-600 border-r-gray-600 cursor-pointer"
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  {/if}
+</div>

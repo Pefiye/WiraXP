@@ -8,6 +8,8 @@ import RegexDetectiveApp from '$lib/apps/regex-detective/RegexDetectiveApp.svelt
 import RegexDetectiveMenuBar from '$lib/apps/regex-detective/RegexDetectiveMenuBar.svelte';
 import type { AppDefinition, DesktopIconPosition, DesktopIconSize } from '$lib/types/os';
 import { computeDefaultIconPositions } from '$lib/utils/geometry';
+import LogicLabApp from './logic-lab/LogicLabApp.svelte';
+import LogicLabMenuBar from './logic-lab/LogicLabMenuBar.svelte';
 
 const SEEDED_APPS: AppDefinition[] = [
 	{
@@ -110,6 +112,22 @@ const SEEDED_APPS: AppDefinition[] = [
 		defaultHeight: 640,
 		minWidth: 720,
 		minHeight: 520,
+		singleton: true,
+		showOnDesktop: true,
+		showInStartMenu: true
+	},
+	{
+		appId: 'logic-lab',
+		title: 'LogicLab.exe',
+		desktopLabel: 'LogicLab.exe',
+		iconText: 'LGC',
+		iconName: 'cpu-fill',
+		component: LogicLabApp,
+		menuBarComponent: LogicLabMenuBar,
+		defaultWidth: 880,
+		defaultHeight: 560,
+		minWidth: 680,
+		minHeight: 460,
 		singleton: true,
 		showOnDesktop: true,
 		showInStartMenu: true
