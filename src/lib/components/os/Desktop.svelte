@@ -77,7 +77,7 @@
 			iconName: 'window-plus',
 			dividerAfter: true,
 			action: () => {
-				const targetApp = getAppById('test-window') ?? getRegisteredApps()[0];
+				const targetApp = getRegisteredApps()[0];
 				if (targetApp) {
 					windowManager.openWindow(targetApp);
 				}

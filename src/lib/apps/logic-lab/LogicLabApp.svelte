@@ -77,6 +77,8 @@
   let clipboardNode = $state<CircuitNode | null>(null);
   let isHandbookOpen = $state<boolean>(false);
   let showExitConfirm = $state<boolean>(false);
+  let isToolboxCollapsed = $state<boolean>(false);
+  let isMissionCollapsed = $state<boolean>(false);
   let oscilloscopeHistory = $state<
     Array<{ clk: Bit; out: Bit; highCount: number }>
   >([]);
@@ -475,20 +477,44 @@
     </div>
   {:else}
     <div
-      class="flex-1 flex flex-col md:flex-row gap-3 p-3 overflow-y-auto md:overflow-hidden"
+      class="flex-1 flex flex-col md:flex-row gap-2.5 p-2.5 overflow-y-auto md:overflow-hidden min-h-0"
     >
-      <!-- Panel Kiri: Toolbox Komponen -->
-      <div
-        class="w-full md:w-[190px] shrink-0 max-h-40 md:max-h-none overflow-hidden"
-      >
-        <ComponentToolbox
-          mode={viewMode}
-          onAddComponent={(type) => handleAddComponent(type)}
-        />
-      </div>
+      <!-- Panel Kiri: Toolbox Komponen (Collapsible) -->
+      {#if !isToolboxCollapsed}
+        <div
+          class="w-full md:w-[190px] shrink-0 max-h-[200px] md:max-h-none overflow-hidden"
+        >
+          <ComponentToolbox
+            mode={viewMode}
+            onAddComponent={(type) => handleAddComponent(type)}
+            onToggleCollapse={() => (isToolboxCollapsed = true)}
+          />
+        </div>
+      {:else}
+        <!-- Collapsed Toolbox (Slim XP Bar) -->
+        <button
+          type="button"
+          onclick={() => (isToolboxCollapsed = false)}
+          class="hidden md:flex flex-col items-center py-2 px-1 bg-[#ECE9D8] border-2 border-white border-b-gray-600 border-r-gray-600 hover:bg-white/80 active:bg-[#D4D0C8] w-7 shrink-0 cursor-pointer shadow-2xs"
+          title="Expand Component Toolbox"
+        >
+          <span class="text-[#0055EA] font-bold text-xs" aria-hidden="true">»</span>
+          <span class="writing-vertical-lr text-[#003399] font-bold text-[10px] tracking-wider mt-4">
+            TOOLBOX
+          </span>
+        </button>
+        <button
+          type="button"
+          onclick={() => (isToolboxCollapsed = false)}
+          class="md:hidden flex items-center justify-between px-2.5 py-1 bg-gradient-to-r from-[#0055EA] to-[#3E80ED] text-white text-[11px] font-bold cursor-pointer"
+        >
+          <span>Logic Gates Toolbox</span>
+          <span>▼ Expand</span>
+        </button>
+      {/if}
 
       <!-- Panel Tengah: Breadboard Canvas -->
-      <div class="flex-1 min-w-0 min-h-[280px] md:min-h-0 overflow-hidden">
+      <div class="flex-1 min-w-0 min-h-[300px] md:min-h-0 overflow-hidden">
         <BreadboardCanvas
           {nodes}
           {wires}
@@ -510,18 +536,42 @@
         />
       </div>
 
-      <!-- Panel Kanan: Mission Briefing (Hanya di Puzzle Mode) -->
+      <!-- Panel Kanan: Mission Briefing (Hanya di Puzzle Mode, Collapsible) -->
       {#if viewMode === "puzzle"}
-        <div
-          class="w-full md:w-[260px] shrink-0 max-h-60 md:max-h-none overflow-hidden"
-        >
-          <MissionPanel
-            experiment={activeExperiment}
-            {validation}
-            wireCount={wires.length}
-            onVerifyLevel={handleVerifyLevel}
-          />
-        </div>
+        {#if !isMissionCollapsed}
+          <div
+            class="w-full md:w-[260px] shrink-0 max-h-[220px] md:max-h-none overflow-hidden"
+          >
+            <MissionPanel
+              experiment={activeExperiment}
+              {validation}
+              wireCount={wires.length}
+              onVerifyLevel={handleVerifyLevel}
+              onToggleCollapse={() => (isMissionCollapsed = true)}
+            />
+          </div>
+        {:else}
+          <!-- Collapsed Mission Briefing (Slim XP Bar) -->
+          <button
+            type="button"
+            onclick={() => (isMissionCollapsed = false)}
+            class="hidden md:flex flex-col items-center py-2 px-1 bg-[#ECE9D8] border-2 border-white border-b-gray-600 border-r-gray-600 hover:bg-white/80 active:bg-[#D4D0C8] w-7 shrink-0 cursor-pointer shadow-2xs"
+            title="Expand Mission Briefing"
+          >
+            <span class="text-[#0055EA] font-bold text-xs" aria-hidden="true">«</span>
+            <span class="writing-vertical-lr text-[#003399] font-bold text-[10px] tracking-wider mt-4">
+              MISSION
+            </span>
+          </button>
+          <button
+            type="button"
+            onclick={() => (isMissionCollapsed = false)}
+            class="md:hidden flex items-center justify-between px-2.5 py-1 bg-gradient-to-r from-[#0055EA] to-[#3E80ED] text-white text-[11px] font-bold cursor-pointer"
+          >
+            <span>Mission Briefing</span>
+            <span>▲ Expand</span>
+          </button>
+        {/if}
       {/if}
     </div>
   {/if}
@@ -597,3 +647,9 @@
     </div>
   {/if}
 </div>
+
+<style>
+  .writing-vertical-lr {
+    writing-mode: vertical-lr;
+  }
+</style>

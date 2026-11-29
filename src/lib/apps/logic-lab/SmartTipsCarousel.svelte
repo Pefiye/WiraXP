@@ -34,7 +34,7 @@
     <button
       type="button"
       onclick={prevTip}
-      class="px-1.5 py-0.2 bg-white border border-gray-400 hover:bg-blue-50 font-mono font-bold cursor-pointer"
+      class="px-1.5 py-0.2 bg-white border border-gray-400 hover:bg-blue-50 font-mono font-bold cursor-pointer shrink-0"
       title="Tip Sebelumnya"
     >
       &lt;
@@ -43,7 +43,7 @@
     <button
       type="button"
       onclick={nextTip}
-      class="px-1.5 py-0.2 bg-white border border-gray-400 hover:bg-blue-50 font-mono font-bold cursor-pointer"
+      class="px-1.5 py-0.2 bg-white border border-gray-400 hover:bg-blue-50 font-mono font-bold cursor-pointer shrink-0"
       title="Tip Berikutnya"
     >
       &gt;

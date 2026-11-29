@@ -101,11 +101,11 @@
     </div>
 
     <div
-      class="relative w-full max-w-[480px] bg-[#ECE9D8] border-2 border-[#0055EA] shadow-2xl text-black modal-bounce-in"
+      class="relative w-full max-w-[480px] max-h-[92%] flex flex-col bg-[#ECE9D8] border-2 border-[#0055EA] shadow-2xl text-black modal-bounce-in"
     >
       <!-- Title Bar XP -->
       <div
-        class="flex items-center justify-between px-3 py-1.5 bg-gradient-to-r from-[#0055EA] to-[#3E80ED] text-white text-xs font-bold"
+        class="flex items-center justify-between px-3 py-1.5 bg-gradient-to-r from-[#0055EA] to-[#3E80ED] text-white text-xs font-bold shrink-0"
       >
         <span><XpIcon name="lightning" class="inline w-3 h-3" /> Experiment Completed - Vault Cracked!</span>
         <button
@@ -120,7 +120,7 @@
 
       <!-- Pita Perayaan (Celebration Ribbon) -->
       <div
-        class="ribbon-unfold bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 border-b-2 border-amber-700 py-1 px-3 text-center shadow-xs"
+        class="ribbon-unfold bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 border-b-2 border-amber-700 py-1 px-3 text-center shadow-xs shrink-0"
       >
         <span
           class="font-mono font-black text-[11px] tracking-[0.2em] text-amber-950 uppercase"
@@ -129,7 +129,7 @@
         </span>
       </div>
 
-      <div class="p-4 space-y-4">
+      <div class="p-3 sm:p-4 space-y-3 sm:space-y-4 overflow-y-auto">
         <!-- Visual Brankas Terbuka & Hantaman Stempel CIRCUIT VERIFIED -->
         <div
           class="relative flex items-center justify-between gap-2 bg-gradient-to-r from-white to-emerald-50 border-2 border-gray-400 p-3 overflow-hidden"

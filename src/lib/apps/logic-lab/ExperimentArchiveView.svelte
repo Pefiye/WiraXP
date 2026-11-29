@@ -21,6 +21,10 @@
   let searchQuery = $state("");
   let statusFilter = $state<"all" | "solved" | "unlocked">("all");
 
+  let isSidebarCollapsed = $state(false);
+  let isProfileOpen = $state(true);
+  let isQuickLinksOpen = $state(true);
+
   let totalScore = $derived(
     Object.values(stats.bestScores).reduce((acc, val) => acc + val, 0),
   );
@@ -70,11 +74,22 @@
   class="flex flex-col h-full bg-[#ECE9D8] overflow-hidden select-none"
   data-testid="experiment-archive-view"
 >
-  <!-- Address Bar & Search Engine Windows XP Explorer -->
+  <!-- Address Bar & Explorer Toolbar Windows XP -->
   <div
-    class="flex flex-wrap items-center gap-2.5 px-4 py-2 bg-[#ECE9D8] border-b border-gray-400 text-[11px]"
+    class="flex flex-wrap items-center gap-2 px-3 py-1.5 bg-[#ECE9D8] border-b border-gray-400 text-[11px]"
   >
-    <div class="flex items-center gap-1.5 flex-1 min-w-[200px]">
+    <!-- Toggle Task Pane (Windows XP Explorer Folders/Tasks button) -->
+    <button
+      type="button"
+      onclick={() => (isSidebarCollapsed = !isSidebarCollapsed)}
+      class="px-2 py-0.5 bg-[#ECE9D8] hover:bg-white/80 active:bg-[#D4D0C8] border-2 border-white border-b-gray-600 border-r-gray-600 active:border-t-gray-600 active:border-l-gray-600 text-[#003399] font-bold text-[11px] flex items-center gap-1 cursor-pointer shrink-0"
+      title={isSidebarCollapsed ? "Show Task Pane" : "Hide Task Pane"}
+    >
+      <XpIcon name="layout-sidebar" class="inline w-3.5 h-3.5" />
+      <span class="hidden sm:inline">{isSidebarCollapsed ? "Show Tasks" : "Hide Tasks"}</span>
+    </button>
+
+    <div class="flex items-center gap-1.5 flex-1 min-w-[180px]">
       <span class="text-gray-600 font-bold shrink-0">Address</span>
       <div
         class="flex-1 px-2.5 py-0.5 bg-white border border-[#7F9DB9] font-mono text-slate-800 truncate"
@@ -85,14 +100,14 @@
 
     <!-- Search Engine Kasus -->
     <div
-      class="flex items-center gap-1.5 bg-white border border-[#7F9DB9] px-2.5 py-0.5 w-full sm:w-64"
+      class="flex items-center gap-1.5 bg-white border border-[#7F9DB9] px-2.5 py-0.5 w-full sm:w-60 md:w-64"
     >
       <span class="text-gray-500 text-xs"><XpIcon name="search" class="inline w-3 h-3" /></span>
       <input
         type="text"
         data-testid="archive-search-input"
         bind:value={searchQuery}
-        placeholder="Cari kasus / gate (NAND, MUX, Boss)..."
+        placeholder="Cari kasus / gate (NAND, MUX)..."
         class="w-full text-[11px] bg-transparent text-slate-900 focus:outline-none"
       />
       {#if searchQuery}
@@ -108,118 +123,154 @@
     </div>
   </div>
 
-  <!-- Konten 2 Kolom dengan Ruang Napas Lebih Lega -->
+  <!-- Konten Utama 2 Kolom Responsif -->
   <div
-    class="flex-1 flex flex-col md:flex-row gap-4 p-4 overflow-y-auto md:overflow-hidden"
+    class="flex-1 flex flex-col md:flex-row gap-3 p-3 overflow-y-auto md:overflow-hidden min-h-0"
   >
-    <!-- Task Pane Kiri -->
-    <div
-      class="w-full md:w-[240px] shrink-0 bg-gradient-to-b from-[#7BA2E7] to-[#6375D6] p-3 flex flex-col gap-3 md:overflow-y-auto border border-[#003399]"
-    >
-      <!-- Kartu 1: Lab Technician Profile -->
+    <!-- Task Pane Kiri (Windows XP Luna Blue Common Tasks) -->
+    {#if !isSidebarCollapsed}
       <div
-        class="bg-[#D6DFF7] border border-white rounded-t-sm overflow-hidden shadow-xs"
+        class="w-full md:w-[240px] shrink-0 bg-gradient-to-b from-[#7BA2E7] to-[#6375D6] p-2.5 flex flex-col gap-2.5 md:overflow-y-auto border border-[#003399]"
       >
+        <!-- Kartu 1: Lab Technician Profile -->
         <div
-          class="px-2.5 py-1 bg-gradient-to-r from-[#0055EA] to-[#2B72E8] text-white font-bold text-[11px]"
+          class="bg-[#D6DFF7] border border-white rounded-t-sm overflow-hidden shadow-xs"
         >
-          Lab Technician Profile
-        </div>
-        <div class="p-2.5 text-[11px] text-slate-900 space-y-1.5">
-          <div class="flex items-center gap-2">
-            <div
-              class="w-8 h-8 shrink-0 bg-[#0F172A] text-[#00FF66] border border-slate-500 flex items-center justify-center font-mono font-bold text-xs"
+          <div
+            class="px-2.5 py-1 bg-gradient-to-r from-[#0055EA] to-[#2B72E8] text-white font-bold text-[11px] flex items-center justify-between"
+          >
+            <span>Lab Technician Profile</span>
+            <button
+              type="button"
+              onclick={() => (isProfileOpen = !isProfileOpen)}
+              class="w-4 h-4 text-white hover:text-amber-200 text-[10px] font-bold flex items-center justify-center cursor-pointer"
+              title={isProfileOpen ? "Minimize section" : "Expand section"}
             >
-              IC
-            </div>
-            <div class="min-w-0">
-              <div class="text-[10px] text-slate-600">Technician on Duty:</div>
-              <div class="font-bold font-mono text-xs text-[#003399] truncate">
-                {stats.callSign}
+              {isProfileOpen ? "▲" : "▼"}
+            </button>
+          </div>
+          {#if isProfileOpen}
+            <div class="p-2.5 text-[11px] text-slate-900 space-y-1.5">
+              <div class="flex items-center gap-2">
+                <div
+                  class="w-8 h-8 shrink-0 bg-[#0F172A] text-[#00FF66] border border-slate-500 flex items-center justify-center font-mono font-bold text-xs"
+                >
+                  IC
+                </div>
+                <div class="min-w-0">
+                  <div class="text-[10px] text-slate-600">Technician on Duty:</div>
+                  <div class="font-bold font-mono text-xs text-[#003399] truncate">
+                    {stats.callSign}
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-1 border-t border-blue-200 space-y-1">
+                <div class="flex justify-between">
+                  <span>Total Logic Score:</span>
+                  <strong class="font-mono text-emerald-800"
+                    >{totalScore.toLocaleString()} pts</strong
+                  >
+                </div>
+                <div class="flex justify-between">
+                  <span>Circuits Solved:</span>
+                  <strong
+                    >{stats.solvedExperiments.length} / {experiments.length}</strong
+                  >
+                </div>
+              </div>
+
+              <div class="w-full h-2.5 bg-white border border-blue-400 p-0.5">
+                <div
+                  class="h-full bg-[#388E3C] transition-all duration-300"
+                  style="width: {progressPercent}%;"
+                ></div>
+              </div>
+              <div
+                class="flex justify-between text-[9.5px] font-mono text-slate-700"
+              >
+                <span>{progressPercent}% complete</span>
+                <span>LEVEL {currentLevelBadge}</span>
               </div>
             </div>
-          </div>
-
-          <div class="pt-1 border-t border-blue-200 space-y-1">
-            <div class="flex justify-between">
-              <span>Total Logic Score:</span>
-              <strong class="font-mono text-emerald-800"
-                >{totalScore.toLocaleString()} pts</strong
-              >
-            </div>
-            <div class="flex justify-between">
-              <span>Circuits Solved:</span>
-              <strong
-                >{stats.solvedExperiments.length} / {experiments.length}</strong
-              >
-            </div>
-          </div>
-
-          <div class="w-full h-2.5 bg-white border border-blue-400 p-0.5">
-            <div
-              class="h-full bg-[#388E3C] transition-all duration-300"
-              style="width: {progressPercent}%;"
-            ></div>
-          </div>
-          <div
-            class="flex justify-between text-[9.5px] font-mono text-slate-700"
-          >
-            <span>{progressPercent}% complete</span>
-            <span>LEVEL {currentLevelBadge}</span>
-          </div>
+          {/if}
         </div>
-      </div>
 
-      <!-- Kartu 2: Quick Links -->
-      <div
-        class="bg-[#D6DFF7] border border-white rounded-t-sm overflow-hidden shadow-xs"
-      >
+        <!-- Kartu 2: Quick Links -->
         <div
-          class="px-2.5 py-1 bg-gradient-to-r from-[#0055EA] to-[#2B72E8] text-white font-bold text-[11px]"
+          class="bg-[#D6DFF7] border border-white rounded-t-sm overflow-hidden shadow-xs"
         >
-          Quick Links & Lab Tools
-        </div>
-        <div class="p-2.5 space-y-2">
-          <button
-            type="button"
-            onclick={onLaunchSandbox}
-            class="w-full py-1.5 px-2.5 text-left text-[11px] font-bold bg-white hover:bg-blue-50 text-[#003399] border border-blue-400 shadow-2xs cursor-pointer flex items-center justify-between"
+          <div
+            class="px-2.5 py-1 bg-gradient-to-r from-[#0055EA] to-[#2B72E8] text-white font-bold text-[11px] flex items-center justify-between"
           >
-            <span><XpIcon name="beaker" class="inline w-3 h-3" /> Launch Freeplay Sandbox</span>
-            <span>→</span>
-          </button>
+            <span>Quick Links & Lab Tools</span>
+            <button
+              type="button"
+              onclick={() => (isQuickLinksOpen = !isQuickLinksOpen)}
+              class="w-4 h-4 text-white hover:text-amber-200 text-[10px] font-bold flex items-center justify-center cursor-pointer"
+              title={isQuickLinksOpen ? "Minimize section" : "Expand section"}
+            >
+              {isQuickLinksOpen ? "▲" : "▼"}
+            </button>
+          </div>
+          {#if isQuickLinksOpen}
+            <div class="p-2.5 space-y-2">
+              <button
+                type="button"
+                onclick={onLaunchSandbox}
+                class="w-full py-1.5 px-2.5 text-left text-[11px] font-bold bg-white hover:bg-blue-50 text-[#003399] border border-blue-400 shadow-2xs cursor-pointer flex items-center justify-between"
+              >
+                <span><XpIcon name="beaker" class="inline w-3 h-3" /> Launch Sandbox</span>
+                <span>→</span>
+              </button>
 
-          <button
-            type="button"
-            onclick={onOpenHandbook}
-            class="w-full py-1.5 px-2.5 text-left text-[11px] font-bold bg-white hover:bg-blue-50 text-[#003399] border border-blue-400 shadow-2xs cursor-pointer flex items-center justify-between"
-          >
-            <span><XpIcon name="lightbulb" class="inline w-3 h-3" /> Logic Gates 101 Handbook</span>
-            <span>?</span>
-          </button>
+              <button
+                type="button"
+                onclick={onOpenHandbook}
+                class="w-full py-1.5 px-2.5 text-left text-[11px] font-bold bg-white hover:bg-blue-50 text-[#003399] border border-blue-400 shadow-2xs cursor-pointer flex items-center justify-between"
+              >
+                <span><XpIcon name="lightbulb" class="inline w-3 h-3" /> Gates 101 Handbook</span>
+                <span>?</span>
+              </button>
+            </div>
+          {/if}
+        </div>
+
+        <div class="mt-auto text-[10px] text-white/95 leading-relaxed px-1 hidden md:block">
+          <strong>Info Progres:</strong><br />
+          Lv 1–5: Guided Lab • Lv 6–20: Empty Board • Lv 15 &amp; 20: Boss Stages.
         </div>
       </div>
-
-      <div class="mt-auto text-[10px] text-white/95 leading-relaxed px-1">
-        <strong>Info Progres:</strong><br />
-        Lv 1–5: Guided Lab • Lv 6–20: Empty Board • Lv 15 &amp; 20: Boss Stages.
-      </div>
-    </div>
+    {:else}
+      <!-- Collapsed Task Pane Bar (Slim XP Bar) -->
+      <button
+        type="button"
+        class="hidden md:flex flex-col items-center py-2 px-1 bg-gradient-to-b from-[#7BA2E7] to-[#6375D6] border border-[#003399] w-7 shrink-0 cursor-pointer text-left"
+        onclick={() => (isSidebarCollapsed = false)}
+        title="Buka Task Pane"
+      >
+        <span class="text-white hover:text-amber-200 font-bold text-xs" aria-hidden="true">
+          »
+        </span>
+        <span class="writing-vertical-lr text-white font-bold text-[10px] tracking-wider mt-4 opacity-90">
+          TASK PANE
+        </span>
+      </button>
+    {/if}
 
     <!-- Area Kanan: Grid Blueprint Eksperimen Responsif -->
     <div
-      class="flex-1 min-w-0 bg-white border-2 border-gray-500 border-b-white border-r-white p-4 md:overflow-y-auto"
+      class="@container flex-1 min-w-0 bg-white border-2 border-gray-500 border-b-white border-r-white p-3 sm:p-4 overflow-y-auto"
     >
       <div
-        class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-300 pb-3 mb-3.5"
+        class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-300 pb-2.5 mb-3"
       >
         <div>
           <h2 class="text-sm font-bold text-[#003399]">
             Circuit Experiment Archive (20 Missions)
           </h2>
           <p class="text-[11px] text-gray-600">
-            Menampilkan {filteredExperiments.length} dari {experiments.length} blueprint
-            sirkuit.
+            Menampilkan {filteredExperiments.length} dari {experiments.length} blueprint sirkuit.
           </p>
         </div>
 
@@ -275,7 +326,7 @@
           </button>
         </div>
       {:else}
-        <div class="grid grid-cols-1 xl:grid-cols-2 gap-3.5">
+        <div class="archive-cards-grid">
           {#each filteredExperiments as exp (exp.id)}
             {@const status = getExperimentStatus(exp.id)}
             {@const bestScore = stats.bestScores[exp.id] ?? 0}
@@ -283,14 +334,15 @@
             {@const paddedNum = String(exp.id).padStart(2, "0")}
 
             <div
-              class="min-w-0 border p-3.5 flex flex-col justify-between gap-2.5 transition-colors {isBoss
-                ? 'xl:col-span-2 bg-amber-50/40 border-amber-500'
+              class="min-w-0 border p-3 flex flex-col justify-between gap-2.5 transition-colors {isBoss
+                ? 'boss-card-span bg-amber-50/40 border-amber-500'
                 : 'bg-white border-gray-300 hover:border-[#0055EA] hover:bg-blue-50/30'}"
             >
-              <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="flex items-start justify-between gap-2">
                 <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                  <!-- Gate Icon Box -->
                   <div
-                    class="w-10 h-10 shrink-0 rounded-xs flex flex-col items-center justify-center font-mono font-bold text-[10px] border {status ===
+                    class="w-10 h-10 shrink-0 rounded-xs flex flex-col items-center justify-center font-mono font-bold text-[10px] border shadow-2xs {status ===
                     'locked'
                       ? 'bg-gray-200 border-gray-400 text-gray-500'
                       : isBoss
@@ -298,15 +350,17 @@
                         : 'bg-[#003399] border-blue-950 text-white'}"
                   >
                     <span>{exp.primaryGate}</span>
-                    <span class="text-[8px] text-blue-200">{paddedNum}</span>
+                    <span class="text-[8px] {isBoss ? 'text-amber-200' : 'text-blue-200'}">{paddedNum}</span>
                   </div>
 
+                  <!-- CodeName & File Title -->
                   <div class="min-w-0 flex-1">
-                    <div class="text-[9.5px] font-bold text-gray-500 uppercase">
+                    <div class="text-[9.5px] font-bold text-gray-500 uppercase truncate">
                       {exp.codeName}
                     </div>
                     <h3
-                      class="font-bold text-xs text-slate-900 break-words leading-snug"
+                      class="font-bold text-xs text-slate-900 leading-snug break-all line-clamp-2"
+                      title={exp.fileName}
                     >
                       {exp.fileName}
                     </h3>
@@ -316,31 +370,32 @@
                   </div>
                 </div>
 
+                <!-- Star / Difficulty Badge -->
                 <span
-                  class="text-[9.5px] font-mono px-1.5 py-0.5 bg-[#ECE9D8] border border-gray-400 text-slate-800 shrink-0"
+                  class="text-[9.5px] font-mono px-1.5 py-0.5 bg-[#ECE9D8] border border-gray-400 text-slate-800 shrink-0 whitespace-nowrap shadow-2xs"
                 >
-                  {#each Array(exp.stars) as _}<XpIcon name="star-fill" class="inline w-3 h-3" />{/each}{#each Array(5 - exp.stars) as _}<XpIcon name="star" class="inline w-3 h-3" />{/each}
-                  {exp.difficulty}
+                  {#each Array(exp.stars) as _}<XpIcon name="star-fill" class="inline w-3 h-3 text-amber-600" />{/each}{#each Array(5 - exp.stars) as _}<XpIcon name="star" class="inline w-3 h-3 text-gray-400" />{/each}
+                  <span class="ml-0.5 font-sans font-bold">{exp.difficulty}</span>
                 </span>
               </div>
 
-              <p class="text-[11px] text-slate-700 leading-relaxed break-words">
+              <p class="text-[11px] text-slate-700 leading-relaxed line-clamp-3">
                 {exp.objective}
               </p>
 
               <div
-                class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-gray-200 text-[10.5px]"
+                class="flex flex-wrap items-center justify-between gap-1.5 pt-2 border-t border-gray-200 text-[10.5px]"
               >
                 {#if status === "solved"}
-                  <span class="font-bold text-emerald-700">
+                  <span class="font-bold text-emerald-700 truncate">
                     [ <XpIcon name="check" class="inline w-3 h-3" /> SOLVED - {bestScore.toLocaleString()} pts ]
                   </span>
                 {:else if status === "ready"}
-                  <span class="font-bold text-[#0055EA]"
+                  <span class="font-bold text-[#0055EA] truncate"
                     >[ <XpIcon name="play-fill" class="inline w-3 h-3" /> READY TO BUILD ]</span
                   >
                 {:else}
-                  <span class="font-bold text-gray-500">
+                  <span class="font-bold text-gray-500 truncate">
                     [ <XpIcon name="lock-fill" class="inline w-3 h-3" /> LOCKED - Selesaikan Exp {exp.id - 1} ]
                   </span>
                 {/if}
@@ -350,7 +405,7 @@
                     type="button"
                     data-testid={`open-exp-${exp.id}`}
                     onclick={() => onSelectExperiment(exp.id)}
-                    class="px-3 py-1 font-bold border-2 cursor-pointer shrink-0 {status ===
+                    class="px-2.5 py-1 text-[11px] font-bold border-2 cursor-pointer shrink-0 ml-auto whitespace-nowrap {status ===
                     'solved'
                       ? 'bg-[#ECE9D8] hover:bg-gray-200 text-black border-white border-b-gray-600 border-r-gray-600'
                       : 'bg-[#388E3C] hover:bg-[#2E7D32] text-white border-green-200 border-b-green-950 border-r-green-950'}"
@@ -370,3 +425,21 @@
     </div>
   </div>
 </div>
+
+<style>
+  .writing-vertical-lr {
+    writing-mode: vertical-lr;
+  }
+
+  .archive-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+    gap: 0.875rem;
+  }
+
+  @container (min-width: 600px) {
+    .boss-card-span {
+      grid-column: span 2;
+    }
+  }
+</style>

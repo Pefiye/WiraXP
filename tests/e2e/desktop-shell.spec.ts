@@ -452,5 +452,125 @@ test.describe('Wira One Desktop Shell', () => {
 		await expect(page.getByTestId(`notepad-editor-${reopenedId}`)).toHaveValue('');
 		await expect(page.getByTestId(`window-statusbar-${reopenedId}`)).toContainText('Ln 1, Col 1');
 	});
+
+	test('10. Settings sound effects toggle updates preference and persists across reloads', async ({
+		page
+	}) => {
+		// Open Settings from Start Menu
+		await page.getByTestId('start-button').click();
+		await page.getByTestId('start-settings').click();
+
+		const settingsWin = page.locator('[data-app-id="settings"]').first();
+		await expect(settingsWin).toBeVisible();
+
+		// Checkbox should be checked by default
+		const checkbox = page.getByTestId('settings-sound-effects');
+		await expect(checkbox).toBeChecked();
+
+		// Toggle off
+		await checkbox.click();
+		await expect(checkbox).not.toBeChecked();
+
+		// Verify localStorage persisted state
+		const savedRaw = await page.evaluate(() => localStorage.getItem('wira_one_save'));
+		expect(savedRaw).not.toBeNull();
+		const saved = JSON.parse(savedRaw!);
+		expect(saved.preferences.soundEffects).toBe(false);
+
+		// Reload and verify persistence
+		await page.reload();
+		await expect(page.getByTestId('desktop-canvas')).toBeVisible();
+
+		await page.getByTestId('start-button').click();
+		await page.getByTestId('start-settings').click();
+		const reloadedCheckbox = page.getByTestId('settings-sound-effects');
+		await expect(reloadedCheckbox).not.toBeChecked();
+
+		// Toggle back on
+		await reloadedCheckbox.click();
+		await expect(reloadedCheckbox).toBeChecked();
+
+		const reloadedSavedRaw = await page.evaluate(() => localStorage.getItem('wira_one_save'));
+		const reloadedSaved = JSON.parse(reloadedSavedRaw!);
+		expect(reloadedSaved.preferences.soundEffects).toBe(true);
+	});
+
+	test('11. Settings user name change updates Start Menu, Lock Screen, and persists', async ({
+		page
+	}) => {
+		// Open Settings from Start Menu
+		await page.getByTestId('start-button').click();
+		await expect(page.getByTestId('start-menu-username')).toHaveText('User');
+		await page.getByTestId('start-settings').click();
+
+		const settingsWin = page.locator('[data-app-id="settings"]').first();
+		await expect(settingsWin).toBeVisible();
+
+		// Check initial user name in input
+		const usernameInput = page.getByTestId('settings-username-input');
+		await expect(usernameInput).toHaveValue('User');
+
+		// Change name to "Alice" and apply
+		await usernameInput.fill('Alice');
+		await page.getByTestId('settings-username-save').click();
+		await expect(page.getByTestId('settings-username-feedback')).toHaveText('Saved');
+
+		// Verify localStorage persisted state
+		const savedRaw = await page.evaluate(() => localStorage.getItem('wira_one_save'));
+		expect(savedRaw).not.toBeNull();
+		const saved = JSON.parse(savedRaw!);
+		expect(saved.preferences.userName).toBe('Alice');
+
+		// Check Start Menu reactively reflects "Alice"
+		await page.getByTestId('start-button').click();
+		await expect(page.getByTestId('start-menu-username')).toHaveText('Alice');
+
+		// Log Out -> verify Lock Screen reflects "Alice"
+		await page.getByTestId('start-logout').click();
+		await expect(page.getByTestId('lock-screen')).toBeVisible();
+		await expect(page.getByTestId('lock-user-name')).toHaveText('Alice');
+
+		// Unlock and verify desktop restored
+		await page.getByTestId('lock-user-tile').click();
+		await expect(page.getByTestId('desktop-canvas')).toBeVisible();
+
+		// Reload and verify persistence across reload (session stays running)
+		await page.reload();
+		await expect(page.getByTestId('desktop-canvas')).toBeVisible();
+
+		// Check Start Menu still reflects "Alice" after reload
+		await page.getByTestId('start-button').click();
+		await expect(page.getByTestId('start-menu-username')).toHaveText('Alice');
+
+		// Open Settings again to verify input has "Alice"
+		await page.getByTestId('start-settings').click();
+		await expect(page.getByTestId('settings-username-input')).toHaveValue('Alice');
+
+		// Log out to verify Lock Screen reflects "Alice" after reload
+		await page.getByTestId('start-button').click();
+		await page.getByTestId('start-logout').click();
+		await expect(page.getByTestId('lock-screen')).toBeVisible();
+		await expect(page.getByTestId('lock-user-name')).toHaveText('Alice');
+
+		// Log back in
+		await page.getByTestId('lock-user-tile').click();
+		await expect(page.getByTestId('desktop-canvas')).toBeVisible();
+
+		// Open Settings again
+		await page.getByTestId('start-button').click();
+		await page.getByTestId('start-settings').click();
+
+		// Test clearing input and applying falls back to default 'User'
+		await page.getByTestId('settings-username-input').fill('   ');
+		await page.getByTestId('settings-username-save').click();
+		await expect(page.getByTestId('settings-username-input')).toHaveValue('User');
+
+		const clearedSavedRaw = await page.evaluate(() => localStorage.getItem('wira_one_save'));
+		const clearedSaved = JSON.parse(clearedSavedRaw!);
+		expect(clearedSaved.preferences.userName).toBe('User');
+
+		await page.getByTestId('start-button').click();
+		await expect(page.getByTestId('start-menu-username')).toHaveText('User');
+	});
 });
 

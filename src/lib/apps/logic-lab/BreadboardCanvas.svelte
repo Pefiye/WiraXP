@@ -498,7 +498,7 @@
     <div
       data-canvas-bg="true"
       class="relative origin-top-left transition-transform duration-75"
-      style="transform: scale({zoom}); width: 820px; height: 480px;"
+      style="transform: scale({zoom}); width: 100%; height: 100%; min-width: 820px; min-height: 480px;"
     >
       <!-- Layer SVG untuk Kabel Sirkuit -->
       <svg

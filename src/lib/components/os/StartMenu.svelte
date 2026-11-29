@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { getAppById, getStartMenuApps } from '$lib/apps/registry';
 	import XpIcon from '$lib/components/os/XpIcon.svelte';
+	import { DEFAULT_USER_NAME, USER_NAME_STORAGE_KEY } from '$lib/constants/desktop';
 	import { systemState } from '$lib/stores/systemState.svelte';
 	import { windowManager } from '$lib/stores/windowManager.svelte';
 	import { wiraSave } from '$lib/stores/wiraSave.svelte';
@@ -8,8 +9,7 @@
 	let menuEl: HTMLElement | undefined = $state();
 	const startMenuApps = $derived(getStartMenuApps());
 
-	const USER_NAME_KEY = 'userName';
-	let userName = $state(wiraSave.getPreference<string>(USER_NAME_KEY, 'User'));
+	const userName = $derived(wiraSave.getPreference<string>(USER_NAME_STORAGE_KEY, DEFAULT_USER_NAME));
 
 	$effect(() => {
 		function handleOutsidePointerDown(e: PointerEvent) {
@@ -50,7 +50,7 @@
 		>
 			<XpIcon name="person-fill" class="w-6 h-6" />
 		</div>
-		<span>{userName}</span>
+		<span data-testid="start-menu-username">{userName}</span>
 	</div>
 
 	<div class="grid grid-cols-2 min-h-[180px] border-b border-[#95BDEE]">

@@ -10,9 +10,10 @@
     validation: ExperimentValidationResult;
     wireCount: number;
     onVerifyLevel: () => void;
+    onToggleCollapse?: () => void;
   }
 
-  let { experiment, validation, wireCount, onVerifyLevel }: Props = $props();
+  let { experiment, validation, wireCount, onVerifyLevel, onToggleCollapse }: Props = $props();
   let showHint = $state(false);
 
   $effect(() => {
@@ -28,10 +29,25 @@
   <div
     class="px-2.5 py-1.5 bg-gradient-to-r from-[#0055EA] to-[#3E80ED] text-white font-bold text-[11px] flex items-center justify-between"
   >
-    <span>Mission Briefing & Objectives</span>
-    <span class="text-[9.5px] font-mono bg-white/20 px-1.5 rounded-xs">
-      {experiment.difficulty}
-    </span>
+    <div class="flex items-center gap-1.5 min-w-0">
+      <span class="truncate">Mission Briefing & Objectives</span>
+    </div>
+    <div class="flex items-center gap-1 shrink-0">
+      <span class="text-[9.5px] font-mono bg-white/20 px-1.5 rounded-xs">
+        {experiment.difficulty}
+      </span>
+      {#if onToggleCollapse}
+        <button
+          type="button"
+          onclick={onToggleCollapse}
+          class="w-4 h-4 text-white hover:text-amber-200 text-xs font-bold flex items-center justify-center cursor-pointer"
+          title="Collapse Mission Briefing"
+          aria-label="Collapse Mission Briefing"
+        >
+          »
+        </button>
+      {/if}
+    </div>
   </div>
 
   <div class="flex-1 overflow-y-auto p-2 space-y-2.5 text-[11px]">
@@ -74,9 +90,9 @@
     </div>
 
     <!-- Tabel Kebenaran (Truth Table) -->
-    <div class="bg-white border border-gray-400 p-2">
+    <div class="bg-white border border-gray-400 p-2 overflow-x-auto">
       <div
-        class="flex items-center justify-between text-[9.5px] font-bold text-slate-700 uppercase mb-1.5"
+        class="flex items-center justify-between text-[9.5px] font-bold text-slate-700 uppercase mb-1.5 min-w-[200px]"
       >
         <span>{experiment.primaryGate} GATE • TRUTH TABLE</span>
         <span class="text-[9px] text-slate-500">Live Check</span>

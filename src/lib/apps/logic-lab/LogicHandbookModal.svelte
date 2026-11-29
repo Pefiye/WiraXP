@@ -44,7 +44,7 @@
           kabel kapan saja untuk memutusnya.
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 0.625rem;">
           {#each GATE_HANDBOOK as gate (gate.type)}
             <div
               class="bg-white border border-gray-400 p-2.5 flex flex-col justify-between gap-1.5"

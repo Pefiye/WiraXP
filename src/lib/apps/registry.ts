@@ -4,6 +4,8 @@ import ConveyorAiApp from '$lib/apps/conveyor-ai/ConveyorAiApp.svelte';
 import ConveyorAiMenuBar from '$lib/apps/conveyor-ai/ConveyorAiMenuBar.svelte';
 import EmptyApp from '$lib/apps/EmptyApp.svelte';
 import NotepadApp from '$lib/apps/notepad/NotepadApp.svelte';
+import SettingsApp from '$lib/apps/settings/SettingsApp.svelte';
+import WelcomeApp from '$lib/apps/welcome/WelcomeApp.svelte';
 import NotepadMenuBar from '$lib/apps/notepad/NotepadMenuBar.svelte';
 import NotepadStatusBar from '$lib/apps/notepad/NotepadStatusBar.svelte';
 import RegexDetectiveApp from '$lib/apps/regex-detective/RegexDetectiveApp.svelte';
@@ -14,20 +16,6 @@ import LogicLabApp from './logic-lab/LogicLabApp.svelte';
 import LogicLabMenuBar from './logic-lab/LogicLabMenuBar.svelte';
 
 const SEEDED_APPS: AppDefinition[] = [
-	{
-		appId: 'test-window',
-		title: 'Test Window',
-		desktopLabel: 'TestWindow.exe',
-		iconText: 'TST',
-		iconName: 'window-stack',
-		component: EmptyApp,
-		defaultWidth: 420,
-		defaultHeight: 280,
-		singleton: false,
-		defaultProps: {
-			description: 'Multi-instance wireframe window without menu or status bars.'
-		}
-	},
 	{
 		appId: 'notepad',
 		title: 'Untitled - Notepad',
@@ -48,12 +36,12 @@ const SEEDED_APPS: AppDefinition[] = [
 		desktopLabel: 'SystemInfo.exe',
 		iconText: 'SYS',
 		iconName: 'pc-display',
-		component: EmptyApp,
-		defaultWidth: 380,
-		defaultHeight: 240,
+		component: WelcomeApp,
+		defaultWidth: 460,
+		defaultHeight: 360,
 		singleton: true,
 		defaultProps: {
-			description: 'Singleton wireframe window (re-focuses & un-minimizes existing instance).'
+			description: 'Welcome and tutorial window shown on first boot.'
 		}
 	},
 	{
@@ -90,14 +78,14 @@ const SEEDED_APPS: AppDefinition[] = [
 		desktopLabel: 'Settings',
 		iconText: 'SET',
 		iconName: 'gear-fill',
-		component: EmptyApp,
+		component: SettingsApp,
 		defaultWidth: 420,
-		defaultHeight: 300,
+		defaultHeight: 340,
 		singleton: true,
 		showOnDesktop: false,
 		showInStartMenu: false,
 		defaultProps: {
-			description: 'System and appearance settings placeholder window.'
+			description: 'System and appearance settings.'
 		}
 	},
 	{

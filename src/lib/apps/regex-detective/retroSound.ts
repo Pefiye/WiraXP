@@ -1,4 +1,10 @@
+import { soundStore } from '$lib/stores/sound.svelte';
+
 let audioCtx: AudioContext | null = null;
+
+function shouldPlay(): boolean {
+	return soundStore.soundEffectsEnabled;
+}
 
 function getContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
@@ -16,6 +22,7 @@ function getContext(): AudioContext | null {
 }
 
 export function playTokenClick(): void {
+  if (!shouldPlay()) return;
   const ctx = getContext();
   if (!ctx) return;
 
@@ -35,6 +42,7 @@ export function playTokenClick(): void {
 }
 
 export function playErrorSound(): void {
+  if (!shouldPlay()) return;
   const ctx = getContext();
   if (!ctx) return;
 
@@ -58,6 +66,7 @@ export function playErrorSound(): void {
 }
 
 export function playVictorySound(): void {
+  if (!shouldPlay()) return;
   const ctx = getContext();
   if (!ctx) return;
 

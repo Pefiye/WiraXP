@@ -16,7 +16,8 @@
       "Bash(fi)",
       "Bash(do grep:*)",
       "Bash(sed -i 's#^<script lang=\"\"ts\"\">#<script lang=\"\"ts\"\">\\\\n\\\\timport XpIcon from \"\"../../components/os/XpIcon.svelte\"\";#' \"$f\")",
-      "Bash(grep -L \"XpIcon.svelte\" src/lib/apps/regex-detective/CaseArchiveView.svelte src/lib/apps/regex-detective/CaseSolvedModal.svelte src/lib/apps/logic-lab/*.svelte)"
+      "Bash(grep -L \"XpIcon.svelte\" src/lib/apps/regex-detective/CaseArchiveView.svelte src/lib/apps/regex-detective/CaseSolvedModal.svelte src/lib/apps/logic-lab/*.svelte)",
+      "Bash(npm run:*)"
     ]
   }
 }

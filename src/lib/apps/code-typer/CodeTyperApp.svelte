@@ -311,26 +311,6 @@
 					<div>XP: <strong data-testid="code-typer-result-xp-{windowId}">+{lastResult.xpEarned}</strong></div>
 				</div>
 
-				<div class="mb-2 flex flex-wrap items-center gap-2">
-					<label class="text-[11px] font-semibold text-[#444]" for="code-typer-leaderboard-{windowId}">Arcade Leaderboard submit:</label>
-					<input
-						id="code-typer-leaderboard-{windowId}"
-						class="h-6 w-40 border border-[#7F9DB9] px-1 text-[12px]"
-						data-testid="code-typer-leaderboard-name-{windowId}"
-						bind:value={leaderboardName}
-						maxlength={24}
-						placeholder="Your name"
-					/>
-					<button
-						type="button"
-						class="xp-btn px-2 py-0.5 text-[11px] font-semibold"
-						data-testid="code-typer-leaderboard-submit-{windowId}"
-						onclick={submitLeaderboard}
-					>
-						Submit
-					</button>
-				</div>
-
 				<div class="border-t border-[#DDD] pt-2">
 					<div class="mb-0.5 text-[11px] font-bold uppercase tracking-wide text-[#555]">Code Breakdown</div>
 					<p class="m-0 text-[12px] leading-5 text-[#333]" data-testid="code-typer-breakdown-{windowId}">

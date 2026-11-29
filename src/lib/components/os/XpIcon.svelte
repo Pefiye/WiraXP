@@ -13,7 +13,7 @@
 	role={label ? 'img' : undefined}
 	aria-label={label}
 	aria-hidden={label ? undefined : 'true'}
-	class="inline-block shrink-0 bg-current {className}"
+	class="inline-block shrink-0 align-middle bg-current {className}"
 	style:mask-image={iconUrl}
 	style:-webkit-mask-image={iconUrl}
 	style:mask-repeat="no-repeat"

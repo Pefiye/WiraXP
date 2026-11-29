@@ -4,9 +4,10 @@
   interface Props {
     mode: "puzzle" | "sandbox";
     onAddComponent: (type: ComponentType) => void;
+    onToggleCollapse?: () => void;
   }
 
-  let { mode, onAddComponent }: Props = $props();
+  let { mode, onAddComponent, onToggleCollapse }: Props = $props();
   let searchQuery = $state("");
 
   interface ToolboxItem {
@@ -138,12 +139,27 @@
   <div
     class="px-2.5 py-1.5 bg-gradient-to-r from-[#0055EA] to-[#3E80ED] text-white font-bold text-[11px] flex items-center justify-between"
   >
-    <span
-      >{mode === "sandbox" ? "Component Library" : "Logic Gates Toolbox"}</span
-    >
-    <span class="text-[9.5px] font-mono bg-white/20 px-1.5 rounded-xs">
-      {mode === "sandbox" ? "∞ FREE" : "7 GATES"}
-    </span>
+    <div class="flex items-center gap-1.5 min-w-0">
+      <span class="truncate"
+        >{mode === "sandbox" ? "Component Library" : "Logic Gates Toolbox"}</span
+      >
+    </div>
+    <div class="flex items-center gap-1 shrink-0">
+      <span class="text-[9.5px] font-mono bg-white/20 px-1.5 rounded-xs">
+        {mode === "sandbox" ? "∞ FREE" : "7 GATES"}
+      </span>
+      {#if onToggleCollapse}
+        <button
+          type="button"
+          onclick={onToggleCollapse}
+          class="w-4 h-4 text-white hover:text-amber-200 text-xs font-bold flex items-center justify-center cursor-pointer"
+          title="Collapse Toolbox"
+          aria-label="Collapse Toolbox"
+        >
+          «
+        </button>
+      {/if}
+    </div>
   </div>
 
   <!-- Kotak Pencarian Cepat di Sandbox Mode -->

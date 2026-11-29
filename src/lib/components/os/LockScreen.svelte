@@ -1,12 +1,11 @@
 <script lang="ts">
+	import { DEFAULT_USER_NAME, USER_NAME_STORAGE_KEY } from '$lib/constants/desktop';
 	import { systemState } from '$lib/stores/systemState.svelte';
 	import { wiraSave } from '$lib/stores/wiraSave.svelte';
 
-	const USER_NAME_KEY = 'userName';
-
-	let userName = $state(wiraSave.getPreference<string>(USER_NAME_KEY, 'User'));
+	let userName = $state(wiraSave.getPreference<string>(USER_NAME_STORAGE_KEY, DEFAULT_USER_NAME));
 	let isEditingName = $state(false);
-	let nameInput: HTMLInputElement;
+	let nameInput = $state<HTMLInputElement>();
 
 	$effect(() => {
 		if (isEditingName && nameInput) {
@@ -15,10 +14,16 @@
 		}
 	});
 
+	$effect(() => {
+		if (!isEditingName) {
+			userName = wiraSave.getPreference<string>(USER_NAME_STORAGE_KEY, DEFAULT_USER_NAME);
+		}
+	});
+
 	function saveUserName(next: string) {
 		const trimmed = next.trim();
-		userName = trimmed || 'User';
-		wiraSave.setPreference(USER_NAME_KEY, userName);
+		userName = trimmed || DEFAULT_USER_NAME;
+		wiraSave.setPreference(USER_NAME_STORAGE_KEY, userName);
 		wiraSave.flushNow();
 		isEditingName = false;
 	}
@@ -150,7 +155,10 @@
 								}}
 							/>
 						{:else}
-							<span class="text-xl font-normal tracking-wide text-white drop-shadow-sm">
+							<span
+								data-testid="lock-user-name"
+								class="text-xl font-normal tracking-wide text-white drop-shadow-sm"
+							>
 								{userName}
 							</span>
 						{/if}
