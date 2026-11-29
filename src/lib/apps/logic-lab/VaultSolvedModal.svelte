@@ -12,9 +12,7 @@
     };
     elapsedSeconds: number;
     wireCount: number;
-    callSign: string;
     hasNextExperiment: boolean;
-    onSaveCallSign: (nextName: string) => void;
     onBackToLab: () => void;
     onNextExperiment: () => void;
   }
@@ -25,14 +23,11 @@
     scoreBreakdown,
     elapsedSeconds,
     wireCount,
-    callSign,
     hasNextExperiment,
-    onSaveCallSign,
     onBackToLab,
     onNextExperiment,
   }: Props = $props();
 
-  let draftCallSign = $state("");
   let displayedScore = $state(0);
 
   let engineerRank = $derived.by(() => {
@@ -70,7 +65,6 @@
       displayedScore = 0;
       return;
     }
-    draftCallSign = callSign;
 
     const startTime = performance.now();
     const duration = 650;
@@ -88,12 +82,6 @@
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
   });
-
-  function commitCallSign() {
-    const cleaned = draftCallSign.trim().toUpperCase().slice(0, 14) || callSign;
-    draftCallSign = cleaned;
-    onSaveCallSign(cleaned);
-  }
 </script>
 
 {#if isOpen}
@@ -140,7 +128,7 @@
         </span>
       </div>
 
-      <div class="p-4 space-y-3">
+      <div class="p-4 space-y-4">
         <!-- Visual Brankas Terbuka & Hantaman Stempel CIRCUIT VERIFIED -->
         <div
           class="relative flex items-center justify-between gap-2 bg-gradient-to-r from-white to-emerald-50 border-2 border-gray-400 p-3 overflow-hidden"
@@ -166,7 +154,6 @@
             </div>
           </div>
 
-          <!-- Stempel yang menghantam dari besar ke kecil -->
           <div
             class="stamp-slam shrink-0 px-2.5 py-1.5 border-4 border-emerald-700 text-emerald-800 font-mono font-black text-xs tracking-wider bg-white/95 shadow-md"
           >
@@ -202,55 +189,20 @@
           </div>
         </div>
 
-        <!-- Input Inisial Teknisi Arcade -->
-        <div
-          class="flex items-center justify-between gap-2 bg-[#D4D0C8] border border-gray-400 px-3 py-2 text-xs"
-        >
-          <label for="logic-arcade-initials" class="font-bold text-gray-800">
-            Arcade Initials:
-          </label>
-          <div class="flex items-center gap-1.5">
-            <input
-              id="logic-arcade-initials"
-              type="text"
-              maxlength="14"
-              bind:value={draftCallSign}
-              onblur={commitCallSign}
-              onkeydown={(e) => {
-                if (e.key === "Enter") commitCallSign();
-              }}
-              class="w-36 px-2 py-0.5 bg-white border border-[#7F9DB9] font-mono font-bold uppercase text-center"
-            />
-            <button
-              type="button"
-              onclick={commitCallSign}
-              class="px-2 py-0.5 bg-[#ECE9D8] hover:bg-blue-50 border border-gray-500 font-bold text-[11px] cursor-pointer"
-            >
-              Save
-            </button>
-          </div>
-        </div>
-
         <!-- Tombol Navigasi Bawah -->
         <div class="flex items-center justify-between gap-2 pt-1">
           <button
             type="button"
-            onclick={() => {
-              commitCallSign();
-              onBackToLab();
-            }}
-            class="px-3 py-1.5 text-xs font-bold bg-[#ECE9D8] hover:bg-gray-200 border-2 border-white border-b-gray-600 border-r-gray-600 cursor-pointer"
+            onclick={onBackToLab}
+            class="px-3 py-2 text-xs font-bold bg-[#ECE9D8] hover:bg-gray-200 border-2 border-white border-b-gray-600 border-r-gray-600 cursor-pointer"
           >
             📁 Back to Lab
           </button>
 
           <button
             type="button"
-            onclick={() => {
-              commitCallSign();
-              onNextExperiment();
-            }}
-            class="flex-1 py-1.5 px-4 text-xs font-black text-white bg-[#388E3C] hover:bg-[#2E7D32] border-2 border-green-200 border-b-green-950 border-r-green-950 shadow-md cursor-pointer animate-pulse hover:animate-none"
+            onclick={onNextExperiment}
+            class="flex-1 py-2 px-4 text-xs font-black text-white bg-[#388E3C] hover:bg-[#2E7D32] border-2 border-green-200 border-b-green-950 border-r-green-950 shadow-md cursor-pointer animate-pulse hover:animate-none"
           >
             {hasNextExperiment
               ? "⚡ NEXT EXPERIMENT →"

@@ -73,6 +73,7 @@
   let isRunning = $state<boolean>(true);
   let elapsedSeconds = $state<number>(0);
   let selectedNodeId = $state<string | null>(null);
+  let clipboardNode = $state<CircuitNode | null>(null);
   let isHandbookOpen = $state<boolean>(false);
   let showExitConfirm = $state<boolean>(false);
   let oscilloscopeHistory = $state<
@@ -230,6 +231,94 @@
     playComponentDropSound();
   }
 
+  function clonePlainNode(node: CircuitNode): CircuitNode {
+    return {
+      id: node.id,
+      type: node.type,
+      label: node.label,
+      subLabel: node.subLabel,
+      x: node.x,
+      y: node.y,
+      inputCount: node.inputCount,
+      outputCount: node.outputCount,
+      state: node.state,
+      locked: node.locked,
+      role: node.role,
+    };
+  }
+
+  function handleAppKeyDown(e: KeyboardEvent) {
+    if (windowManager.activeWindowId !== windowId) return;
+    if (
+      e.target instanceof HTMLInputElement ||
+      e.target instanceof HTMLTextAreaElement
+    )
+      return;
+
+    const isCtrl = e.ctrlKey || e.metaKey;
+    const key = e.key.toLowerCase();
+
+    if (isCtrl && key === "c") {
+      const target = nodes.find((n) => n.id === selectedNodeId);
+      if (target && !target.locked) {
+        e.preventDefault();
+        clipboardNode = clonePlainNode(target);
+      }
+    } else if (isCtrl && key === "x") {
+      const target = nodes.find((n) => n.id === selectedNodeId);
+      if (target && !target.locked) {
+        e.preventDefault();
+        clipboardNode = clonePlainNode(target);
+        handleDeleteNode(target.id);
+      }
+    } else if (isCtrl && key === "v") {
+      if (clipboardNode) {
+        e.preventDefault();
+        const newId = `${clipboardNode.type.toLowerCase()}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+        const countOfType =
+          nodes.filter((n) => n.type === clipboardNode!.type).length + 1;
+        const newNode: CircuitNode = {
+          ...clonePlainNode(clipboardNode),
+          id: newId,
+          label: clipboardNode.label.replace(/\s\d+$/, "") + ` ${countOfType}`,
+          x: clipboardNode.x + 16,
+          y: clipboardNode.y + 16,
+          state:
+            clipboardNode.type === "SWITCH" || clipboardNode.type === "CLOCK"
+              ? clipboardNode.state
+              : 0,
+        };
+        nodes = [...nodes, newNode];
+        selectedNodeId = newId;
+        playComponentDropSound();
+      }
+    } else if (isCtrl && key === "d") {
+      e.preventDefault();
+      const target = nodes.find((n) => n.id === selectedNodeId);
+      if (target && !target.locked) {
+        const newId = `${target.type.toLowerCase()}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+        const countOfType =
+          nodes.filter((n) => n.type === target.type).length + 1;
+        const newNode: CircuitNode = {
+          ...clonePlainNode(target),
+          id: newId,
+          label: target.label.replace(/\s\d+$/, "") + ` ${countOfType}`,
+          x: target.x + 16,
+          y: target.y + 16,
+          state:
+            target.type === "SWITCH" || target.type === "CLOCK"
+              ? target.state
+              : 0,
+        };
+        nodes = [...nodes, newNode];
+        selectedNodeId = newId;
+        playComponentDropSound();
+      }
+    } else if (e.key === "Delete" || e.key === "Backspace") {
+      if (selectedNodeId) handleDeleteNode(selectedNodeId);
+    }
+  }
+
   function handleVerifyLevel() {
     if (!validation.isSolved) return;
 
@@ -268,15 +357,6 @@
       ],
     });
 
-    // Aktifkan pemanggilan di bawah ini saat backend Express.js sudah siap:
-    // void submitScoreToBackend({
-    // 	playerName: stats.callSign,
-    // 	appId: 'logic-lab',
-    // 	experimentId: activeExperiment.id,
-    // 	elapsedSeconds,
-    // 	wireCount: wires.length,
-    // 	clientCalculatedScore: breakdown.totalScore
-    // });
     void submitScoreToBackend;
 
     playVaultCrackedSound();
@@ -286,13 +366,6 @@
       elapsedSeconds,
       wireCount: wires.length,
     };
-  }
-
-  function handleSaveCallSign(nextName: string) {
-    persistStats({
-      ...stats,
-      callSign: nextName,
-    });
   }
 
   function handleNextExperiment() {
@@ -363,6 +436,8 @@
     });
   });
 </script>
+
+<svelte:window onkeydown={handleAppKeyDown} />
 
 <div
   class="relative flex flex-col h-full bg-[#ECE9D8] text-black overflow-hidden"
@@ -466,9 +541,7 @@
     scoreBreakdown={victoryState.scoreBreakdown}
     elapsedSeconds={victoryState.elapsedSeconds}
     wireCount={victoryState.wireCount}
-    callSign={stats.callSign}
     {hasNextExperiment}
-    onSaveCallSign={handleSaveCallSign}
     onBackToLab={() => {
       victoryState.isOpen = false;
       viewMode = "archive";

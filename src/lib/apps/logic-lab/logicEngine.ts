@@ -130,11 +130,15 @@ export const DEFAULT_LOGIC_LAB_STATS: LogicLabStats = {
 };
 
 export const SMART_TIPS: string[] = [
-	'Tip 1/5 (AND Gate): Output menyala (1) HANYA jika SEMUA input bernilai 1.',
-	'Tip 2/5 (OR Gate): Output menyala (1) jika SALAH SATU atau kedua input bernilai 1.',
-	'Tip 3/5 (NOT Gate): Pembalik sinyal! Mengubah 1 menjadi 0, dan 0 menjadi 1.',
-	'Tip 4/5 (XOR Gate): Output menyala (1) HANYA jika kedua input BERBEDA (1 dan 0).',
-	'Tip 5/5 (Empty Canvas): Mulai Level 6, tarik gerbang logika dari Component Toolbox di kiri!'
+	'Tip 1/9 (AND Gate): Output menyala (1) HANYA jika SEMUA input bernilai 1.',
+	'Tip 2/9 (OR Gate): Output menyala (1) jika SALAH SATU atau kedua input bernilai 1.',
+	'Tip 3/9 (NOT Gate): Pembalik sinyal! Mengubah 1 menjadi 0, dan 0 menjadi 1.',
+	'Tip 4/9 (XOR Gate): Output menyala (1) HANYA jika kedua input BERBEDA (1 dan 0).',
+	'Tip 5/9 (Shortcut Duplikat): Klik gerbang di papan lalu tekan Ctrl+D untuk duplikat cepat!',
+	'Tip 6/9 (Copy, Cut & Paste): Gunakan Ctrl+C, Ctrl+X, dan Ctrl+V untuk menyalin/memindah gerbang.',
+	'Tip 7/9 (Hapus Komponen): Pilih gerbang lalu tekan tombol Delete atau Backspace untuk menghapus.',
+	'Tip 8/9 (Zoom & Geser Kanvas): Gunakan Ctrl + Scroll Wheel untuk Zoom, dan tarik area kosong untuk geser papan.',
+	'Tip 9/9 (Putus Kabel & Empty Board): Klik kabel mana saja untuk memutusnya. Mulai Level 6, tarik gerbang dari Toolbox kiri!'
 ];
 
 export const GATE_HANDBOOK: Array<{
