@@ -3,7 +3,6 @@
 	import { getDefaultIconPositions, getRegisteredApps } from '$lib/apps/registry';
 	import Desktop from '$lib/components/os/Desktop.svelte';
 	import LockScreen from '$lib/components/os/LockScreen.svelte';
-	import ShutdownScreen from '$lib/components/os/ShutdownScreen.svelte';
 	import StartMenu from '$lib/components/os/StartMenu.svelte';
 	import Taskbar from '$lib/components/os/Taskbar.svelte';
 	import { systemState } from '$lib/stores/systemState.svelte';
@@ -37,9 +36,9 @@
 	});
 </script>
 
-{#if systemState.powerState === 'off'}
-	<ShutdownScreen />
-{:else if systemState.powerState === 'locked'}
+<svelte:window oncontextmenu={(e) => e.preventDefault()} />
+
+{#if systemState.powerState === 'locked'}
 	<LockScreen />
 {:else}
 	<main class="h-screen w-screen flex flex-col overflow-hidden bg-neutral-50">

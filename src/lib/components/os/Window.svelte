@@ -113,7 +113,10 @@
 	style:width={windowState.isMaximized ? '100%' : `${windowState.width}px`}
 	style:height={windowState.isMaximized ? '100%' : `${windowState.height}px`}
 	onpointerdowncapture={() => onFocus(windowState.id)}
-	oncontextmenu={(e) => e.stopPropagation()}
+	oncontextmenu={(e) => {
+		e.preventDefault();
+		e.stopPropagation();
+	}}
 >
 	<div
 		role="presentation"

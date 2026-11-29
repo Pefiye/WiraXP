@@ -26,17 +26,15 @@
 		>
 			<!-- Left Column: Wira XP Branding & Prompt -->
 			<div
-				class="md:w-1/2 md:pr-12 flex flex-col items-center md:items-end text-center md:text-right gap-4"
+				class="md:w-1/2 md:pr-12 flex flex-col items-center md:items-end text-center md:text-right gap-2.5"
 			>
-				<div class="flex items-center gap-3">
+				<div class="flex items-center gap-3.5">
 					<!-- Classic 4-pane XP-style Flag Emblem -->
 					<svg
-						width="48"
-						height="48"
-						viewBox="0 0 48 48"
+						viewBox="2 7 40 34"
 						fill="none"
 						aria-hidden="true"
-						class="drop-shadow-md shrink-0"
+						class="h-11 sm:h-[52px] w-auto drop-shadow-md shrink-0"
 					>
 						<path
 							d="M6 10C11 7 17 7 22 10L20 22C15 19 10 19 4 22L6 10Z"
@@ -57,10 +55,12 @@
 					</svg>
 
 					<div class="flex flex-col items-start leading-none">
-						<span class="text-xs tracking-wider uppercase text-[#cfe0ff] font-medium">
-							Wira One
+						<span
+							class="text-[11px] sm:text-xs tracking-[0.16em] uppercase text-[#cfe0ff] font-medium"
+						>
+							Wldnz
 						</span>
-						<div class="flex items-start gap-0.5">
+						<div class="flex items-start gap-0.5 mt-0.5">
 							<span class="text-3xl sm:text-4xl font-bold tracking-tight drop-shadow-sm">
 								Wira
 							</span>
@@ -71,8 +71,8 @@
 					</div>
 				</div>
 
-				<p class="text-sm sm:text-base text-white/95 font-normal drop-shadow-sm">
-					To begin, click your user name
+				<p class="text-xs sm:text-[13px] tracking-wide text-[#dce8ff] font-normal drop-shadow-sm">
+					Interactive Desktop Simulation
 				</p>
 			</div>
 
@@ -111,7 +111,7 @@
 
 					<div class="flex flex-col">
 						<span class="text-xl font-normal tracking-wide text-white drop-shadow-sm">
-							Wira
+							User
 						</span>
 						<span class="text-xs text-[#cde0ff] group-hover:text-white">
 							Click to log on
@@ -124,48 +124,15 @@
 
 	<!-- Bottom XP Welcome Footer Bar -->
 	<footer
-		class="h-20 sm:h-24 shrink-0 bg-gradient-to-b from-[#003399] to-[#002673] relative flex items-center justify-between px-6 sm:px-10"
+		class="h-20 sm:h-24 shrink-0 bg-gradient-to-b from-[#003399] to-[#002673] relative flex items-center justify-end px-6 sm:px-10"
 	>
 		<div
 			class="absolute top-0 inset-x-0 h-[2px]"
 			style="background: linear-gradient(90deg, rgba(255,255,255,0) 0%, #80a8f0 25%, #f59238 50%, #80a8f0 75%, rgba(255,255,255,0) 100%);"
 		></div>
 
-		<button
-			type="button"
-			data-testid="lock-shutdown-button"
-			onclick={() => systemState.shutdown()}
-			class="flex items-center gap-2.5 px-2.5 py-1.5 rounded hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd966] cursor-pointer transition-colors"
-		>
-			<span
-				class="w-7 h-7 rounded bg-gradient-to-b from-[#ef6443] to-[#c92f15] border border-white/80 shadow flex items-center justify-center shrink-0"
-			>
-				<svg
-					width="16"
-					height="16"
-					viewBox="0 0 16 16"
-					fill="none"
-					aria-hidden="true"
-				>
-					<path
-						d="M8 2.5V7.5"
-						stroke="white"
-						stroke-width="1.8"
-						stroke-linecap="round"
-					/>
-					<path
-						d="M4.8 4.3C3.7 5.2 3 6.5 3 8C3 10.7614 5.23858 13 8 13C10.7614 13 13 10.7614 13 8C13 6.5 12.3 5.2 11.2 4.3"
-						stroke="white"
-						stroke-width="1.8"
-						stroke-linecap="round"
-					/>
-				</svg>
-			</span>
-			<span class="text-sm font-medium text-white">Turn off computer</span>
-		</button>
-
 		<p class="hidden sm:block text-xs text-[#b8d0fa] text-right max-w-xs">
-			After you log on, you can use Wira One. No password required.
+			To begin, click your user account.
 		</p>
 	</footer>
 </div>

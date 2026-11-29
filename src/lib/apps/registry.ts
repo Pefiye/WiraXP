@@ -1,7 +1,10 @@
+import ConveyorAiApp from '$lib/apps/conveyor-ai/ConveyorAiApp.svelte';
+import ConveyorAiMenuBar from '$lib/apps/conveyor-ai/ConveyorAiMenuBar.svelte';
 import EmptyApp from '$lib/apps/EmptyApp.svelte';
-import EmptyAppMenuBar from '$lib/apps/EmptyAppMenuBar.svelte';
-import EmptyAppStatusBar from '$lib/apps/EmptyAppStatusBar.svelte';
-import type { AppDefinition, DesktopIconPosition } from '$lib/types/os';
+import NotepadApp from '$lib/apps/notepad/NotepadApp.svelte';
+import NotepadMenuBar from '$lib/apps/notepad/NotepadMenuBar.svelte';
+import NotepadStatusBar from '$lib/apps/notepad/NotepadStatusBar.svelte';
+import type { AppDefinition, DesktopIconPosition, DesktopIconSize } from '$lib/types/os';
 import { computeDefaultIconPositions } from '$lib/utils/geometry';
 
 const SEEDED_APPS: AppDefinition[] = [
@@ -25,15 +28,13 @@ const SEEDED_APPS: AppDefinition[] = [
 		desktopLabel: 'Notepad.exe',
 		iconText: 'TXT',
 		iconName: 'file-earmark-text-fill',
-		component: EmptyApp,
-		menuBarComponent: EmptyAppMenuBar,
-		statusBarComponent: EmptyAppStatusBar,
-		defaultWidth: 460,
-		defaultHeight: 320,
+		component: NotepadApp,
+		menuBarComponent: NotepadMenuBar,
+		statusBarComponent: NotepadStatusBar,
+		defaultWidth: 480,
+		defaultHeight: 340,
 		singleton: false,
-		defaultProps: {
-			description: 'Wireframe window demonstrating optional menuBar and statusBar snippets.'
-		}
+		contentClass: 'p-0 flex flex-col overflow-hidden'
 	},
 	{
 		appId: 'system-info',
@@ -47,6 +48,52 @@ const SEEDED_APPS: AppDefinition[] = [
 		singleton: true,
 		defaultProps: {
 			description: 'Singleton wireframe window (re-focuses & un-minimizes existing instance).'
+		}
+	},
+	{
+		appId: 'conveyor-ai',
+		title: 'ConveyorAI.exe',
+		desktopLabel: 'ConveyorAI.exe',
+		iconText: 'CAI',
+		iconName: 'cpu-fill',
+		component: ConveyorAiApp,
+		menuBarComponent: ConveyorAiMenuBar,
+		defaultWidth: 760,
+		defaultHeight: 500,
+		minWidth: 640,
+		minHeight: 440,
+		singleton: true
+	},
+	{
+		appId: 'settings',
+		title: 'Settings',
+		desktopLabel: 'Settings',
+		iconText: 'SET',
+		iconName: 'gear-fill',
+		component: EmptyApp,
+		defaultWidth: 420,
+		defaultHeight: 300,
+		singleton: true,
+		showOnDesktop: false,
+		showInStartMenu: false,
+		defaultProps: {
+			description: 'System and appearance settings placeholder window.'
+		}
+	},
+	{
+		appId: 'leaderboard',
+		title: 'Leaderboard',
+		desktopLabel: 'Leaderboard',
+		iconText: 'LDR',
+		iconName: 'trophy-fill',
+		component: EmptyApp,
+		defaultWidth: 420,
+		defaultHeight: 300,
+		singleton: true,
+		showOnDesktop: false,
+		showInStartMenu: false,
+		defaultProps: {
+			description: 'Leaderboard placeholder window.'
 		}
 	}
 ];
@@ -77,10 +124,12 @@ export function getAppById(appId: string): AppDefinition | undefined {
 }
 
 export function getDefaultIconPositions(
-	workspaceHeight?: number
+	workspaceHeight?: number,
+	iconSize: DesktopIconSize = 'medium'
 ): Record<string, DesktopIconPosition> {
 	return computeDefaultIconPositions(
 		getDesktopApps().map((app) => app.appId),
-		workspaceHeight
+		workspaceHeight,
+		iconSize
 	);
 }

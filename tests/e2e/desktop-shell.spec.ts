@@ -198,15 +198,39 @@ test.describe('Wira One Desktop Shell', () => {
 		await expect(menu).toHaveCount(0);
 		await expect(page.locator('[role="dialog"]')).toHaveCount(1);
 
-		// Right-click inside open window -> desktop context menu must NOT appear
+		// Right-click inside open window, on desktop icon, and on taskbar ->
+		// desktop context menu must NOT appear and browser context menu must be prevented
+		await page.evaluate(() => {
+			(window as unknown as { __ctxResults: boolean[] }).__ctxResults = [];
+			window.addEventListener(
+				'contextmenu',
+				(e) => {
+					setTimeout(() => {
+						(window as unknown as { __ctxResults: boolean[] }).__ctxResults.push(e.defaultPrevented);
+					}, 0);
+				},
+				true
+			);
+		});
 		const openWin = page.locator('[role="dialog"]').first();
 		await openWin.click({ button: 'right' });
+		await expect(menu).toHaveCount(0);
+		await page.getByTestId('taskbar').click({ button: 'right' });
 		await expect(menu).toHaveCount(0);
 
 		// Close All Windows via context menu
 		await page.getByTestId('desktop-canvas').click({ button: 'right', position: { x: 900, y: 400 } });
 		await page.getByTestId('context-menu-item-close-all-windows').click();
 		await expect(page.locator('[role="dialog"]')).toHaveCount(0);
+
+		// Right-click desktop icon -> desktop context menu must NOT appear and browser menu must be prevented
+		await testIcon.click({ button: 'right' });
+		await expect(menu).toHaveCount(0);
+		await expect
+			.poll(() =>
+				page.evaluate(() => (window as unknown as { __ctxResults: boolean[] }).__ctxResults)
+			)
+			.toEqual([true, true, true, true]);
 
 		// Arrange Icons / Reset Positions
 		await page.getByTestId('desktop-canvas').click({ button: 'right', position: { x: 900, y: 400 } });
@@ -230,9 +254,28 @@ test.describe('Wira One Desktop Shell', () => {
 		await expect(menu).toBeVisible();
 		await page.getByTestId('desktop-canvas').click({ position: { x: 500, y: 200 } });
 		await expect(menu).toHaveCount(0);
+
+		// Change desktop icon size: default medium -> small -> large -> medium
+		await expect(testIcon).toHaveAttribute('data-size', 'medium');
+		await page.getByTestId('desktop-canvas').click({ button: 'right', position: { x: 900, y: 400 } });
+		await page.getByTestId('context-menu-item-icon-size').hover();
+		await expect(page.getByTestId('desktop-context-submenu-icon-size')).toBeVisible();
+		await page.getByTestId('context-menu-item-icon-size-small').click();
+		await expect(menu).toHaveCount(0);
+		await expect(testIcon).toHaveAttribute('data-size', 'small');
+
+		await page.getByTestId('desktop-canvas').click({ button: 'right', position: { x: 900, y: 400 } });
+		await page.getByTestId('context-menu-item-icon-size').click();
+		await page.getByTestId('context-menu-item-icon-size-large').click();
+		await expect(testIcon).toHaveAttribute('data-size', 'large');
+
+		await page.getByTestId('desktop-canvas').click({ button: 'right', position: { x: 900, y: 400 } });
+		await page.getByTestId('context-menu-item-icon-size').hover();
+		await page.getByTestId('context-menu-item-icon-size-medium').click();
+		await expect(testIcon).toHaveAttribute('data-size', 'medium');
 	});
 
-	test('6. Start Menu, clock, persistence across Shut Down/Boot and reload, and Reset Storage', async ({
+	test('6. Start Menu, clock, and persistence across Log Out/Unlock and reload', async ({
 		page
 	}) => {
 		// Live clock HH:MM
@@ -244,7 +287,7 @@ test.describe('Wira One Desktop Shell', () => {
 		expect(Number(await testIcon.getAttribute('data-x'))).toBe(240);
 		expect(Number(await testIcon.getAttribute('data-y'))).toBe(180);
 
-		// Open Notepad from Start Menu, drag it, toggle preference ON
+		// Open Notepad from Start Menu and drag it
 		await page.getByTestId('start-button').click();
 		await expect(page.getByTestId('start-menu')).toBeVisible();
 		await page.getByTestId('start-app-notepad').click();
@@ -254,30 +297,24 @@ test.describe('Wira One Desktop Shell', () => {
 		await dragBy(page.getByTestId(`window-titlebar-${notepadId}`), page, 110, 70);
 		const rememberedBox = (await notepadWin.boundingBox())!;
 
-		const prefBtn = page.getByTestId(`empty-app-pref-toggle-${notepadId}`);
+		// Open SystemInfo and toggle preference ON
+		await page.getByTestId('desktop-icon-system-info').dblclick();
+		const sysWin = page.locator('[data-app-id="system-info"]').first();
+		const sysId = (await sysWin.getAttribute('data-testid'))!.replace('window-', '');
+		const prefBtn = page.getByTestId(`empty-app-pref-toggle-${sysId}`);
 		await expect(prefBtn).toContainText('OFF');
 		await prefBtn.click();
 		await expect(prefBtn).toContainText('ON');
 
-		// Save Session toast
+		// Log Out -> Lock Screen -> Unlock -> 0 open windows, customizations preserved
 		await page.getByTestId('start-button').click();
-		await page.getByTestId('start-save-session').click();
-		await expect(page.getByTestId('save-toast')).toContainText('Session saved');
+		await page.getByTestId('start-logout').click();
 
-		// Shut Down -> ShutdownScreen
-		await page.getByTestId('start-button').click();
-		await page.getByTestId('start-shutdown').click();
-
-		await expect(page.getByTestId('shutdown-screen')).toBeVisible();
-		await expect(page.getByTestId('shutdown-screen')).toContainText(
-			'It is now safe to turn off Wira One.'
-		);
+		await expect(page.getByTestId('lock-screen')).toBeVisible();
+		await expect(page.getByTestId('shutdown-screen')).toHaveCount(0);
 		await expect(page.getByTestId('desktop-canvas')).toHaveCount(0);
 		await expect(page.getByTestId('taskbar')).toHaveCount(0);
 
-		// Boot / Restart System -> Lock Screen -> Unlock -> 0 open windows, customizations preserved
-		await page.getByTestId('boot-button').click();
-		await expect(page.getByTestId('lock-screen')).toBeVisible();
 		await page.getByTestId('lock-user-tile').click();
 		await expect(page.getByTestId('desktop-canvas')).toBeVisible();
 		await expect(page.locator('[role="dialog"]')).toHaveCount(0);
@@ -289,17 +326,20 @@ test.describe('Wira One Desktop Shell', () => {
 			180
 		);
 
-		// Launch Notepad -> opens at remembered bounds & Saved Custom Pref: ON
+		// Launch Notepad -> opens at remembered bounds; launch SystemInfo -> Saved Custom Pref: ON
 		await page.getByTestId('desktop-icon-notepad').dblclick();
 		const relaunchedNotepad = page.locator('[data-app-id="notepad"]').first();
-		const relaunchedId = (await relaunchedNotepad.getAttribute('data-testid'))!.replace(
-			'window-',
-			''
-		);
 		const relaunchedBox = (await relaunchedNotepad.boundingBox())!;
 		expect(relaunchedBox.x).toBeCloseTo(rememberedBox.x, 0);
 		expect(relaunchedBox.y).toBeCloseTo(rememberedBox.y, 0);
-		await expect(page.getByTestId(`empty-app-pref-toggle-${relaunchedId}`)).toContainText('ON');
+
+		await page.getByTestId('desktop-icon-system-info').dblclick();
+		const relaunchedSys = page.locator('[data-app-id="system-info"]').first();
+		const relaunchedSysId = (await relaunchedSys.getAttribute('data-testid'))!.replace(
+			'window-',
+			''
+		);
+		await expect(page.getByTestId(`empty-app-pref-toggle-${relaunchedSysId}`)).toContainText('ON');
 
 		// Drag SystemInfo.exe icon and immediately reload (tests pagehide/beforeunload flush)
 		const sysIcon = page.getByTestId('desktop-icon-system-info');
@@ -311,8 +351,6 @@ test.describe('Wira One Desktop Shell', () => {
 		expect(sysCustomX).toBeCloseTo(sysInitX + 300, 0);
 
 		await page.reload();
-		await expect(page.getByTestId('lock-screen')).toBeVisible();
-		await page.getByTestId('lock-user-tile').click();
 		await expect(page.getByTestId('desktop-canvas')).toBeVisible();
 		await expect(page.locator('[role="dialog"]')).toHaveCount(0);
 
@@ -325,49 +363,94 @@ test.describe('Wira One Desktop Shell', () => {
 		expect(Number(await page.getByTestId('desktop-icon-system-info').getAttribute('data-y'))).toBe(
 			sysCustomY
 		);
-
-		// Reset Storage
-		await page.getByTestId('start-button').click();
-		await page.getByTestId('start-reset-storage').click();
-
-		const stored = await page.evaluate(() => localStorage.getItem('wira_one_save'));
-		expect(stored).toBeNull();
-		expect(Number(await page.getByTestId('desktop-icon-test-window').getAttribute('data-x'))).toBe(
-			16
-		);
-		expect(Number(await page.getByTestId('desktop-icon-test-window').getAttribute('data-y'))).toBe(
-			16
-		);
 	});
 
-	test('7. Windows XP lock screen: no password, Start Menu Lock, and Turn off computer', async ({
+	test('7. Windows XP lock screen: no password, no power off button, and Start Menu Log Out', async ({
 		page
 	}) => {
-		// Open a window before locking so we can verify session state is preserved
+		// Open a window before logging out
 		await page.getByTestId('desktop-icon-test-window').dblclick();
 		await expect(page.locator('[data-app-id="test-window"]')).toHaveCount(1);
 
-		// Lock from Start Menu
+		// Log Out from Start Menu
 		await page.getByTestId('start-button').click();
-		await page.getByTestId('start-lock').click();
+		await expect(page.getByTestId('start-logout')).toContainText('Log Out');
+		await page.getByTestId('start-logout').click();
 
 		const lockScreen = page.getByTestId('lock-screen');
 		await expect(lockScreen).toBeVisible();
 		await expect(page.getByTestId('desktop-canvas')).toHaveCount(0);
 		await expect(lockScreen.locator('input[type="password"]')).toHaveCount(0);
+		await expect(page.getByTestId('lock-shutdown-button')).toHaveCount(0);
+		await expect(page.getByTestId('shutdown-screen')).toHaveCount(0);
 		await expect(page.getByTestId('lock-user-tile')).toContainText('Wira');
 
-		// Click user tile to unlock without password -> window still open
+		// Click user tile to log back in without password -> windows were closed on log out
 		await page.getByTestId('lock-user-tile').click();
 		await expect(page.getByTestId('desktop-canvas')).toBeVisible();
-		await expect(page.locator('[data-app-id="test-window"]')).toHaveCount(1);
+		await expect(page.locator('[data-app-id="test-window"]')).toHaveCount(0);
+	});
 
-		// Lock again and shut down from lock screen
-		await page.getByTestId('start-button').click();
-		await page.getByTestId('start-lock').click();
-		await expect(lockScreen).toBeVisible();
+	test('8. Taskbar shrinks tabs and shows XP up/down pager arrows without a scrollbar', async ({
+		page
+	}) => {
+		// Open 14 windows via Start Menu so tabs exceed minimum width and trigger pagination
+		for (let i = 0; i < 14; i++) {
+			await page.getByTestId('start-button').click();
+			await page.getByTestId('start-app-test-window').click();
+		}
 
-		await page.getByTestId('lock-shutdown-button').click();
-		await expect(page.getByTestId('shutdown-screen')).toBeVisible();
+		await expect(page.locator('[data-app-id="test-window"]')).toHaveCount(14);
+
+		const upBtn = page.getByTestId('taskbar-page-up');
+		const downBtn = page.getByTestId('taskbar-page-down');
+		await expect(upBtn).toBeVisible();
+		await expect(downBtn).toBeVisible();
+
+		// Active (14th) window is on the last page -> page down disabled, page up enabled
+		await expect(downBtn).toBeDisabled();
+		await expect(upBtn).toBeEnabled();
+
+		// Ensure no horizontal overflow/scrollbar in taskbar
+		const hasHorizontalOverflow = await page.getByTestId('taskbar').evaluate((el) => {
+			return el.scrollWidth > el.clientWidth;
+		});
+		expect(hasHorizontalOverflow).toBe(false);
+
+		// Page up -> first page becomes reachable and page down becomes enabled
+		await upBtn.click();
+		await expect(downBtn).toBeEnabled();
+	});
+
+	test('9. Notepad preserves text when minimized and starts clear after close and reopen', async ({
+		page
+	}) => {
+		await page.getByTestId('desktop-icon-notepad').dblclick();
+		const notepadWin = page.locator('[data-app-id="notepad"]').first();
+		await expect(notepadWin).toBeVisible();
+		const notepadId = (await notepadWin.getAttribute('data-testid'))!.replace('window-', '');
+
+		const editor = page.getByTestId(`notepad-editor-${notepadId}`);
+		await editor.fill('Hello WiraXP\nSecond line');
+		await expect(page.getByTestId(`window-statusbar-${notepadId}`)).toContainText('Ln 2, Col 12');
+
+		// Minimize -> restore via taskbar -> text is preserved
+		await page.getByTestId(`window-minimize-${notepadId}`).click();
+		await expect(notepadWin).toBeHidden();
+
+		await page.getByTestId(`taskbar-tab-${notepadId}`).click();
+		await expect(notepadWin).toBeVisible();
+		await expect(editor).toHaveValue('Hello WiraXP\nSecond line');
+
+		// Close -> reopen -> starts clear
+		await page.getByTestId(`window-close-${notepadId}`).click();
+		await expect(page.locator('[data-app-id="notepad"]')).toHaveCount(0);
+
+		await page.getByTestId('desktop-icon-notepad').dblclick();
+		const reopenedWin = page.locator('[data-app-id="notepad"]').first();
+		const reopenedId = (await reopenedWin.getAttribute('data-testid'))!.replace('window-', '');
+		await expect(page.getByTestId(`notepad-editor-${reopenedId}`)).toHaveValue('');
+		await expect(page.getByTestId(`window-statusbar-${reopenedId}`)).toContainText('Ln 1, Col 1');
 	});
 });
+

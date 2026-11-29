@@ -43,6 +43,7 @@ export interface AppDefinition {
 	singleton?: boolean;
 	showOnDesktop?: boolean;
 	showInStartMenu?: boolean;
+	contentClass?: string;
 	defaultProps?: Record<string, unknown>;
 }
 
@@ -77,12 +78,18 @@ export interface WiraSaveState {
 	preferences: WiraUserPreferences;
 }
 
-export type SystemPowerState = 'locked' | 'running' | 'off';
+export type SystemPowerState = 'locked' | 'running';
+
+export type DesktopIconSize = 'small' | 'medium' | 'large';
 
 export interface ContextMenuItem {
 	id: string;
 	label: string;
+	iconName?: string;
+	shortcut?: string;
+	checked?: boolean;
 	disabled?: boolean;
 	dividerAfter?: boolean;
-	action: () => void;
+	children?: ContextMenuItem[];
+	action?: () => void;
 }

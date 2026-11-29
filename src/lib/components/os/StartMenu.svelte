@@ -1,9 +1,8 @@
 <script lang="ts">
-	import { getDefaultIconPositions, getStartMenuApps } from '$lib/apps/registry';
+	import { getAppById, getStartMenuApps } from '$lib/apps/registry';
 	import XpIcon from '$lib/components/os/XpIcon.svelte';
 	import { systemState } from '$lib/stores/systemState.svelte';
 	import { windowManager } from '$lib/stores/windowManager.svelte';
-	import { wiraSave } from '$lib/stores/wiraSave.svelte';
 
 	let menuEl: HTMLElement | undefined = $state();
 	const startMenuApps = $derived(getStartMenuApps());
@@ -47,7 +46,7 @@
 		>
 			<XpIcon name="person-fill" class="w-6 h-6" />
 		</div>
-		<span>Wira One</span>
+		<span>User</span>
 	</div>
 
 	<div class="grid grid-cols-2 min-h-[180px] border-b border-[#95BDEE]">
@@ -81,30 +80,29 @@
 		<div class="bg-[#D3E5FA] border-l border-[#95BDEE] flex flex-col py-1.5 text-[#0B2E6E]">
 			<button
 				type="button"
-				data-testid="start-save-session"
+				data-testid="start-settings"
 				class="w-full text-left px-2.5 py-2 hover:bg-[#316AC5] hover:text-white cursor-pointer flex items-center gap-2 font-medium"
 				onclick={() => {
-					wiraSave.saveNow('Session saved');
+					const app = getAppById('settings');
+					if (app) windowManager.openWindow(app);
 					systemState.closeStartMenu();
 				}}
 			>
-				<XpIcon name="floppy-fill" class="w-4 h-4 shrink-0" />
-				<span>Save Session</span>
+				<XpIcon name="gear-fill" class="w-4 h-4 shrink-0" />
+				<span>Settings</span>
 			</button>
 			<button
 				type="button"
-				data-testid="start-reset-storage"
+				data-testid="start-leaderboard"
 				class="w-full text-left px-2.5 py-2 hover:bg-[#316AC5] hover:text-white cursor-pointer flex items-center gap-2 font-medium"
 				onclick={() => {
-					wiraSave.resetStorage(
-						getDefaultIconPositions(windowManager.workspaceBounds.height)
-					);
-					windowManager.closeAllWindows();
+					const app = getAppById('leaderboard');
+					if (app) windowManager.openWindow(app);
 					systemState.closeStartMenu();
 				}}
 			>
-				<XpIcon name="arrow-counterclockwise" class="w-4 h-4 shrink-0" />
-				<span>Reset Storage</span>
+				<XpIcon name="trophy-fill" class="w-4 h-4 shrink-0" />
+				<span>Leaderboard</span>
 			</button>
 		</div>
 	</div>
@@ -112,16 +110,16 @@
 	<div class="xp-taskbar px-3 py-2 flex items-center justify-end border-t border-[#4B8CE6]">
 		<button
 			type="button"
-			data-testid="start-shutdown"
+			data-testid="start-logout"
 			class="px-2.5 py-1 rounded-[4px] hover:bg-white/15 text-white font-semibold cursor-pointer flex items-center gap-1.5 xp-title-text-shadow"
-			onclick={() => systemState.shutdown()}
+			onclick={() => systemState.logOut()}
 		>
 			<span
-				class="w-5 h-5 rounded-[3px] xp-caption-close flex items-center justify-center text-white"
+				class="w-5 h-5 rounded-[3px] bg-gradient-to-b from-[#F9B13D] to-[#D97706] border border-white/70 flex items-center justify-center text-white"
 			>
-				<XpIcon name="power" class="w-3.5 h-3.5" />
+				<XpIcon name="box-arrow-right" class="w-3.5 h-3.5" />
 			</span>
-			<span>Shut Down</span>
+			<span>Log Out</span>
 		</button>
 	</div>
 </nav>

@@ -11,7 +11,7 @@
 	import Window from '$lib/components/os/Window.svelte';
 	import { windowManager } from '$lib/stores/windowManager.svelte';
 	import { wiraSave } from '$lib/stores/wiraSave.svelte';
-	import type { AppDefinition, ContextMenuItem } from '$lib/types/os';
+	import type { AppDefinition, ContextMenuItem, DesktopIconSize } from '$lib/types/os';
 	import { clampIconPosition } from '$lib/utils/geometry';
 
 	interface Props {
@@ -25,14 +25,57 @@
 	let contextMenu = $state<{ x: number; y: number } | null>(null);
 
 	const desktopApps = $derived(getDesktopApps());
+	const iconSize = $derived.by((): DesktopIconSize => {
+		const raw = wiraSave.getPreference<unknown>('desktopIconSize', 'medium');
+		return raw === 'small' || raw === 'medium' || raw === 'large' ? raw : 'medium';
+	});
 	const defaultPositions = $derived(
-		getDefaultIconPositions(windowManager.workspaceBounds.height)
+		getDefaultIconPositions(windowManager.workspaceBounds.height, iconSize)
 	);
 
-	const contextMenuItems: ContextMenuItem[] = [
+	function setIconSize(nextSize: DesktopIconSize) {
+		wiraSave.setPreference('desktopIconSize', nextSize);
+		const defaults = getDefaultIconPositions(windowManager.workspaceBounds.height, nextSize);
+		for (const app of getDesktopApps()) {
+			const pos = wiraSave.iconPositions[app.appId] ?? defaults[app.appId];
+			if (!pos) continue;
+			const clamped = clampIconPosition(pos.x, pos.y, windowManager.workspaceBounds, nextSize);
+			if (clamped.x !== pos.x || clamped.y !== pos.y) {
+				wiraSave.setIconPosition(app.appId, clamped.x, clamped.y);
+			}
+		}
+	}
+
+	const contextMenuItems = $derived<ContextMenuItem[]>([
+		{
+			id: 'refresh-desktop',
+			label: 'Refresh',
+			iconName: 'arrow-clockwise',
+			action: () => {
+				selectedIconId = null;
+				windowManager.clampAllToWorkspace();
+				const defaults = getDefaultIconPositions(windowManager.workspaceBounds.height, iconSize);
+				for (const app of getDesktopApps()) {
+					const pos = wiraSave.iconPositions[app.appId] ?? defaults[app.appId];
+					if (!pos) continue;
+					const clamped = clampIconPosition(
+						pos.x,
+						pos.y,
+						windowManager.workspaceBounds,
+						iconSize
+					);
+					if (clamped.x !== pos.x || clamped.y !== pos.y) {
+						wiraSave.setIconPosition(app.appId, clamped.x, clamped.y);
+					}
+				}
+				wiraSave.showToast('Desktop refreshed');
+			}
+		},
 		{
 			id: 'new-empty-window',
 			label: 'New Empty Window',
+			iconName: 'window-plus',
+			dividerAfter: true,
 			action: () => {
 				const targetApp = getAppById('test-window') ?? getRegisteredApps()[0];
 				if (targetApp) {
@@ -41,40 +84,50 @@
 			}
 		},
 		{
+			id: 'icon-size',
+			label: 'Icon Size',
+			iconName: 'grid',
+			children: [
+				{
+					id: 'icon-size-small',
+					label: 'Small',
+					checked: iconSize === 'small',
+					action: () => setIconSize('small')
+				},
+				{
+					id: 'icon-size-medium',
+					label: 'Medium',
+					checked: iconSize === 'medium',
+					action: () => setIconSize('medium')
+				},
+				{
+					id: 'icon-size-large',
+					label: 'Large',
+					checked: iconSize === 'large',
+					action: () => setIconSize('large')
+				}
+			]
+		},
+		{
 			id: 'arrange-icons',
-			label: 'Arrange Icons / Reset Positions',
+			label: 'Reset Icons',
+			iconName: 'grid',
 			action: () => {
 				wiraSave.resetIconPositions(
-					getDefaultIconPositions(windowManager.workspaceBounds.height)
+					getDefaultIconPositions(windowManager.workspaceBounds.height, iconSize)
 				);
 			}
 		},
 		{
 			id: 'close-all-windows',
 			label: 'Close All Windows',
+			iconName: 'window-x',
+			dividerAfter: false,
 			action: () => {
 				windowManager.closeAllWindows();
 			}
-		},
-		{
-			id: 'refresh-desktop',
-			label: 'Refresh Desktop',
-			action: () => {
-				selectedIconId = null;
-				windowManager.clampAllToWorkspace();
-				const defaults = getDefaultIconPositions(windowManager.workspaceBounds.height);
-				for (const app of getDesktopApps()) {
-					const pos = wiraSave.iconPositions[app.appId] ?? defaults[app.appId];
-					if (!pos) continue;
-					const clamped = clampIconPosition(pos.x, pos.y, windowManager.workspaceBounds);
-					if (clamped.x !== pos.x || clamped.y !== pos.y) {
-						wiraSave.setIconPosition(app.appId, clamped.x, clamped.y);
-					}
-				}
-				wiraSave.showToast('Desktop refreshed');
-			}
 		}
-	];
+	]);
 
 	$effect(() => {
 		if (!desktopEl) return;
@@ -134,6 +187,7 @@
 			{app}
 			x={pos.x}
 			y={pos.y}
+			size={iconSize}
 			isSelected={selectedIconId === app.appId}
 			workspaceBounds={windowManager.workspaceBounds}
 			onSelect={(appId) => (selectedIconId = appId)}
@@ -174,6 +228,7 @@
 				onMoveEnd={(id) => windowManager.commitPosition(id)}
 				menuBar={MenuBar ? menuBarSnippet : undefined}
 				statusBar={StatusBar ? statusBarSnippet : undefined}
+				contentClass={appDef.contentClass}
 			>
 				<AppComponent windowId={win.id} appId={win.appId} {...appDef.defaultProps} />
 			</Window>

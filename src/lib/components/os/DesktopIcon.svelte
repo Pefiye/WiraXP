@@ -1,13 +1,47 @@
 <script lang="ts">
 	import XpIcon from '$lib/components/os/XpIcon.svelte';
 	import { DRAG_THRESHOLD_PX } from '$lib/constants/desktop';
-	import type { AppDefinition, WorkspaceBounds } from '$lib/types/os';
+	import type { AppDefinition, DesktopIconSize, WorkspaceBounds } from '$lib/types/os';
 	import { clampIconPosition } from '$lib/utils/geometry';
+
+	const ICON_VISUAL_SPECS: Record<
+		DesktopIconSize,
+		{
+			containerWidth: string;
+			boxSize: string;
+			iconSize: string;
+			badgeText: string;
+			labelText: string;
+		}
+	> = {
+		small: {
+			containerWidth: 'w-[72px]',
+			boxSize: 'w-8 h-8 rounded-[5px]',
+			iconSize: 'w-5 h-5',
+			badgeText: 'text-[10px]',
+			labelText: 'text-[10px]'
+		},
+		medium: {
+			containerWidth: 'w-[88px]',
+			boxSize: 'w-10 h-10 rounded-[6px]',
+			iconSize: 'w-6 h-6',
+			badgeText: 'text-xs',
+			labelText: 'text-[11px]'
+		},
+		large: {
+			containerWidth: 'w-[108px]',
+			boxSize: 'w-14 h-14 rounded-[8px]',
+			iconSize: 'w-8 h-8',
+			badgeText: 'text-sm',
+			labelText: 'text-xs'
+		}
+	};
 
 	interface Props {
 		app: AppDefinition;
 		x: number;
 		y: number;
+		size?: DesktopIconSize;
 		isSelected: boolean;
 		workspaceBounds: WorkspaceBounds;
 		onSelect: (appId: string) => void;
@@ -19,12 +53,15 @@
 		app,
 		x,
 		y,
+		size = 'medium',
 		isSelected,
 		workspaceBounds,
 		onSelect,
 		onLaunch,
 		onMove
 	}: Props = $props();
+
+	const visualSpec = $derived(ICON_VISUAL_SPECS[size]);
 
 	let activePointerId: number | null = null;
 	let startPointerX = 0;
@@ -66,7 +103,7 @@
 		}
 
 		if (isDragging) {
-			const clamped = clampIconPosition(startIconX + dx, startIconY + dy, workspaceBounds);
+			const clamped = clampIconPosition(startIconX + dx, startIconY + dy, workspaceBounds, size);
 			dragX = clamped.x;
 			dragY = clamped.y;
 		}
@@ -113,7 +150,8 @@
 	data-testid="desktop-icon-{app.appId}"
 	data-x={displayX}
 	data-y={displayY}
-	class="absolute z-[1] w-[88px] p-1.5 rounded-[3px] flex flex-col items-center gap-1 select-none touch-none border text-center cursor-pointer transition-colors {isSelected
+	data-size={size}
+	class="absolute z-[1] {visualSpec.containerWidth} p-1.5 rounded-[3px] flex flex-col items-center gap-1 select-none touch-none border text-center cursor-pointer transition-colors {isSelected
 		? 'border-[#7DA2CE] bg-[#316AC5]/45'
 		: 'border-transparent hover:border-white/35 hover:bg-white/15'}"
 	style:left="{displayX}px"
@@ -124,19 +162,22 @@
 	onpointercancel={handlePointerEnd}
 	ondblclick={handleDoubleClick}
 	onkeydown={handleKeyDown}
-	oncontextmenu={(e) => e.stopPropagation()}
+	oncontextmenu={(e) => {
+		e.preventDefault();
+		e.stopPropagation();
+	}}
 >
 	<div
-		class="w-10 h-10 rounded-[6px] border border-white/75 bg-gradient-to-b from-[#FFFFFF] via-[#EBF3FD] to-[#C2D9F7] shadow-[0_2px_4px_rgba(0,0,0,0.45)] flex items-center justify-center text-[#1353B9]"
+		class="{visualSpec.boxSize} border border-white/75 bg-gradient-to-b from-[#FFFFFF] via-[#EBF3FD] to-[#C2D9F7] shadow-[0_2px_4px_rgba(0,0,0,0.45)] flex items-center justify-center text-[#1353B9]"
 	>
 		{#if app.iconName}
-			<XpIcon name={app.iconName} class="w-6 h-6" />
+			<XpIcon name={app.iconName} class={visualSpec.iconSize} />
 		{:else}
-			<span class="font-mono text-xs font-bold">{app.iconText}</span>
+			<span class="font-mono {visualSpec.badgeText} font-bold">{app.iconText}</span>
 		{/if}
 	</div>
 	<span
-		class="text-[11px] leading-tight break-all text-white px-1 rounded-[2px] {isSelected
+		class="{visualSpec.labelText} leading-tight break-all text-white px-1 rounded-[2px] {isSelected
 			? 'bg-[#316AC5]'
 			: 'xp-desktop-text-shadow'}"
 	>

@@ -1,13 +1,11 @@
 import {
-	ICON_HEIGHT,
+	DESKTOP_ICON_SIZE_METRICS,
 	ICON_START_X,
 	ICON_START_Y,
-	ICON_STEP_Y,
-	ICON_WIDTH,
 	MIN_VISIBLE_WINDOW_X,
 	TITLEBAR_HEIGHT
 } from '$lib/constants/desktop';
-import type { DesktopIconPosition, WorkspaceBounds } from '$lib/types/os';
+import type { DesktopIconPosition, DesktopIconSize, WorkspaceBounds } from '$lib/types/os';
 
 /**
  * Clamps a window's top-left coordinates so its title bar stays reachable
@@ -38,10 +36,12 @@ export function clampWindowPosition(
 export function clampIconPosition(
 	x: number,
 	y: number,
-	workspace: WorkspaceBounds
+	workspace: WorkspaceBounds,
+	iconSize: DesktopIconSize = 'medium'
 ): DesktopIconPosition {
-	const maxX = Math.max(0, workspace.width - ICON_WIDTH);
-	const maxY = Math.max(0, workspace.height - ICON_HEIGHT);
+	const { width, height } = DESKTOP_ICON_SIZE_METRICS[iconSize];
+	const maxX = Math.max(0, workspace.width - width);
+	const maxY = Math.max(0, workspace.height - height);
 
 	return {
 		x: Math.min(Math.max(x, 0), maxX),
@@ -70,15 +70,17 @@ export function clampContextMenuPosition(
 
 /**
  * Arranges desktop icons in vertical columns starting at (ICON_START_X, ICON_START_Y),
- * wrapping to the next column when exceeding workspaceHeight - ICON_HEIGHT.
+ * wrapping to the next column when exceeding workspaceHeight - iconHeight.
  */
 export function computeDefaultIconPositions(
 	appIds: string[],
-	workspaceHeight = 680
+	workspaceHeight = 680,
+	iconSize: DesktopIconSize = 'medium'
 ): Record<string, DesktopIconPosition> {
+	const { width, height, stepY } = DESKTOP_ICON_SIZE_METRICS[iconSize];
 	const positions: Record<string, DesktopIconPosition> = {};
-	const columnStepX = ICON_WIDTH + 16;
-	const maxY = workspaceHeight - ICON_HEIGHT;
+	const columnStepX = width + 16;
+	const maxY = workspaceHeight - height;
 
 	let col = 0;
 	let y = ICON_START_Y;
@@ -94,7 +96,7 @@ export function computeDefaultIconPositions(
 			y
 		};
 
-		y += ICON_STEP_Y;
+		y += stepY;
 	}
 
 	return positions;

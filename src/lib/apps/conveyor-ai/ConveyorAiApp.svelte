@@ -1,0 +1,702 @@
+<script lang="ts">
+	import { onDestroy } from 'svelte';
+	import XpIcon from '$lib/components/os/XpIcon.svelte';
+	import { wiraSave } from '$lib/stores/wiraSave.svelte';
+	import {
+		applyTokenOutcome,
+		BOSS_ACCURACY_THRESHOLD,
+		calculateAccuracy,
+		CONVEYOR_DURATION_SEC,
+		createInitialStats,
+		evaluateBossOutcome,
+		getMissionById,
+		isMissionUnlocked,
+		MISSIONS,
+		spawnToken,
+		type BossOutcome,
+		type ConveyorAiStatsMap,
+		type ConveyorStats,
+		type ConveyorToken,
+		type MissionConfig,
+		type MissionId
+	} from './conveyorAiEngine';
+
+	interface Props {
+		windowId: string;
+		appId: string;
+	}
+
+	type GamePhase = 'select' | 'conveyor' | 'boss' | 'results';
+
+	interface FeedbackToast {
+		id: number;
+		text: string;
+		positive: boolean;
+		lane: 0 | 1 | 2;
+	}
+
+	let { windowId, appId: _appId }: Props = $props();
+
+	let phase = $state<GamePhase>('select');
+	let selectedMissionId = $state<MissionId>('spam-detector');
+	let timeLeftSec = $state<number>(CONVEYOR_DURATION_SEC);
+	let tokens = $state<ConveyorToken[]>([]);
+	let stats = $state<ConveyorStats>(createInitialStats());
+	let feedbacks = $state<FeedbackToast[]>([]);
+	let bossPromptStep = $state<number>(0);
+	let bossOutcome = $state<BossOutcome | null>(null);
+	let corePulse = $state<'idle' | 'good' | 'bad'>('idle');
+	let draggedItem = $state<{
+		token: ConveyorToken;
+		clientX: number;
+		clientY: number;
+	} | null>(null);
+	let hoverZone = $state<'core' | null>(null);
+
+	let coreEl = $state<HTMLElement | null>(null);
+	let tutorialStep = $state<'none' | 'clean'>('none');
+
+	const currentMission: MissionConfig = $derived(getMissionById(selectedMissionId));
+	const accuracy = $derived(calculateAccuracy(stats));
+	const savedStatsMap = $derived(
+		wiraSave.getPreference<ConveyorAiStatsMap>('conveyorAiStats', {})
+	);
+	const tutorialSeen = $derived(wiraSave.getPreference<boolean>('conveyorAiTutorialSeen', false));
+
+	let rafId: number | null = null;
+	let bossTimerId: ReturnType<typeof setInterval> | null = null;
+	let lastFrameTs = 0;
+	let spawnAccumulatorMs = 0;
+	let nextTokenId = 1;
+	let nextFeedbackId = 1;
+
+	function stopLoops() {
+		if (rafId !== null) {
+			cancelAnimationFrame(rafId);
+			rafId = null;
+		}
+		if (bossTimerId !== null) {
+			clearInterval(bossTimerId);
+			bossTimerId = null;
+		}
+		draggedItem = null;
+		hoverZone = null;
+	}
+
+	onDestroy(() => {
+		stopLoops();
+	});
+
+	$effect(() => {
+		const onReset = () => {
+			selectedMissionId = 'spam-detector';
+			tutorialStep = 'none';
+			returnToSelect();
+		};
+		window.addEventListener('conveyor-ai-reset', onReset);
+		return () => window.removeEventListener('conveyor-ai-reset', onReset);
+	});
+
+	function pushFeedback(text: string, positive: boolean, lane: 0 | 1 | 2) {
+		const id = nextFeedbackId++;
+		feedbacks = [...feedbacks.slice(-4), { id, text, positive, lane }];
+		setTimeout(() => {
+			feedbacks = feedbacks.filter((f) => f.id !== id);
+		}, 750);
+	}
+
+	function pulseCore(kind: 'good' | 'bad') {
+		corePulse = kind;
+		setTimeout(() => {
+			if (corePulse === kind) corePulse = 'idle';
+		}, 260);
+	}
+
+	function hitTestDropZone(clientX: number, clientY: number): 'core' | null {
+		if (coreEl) {
+			const r = coreEl.getBoundingClientRect();
+			if (clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom) {
+				return 'core';
+			}
+		}
+		return null;
+	}
+
+	function spawnTutorialToken(kind: 'clean' | 'toxic'): ConveyorToken {
+		const mission = getMissionById('spam-detector');
+		const template = kind === 'clean' ? mission.cleanTokens[0] : mission.toxicTokens[0];
+		return {
+			id: nextTokenId++,
+			label: template.label,
+			kind: template.kind,
+			category: template.category,
+			lane: 1,
+			xPct: 40,
+			speedPctPerSec: 0
+		};
+	}
+
+	function beginLiveConveyor(missionId: MissionId) {
+		tutorialStep = 'none';
+		stats = createInitialStats();
+		timeLeftSec = CONVEYOR_DURATION_SEC;
+
+		const mission = getMissionById(missionId);
+		tokens = [spawnToken(mission, nextTokenId++)];
+		spawnAccumulatorMs = 0;
+		lastFrameTs = performance.now();
+
+		const tick = (now: number) => {
+			if (phase !== 'conveyor') return;
+			const dtMs = Math.min(now - lastFrameTs, 100);
+			lastFrameTs = now;
+			const dtSec = dtMs / 1000;
+
+			timeLeftSec = Math.max(0, timeLeftSec - dtSec);
+			spawnAccumulatorMs += dtMs;
+
+			let activeTokens = tokens.map((t) => ({
+				...t,
+				xPct: t.xPct + t.speedPctPerSec * dtSec
+			}));
+
+			if (spawnAccumulatorMs >= mission.spawnIntervalMs && timeLeftSec > 1.5) {
+				spawnAccumulatorMs = 0;
+				activeTokens = [...activeTokens, spawnToken(mission, nextTokenId++)];
+			}
+
+			const remaining: ConveyorToken[] = [];
+			for (const token of activeTokens) {
+				if (token.xPct >= 100) {
+					// Passing tokens are NOT added to the AI Core; missed clean data hurts accuracy
+					if (token.kind === 'clean') {
+						stats = applyTokenOutcome(stats, false);
+						pushFeedback('Missed!', false, token.lane);
+					}
+				} else {
+					remaining.push(token);
+				}
+			}
+			tokens = remaining;
+
+			if (timeLeftSec <= 0) {
+				beginBossPhase();
+				return;
+			}
+
+			rafId = requestAnimationFrame(tick);
+		};
+
+		rafId = requestAnimationFrame(tick);
+	}
+
+	function skipTutorial() {
+		wiraSave.setPreference('conveyorAiTutorialSeen', true);
+		beginLiveConveyor(selectedMissionId);
+	}
+
+	function startMission(missionId: MissionId) {
+		if (!isMissionUnlocked(missionId, savedStatsMap)) return;
+		stopLoops();
+		selectedMissionId = missionId;
+		stats = createInitialStats();
+		tokens = [];
+		feedbacks = [];
+		bossPromptStep = 0;
+		bossOutcome = null;
+		timeLeftSec = CONVEYOR_DURATION_SEC;
+		phase = 'conveyor';
+
+		if (missionId === 'spam-detector' && !tutorialSeen) {
+			tutorialStep = 'clean';
+			tokens = [spawnTutorialToken('clean')];
+			return;
+		}
+
+		beginLiveConveyor(missionId);
+	}
+
+	function handleTokenPointerDown(e: PointerEvent, tokenId: number) {
+		if (phase !== 'conveyor' || e.button !== 0 || draggedItem) return;
+		const target = tokens.find((t) => t.id === tokenId);
+		if (!target) return;
+
+		e.preventDefault();
+		e.stopPropagation();
+		tokens = tokens.filter((t) => t.id !== tokenId);
+		draggedItem = {
+			token: target,
+			clientX: e.clientX,
+			clientY: e.clientY
+		};
+		hoverZone = hitTestDropZone(e.clientX, e.clientY);
+	}
+
+	function handleGlobalPointerMove(e: PointerEvent) {
+		if (!draggedItem || phase !== 'conveyor') return;
+		draggedItem = {
+			...draggedItem,
+			clientX: e.clientX,
+			clientY: e.clientY
+		};
+		hoverZone = hitTestDropZone(e.clientX, e.clientY);
+	}
+
+	function handleGlobalPointerUp(e: PointerEvent) {
+		if (!draggedItem) return;
+		const { token } = draggedItem;
+		const zone = hitTestDropZone(e.clientX, e.clientY);
+		draggedItem = null;
+		hoverZone = null;
+
+		if (phase !== 'conveyor') return;
+
+		if (tutorialStep === 'clean') {
+			if (zone === 'core') {
+				pulseCore('good');
+				pushFeedback('Ready!', true, token.lane);
+				wiraSave.setPreference('conveyorAiTutorialSeen', true);
+				beginLiveConveyor(selectedMissionId);
+			} else {
+				tokens = [token];
+			}
+			return;
+		}
+
+		if (zone === 'core') {
+			const isClean = token.kind === 'clean';
+			stats = applyTokenOutcome(stats, isClean);
+			pulseCore(isClean ? 'good' : 'bad');
+			pushFeedback(isClean ? '+100 Trained!' : 'POISONED!', isClean, token.lane);
+		} else {
+			// Dropped outside AI Core: return token back onto the belt
+			tokens = [...tokens, token];
+		}
+	}
+
+	function beginBossPhase() {
+		stopLoops();
+		tokens = [];
+		phase = 'boss';
+		bossPromptStep = 0;
+		const outcome = evaluateBossOutcome(stats);
+		bossOutcome = outcome;
+
+		bossTimerId = setInterval(() => {
+			if (bossPromptStep < currentMission.bossPrompts.length) {
+				bossPromptStep += 1;
+			} else {
+				if (bossTimerId !== null) {
+					clearInterval(bossTimerId);
+					bossTimerId = null;
+				}
+				saveMissionResult(currentMission.id, outcome);
+				phase = 'results';
+			}
+		}, 650);
+	}
+
+	function saveMissionResult(missionId: MissionId, outcome: BossOutcome) {
+		const prev = savedStatsMap[missionId];
+		const updated: ConveyorAiStatsMap = {
+			...savedStatsMap,
+			[missionId]: {
+				bestScore: Math.max(prev?.bestScore ?? 0, outcome.finalScore),
+				bestAccuracy: Math.max(prev?.bestAccuracy ?? 0, outcome.accuracy),
+				bossDefeated: Boolean(prev?.bossDefeated || outcome.passed)
+			}
+		};
+		wiraSave.setPreference('conveyorAiStats', updated);
+	}
+
+	function returnToSelect() {
+		stopLoops();
+		tokens = [];
+		phase = 'select';
+	}
+</script>
+
+<svelte:window
+	onpointermove={handleGlobalPointerMove}
+	onpointerup={handleGlobalPointerUp}
+	onpointercancel={handleGlobalPointerUp}
+/>
+
+<div
+	class="flex flex-col h-full bg-[#ECE9D8] text-neutral-900 select-none"
+	data-testid="conveyor-ai-root-{windowId}"
+>
+	{#if phase === 'select'}
+		<div class="flex flex-col gap-3 p-3 h-full overflow-auto">
+			<div
+				class="flex items-center justify-between gap-3 bg-[#0A246A] text-white px-3 py-2.5 rounded-[3px] border border-[#003C74]"
+			>
+				<div class="flex items-center gap-2.5">
+					<div
+						class="w-8 h-8 rounded-[3px] bg-white/15 border border-white/30 flex items-center justify-center shrink-0"
+					>
+						<XpIcon name="cpu-fill" class="w-5 h-5" />
+					</div>
+					<div>
+						<div class="text-sm font-bold leading-tight">ConveyorAI</div>
+						<div class="text-[11px] text-[#DCE8FF]">
+							Train the AI with verified data and make sure fake data stays out
+						</div>
+					</div>
+				</div>	
+			</div>
+
+			<div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 flex-1">
+				{#each MISSIONS as mission, idx (mission.id)}
+					{@const record = savedStatsMap[mission.id]}
+					{@const unlocked = isMissionUnlocked(mission.id, savedStatsMap)}
+					<div
+						class="flex flex-col justify-between border rounded-[3px] p-3 shadow-xs {unlocked
+							? 'bg-white border-[#7F9DB9]'
+							: 'bg-neutral-100 border-[#ACA899] opacity-80'}"
+						data-testid="mission-card-{mission.id}"
+						data-unlocked={unlocked}
+					>
+						<div class="flex flex-col gap-1.5">
+							<div class="flex items-center justify-between gap-1">
+								<span
+									class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-[2px] {mission.difficulty ===
+									'Standard'
+										? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+										: mission.difficulty === 'Elevated'
+											? 'bg-amber-100 text-amber-800 border border-amber-300'
+											: 'bg-red-100 text-red-800 border border-red-300'}"
+								>
+									Lv.{idx + 1} • {mission.difficulty}
+								</span>
+								{#if record?.bossDefeated}
+									<span
+										class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-300 px-1.5 py-0.5 rounded-[2px]"
+									>
+										CLEARED
+									</span>
+								{:else if !unlocked}
+									<span
+										class="text-[10px] font-bold text-neutral-600 bg-neutral-200 border border-neutral-300 px-1.5 py-0.5 rounded-[2px]"
+									>
+										LOCKED
+									</span>
+								{/if}
+							</div>
+
+							<h3 class="text-xs font-bold text-[#003C74] mt-0.5">{mission.name}</h3>
+							<p class="text-[11px] text-neutral-700 leading-snug">{mission.subtitle}</p>
+						</div>
+
+						<div class="flex flex-col gap-2 mt-3 pt-2 border-t border-[#ACA899]/50">
+							<div class="text-[10px] font-mono text-neutral-600 flex justify-between">
+								<span>Best: {record ? record.bestScore : '—'}</span>
+								<span>Acc: {record ? `${record.bestAccuracy}%` : '—'}</span>
+							</div>
+							<button
+								type="button"
+								disabled={!unlocked}
+								onclick={() => startMission(mission.id)}
+								data-testid="start-mission-{mission.id}"
+								class="xp-btn w-full py-1.5 text-xs font-bold {unlocked
+									? 'text-neutral-900 cursor-pointer'
+									: 'text-neutral-500 cursor-not-allowed opacity-65'}"
+							>
+								{unlocked ? 'Start Training' : `Beat Lv.${idx} to Unlock`}
+							</button>
+						</div>
+					</div>
+				{/each}
+			</div>
+		</div>
+	{:else if phase === 'conveyor'}
+		<div class="flex flex-col h-full p-2.5 gap-2">
+			<!-- Top HUD -->
+			<div
+				class="flex flex-wrap items-center justify-between gap-2 bg-white border border-[#7F9DB9] px-3 py-1.5 rounded-[2px]"
+			>
+				<div class="flex items-center gap-2">
+					<span class="text-xs font-bold text-[#003C74]">{currentMission.name}</span>
+					<span class="text-[10px] font-mono bg-[#ECE9D8] px-1.5 py-0.5 border border-[#ACA899]">
+						Streak: {stats.streak}
+					</span>
+				</div>
+
+				<div class="flex items-center gap-4">
+					<div class="flex items-center gap-1.5">
+						<span class="text-[11px] text-neutral-600">Accuracy:</span>
+						<div
+							class="relative w-24 h-3.5 bg-neutral-200 border border-[#7F9DB9] overflow-hidden rounded-[2px]"
+						>
+							<div
+								class="h-full transition-all duration-150 {accuracy >= BOSS_ACCURACY_THRESHOLD
+									? 'bg-emerald-500'
+									: 'bg-red-500'}"
+								style:width="{accuracy}%"
+							></div>
+							<div
+								class="absolute top-0 bottom-0 w-[2px] bg-neutral-900/70"
+								style:left="{BOSS_ACCURACY_THRESHOLD}%"
+								title="85% Boss Threshold"
+							></div>
+						</div>
+						<span
+							class="text-xs font-mono font-bold {accuracy >= BOSS_ACCURACY_THRESHOLD
+								? 'text-emerald-700'
+								: 'text-red-700'}"
+							data-testid="conveyor-accuracy"
+						>
+							{accuracy}%
+						</span>
+					</div>
+
+					<div class="text-xs font-mono">
+						Score: <strong data-testid="conveyor-score">{stats.score}</strong>
+					</div>
+
+					<div
+						class="text-xs font-mono font-bold px-2 py-0.5 rounded-[2px] border {timeLeftSec <= 10
+							? 'bg-red-100 text-red-700 border-red-400'
+							: 'bg-[#ECE9D8] text-neutral-900 border-[#ACA899]'}"
+						data-testid="conveyor-timer"
+					>
+						{timeLeftSec.toFixed(1)}s
+					</div>
+
+					<button
+						type="button"
+						onclick={returnToSelect}
+						class="xp-btn px-2 py-0.5 text-[11px] cursor-pointer"
+					>
+						Abort
+					</button>
+				</div>
+			</div>
+
+			{#if tutorialStep !== 'none'}
+				<div
+					class="flex items-center justify-between gap-2 bg-[#FFFFE1] border-2 border-[#0054E3] px-3 py-1.5 rounded-[2px] text-xs"
+					data-testid="conveyor-tutorial-banner"
+					data-tutorial-step={tutorialStep}
+				>
+					<div>
+						<strong class="text-[#003C74]">Tutorial:</strong>
+						Drag the green <strong class="text-emerald-700">Order Receipt</strong> into the
+						glowing <strong>AI Core</strong> on the right to train your AI!
+					</div>
+				</div>
+			{/if}
+
+			<!-- 3-Lane Conveyor Arena -->
+			<div class="flex-1 flex gap-2 min-h-0">
+				<!-- 3 Lanes -->
+				<div
+					class="flex-1 flex flex-col justify-between gap-2 bg-[#1D2432] border-2 border-[#7F9DB9] p-2.5 rounded-[3px] relative overflow-hidden"
+					data-testid="conveyor-lanes"
+				>
+					{#each [0, 1, 2] as laneIdx (laneIdx)}
+						<div
+							class="flex-1 relative rounded-[2px] border border-slate-600/80 bg-[#2A3346] overflow-hidden flex items-center"
+							data-testid="conveyor-lane-{laneIdx}"
+						>
+							<!-- Belt direction indicator -->
+							<div
+								class="absolute inset-0 opacity-20 pointer-events-none flex items-center justify-around text-slate-300 font-mono text-xs tracking-[0.5em]"
+							>
+								<span>&gt;&gt;&gt;</span>
+								<span>&gt;&gt;&gt;</span>
+								<span>&gt;&gt;&gt;</span>
+							</div>
+
+							<span
+								class="absolute left-1.5 top-1 text-[9px] font-mono text-slate-400 pointer-events-none"
+							>
+								LANE {laneIdx + 1}
+							</span>
+
+							{#each tokens.filter((t) => t.lane === laneIdx) as token (token.id)}
+								<button
+									type="button"
+									onpointerdown={(e) => handleTokenPointerDown(e, token.id)}
+									data-testid="conveyor-token-{token.id}"
+									data-token-kind={token.kind}
+									class="absolute -translate-x-1/2 px-2.5 py-1.5 rounded-[3px] border text-left shadow-md cursor-grab active:cursor-grabbing touch-none hover:brightness-110 {token.kind ===
+									'toxic'
+										? 'bg-red-950/95 border-red-400 text-red-100'
+										: 'bg-emerald-950/95 border-emerald-400 text-emerald-100'}"
+									style:left="{Math.min(96, Math.max(6, token.xPct))}%"
+								>
+									<div class="text-[11px] font-bold whitespace-nowrap leading-tight">
+										{token.label}
+									</div>
+									<div class="text-[9px] font-mono opacity-80 uppercase">
+										{token.category}
+									</div>
+								</button>
+							{/each}
+
+							{#each feedbacks.filter((f) => f.lane === laneIdx) as fb (fb.id)}
+								<div
+									class="absolute right-3 text-xs font-mono font-bold pointer-events-none px-1.5 py-0.5 rounded-[2px] {fb.positive
+										? 'bg-emerald-500/90 text-white'
+										: 'bg-red-600/90 text-white'}"
+								>
+									{fb.text}
+								</div>
+							{/each}
+						</div>
+					{/each}
+				</div>
+
+				<!-- Right-side Hopper: AI Core -->
+				<div class="w-36 shrink-0 flex flex-col">
+					<div
+						bind:this={coreEl}
+						class="flex-1 rounded-[3px] border-2 flex flex-col items-center justify-center p-2.5 text-center transition-all {corePulse ===
+						'good'
+							? 'bg-emerald-900 border-emerald-300 text-white'
+							: corePulse === 'bad'
+								? 'bg-red-900 border-red-400 text-white'
+								: hoverZone === 'core'
+									? 'bg-[#19448A] border-[#7EC3FF] text-white scale-[1.02] shadow-[0_0_12px_rgba(75,149,250,0.6)]'
+									: 'bg-[#0F2A56] border-[#4B95FA] text-[#DCE8FF]'}"
+						data-testid="ai-core-hopper"
+					>
+						<XpIcon name="cpu-fill" class="w-8 h-8 mb-1.5" />
+						<div class="text-xs font-bold">AI Core</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		{#if draggedItem}
+			<div
+				class="fixed -translate-x-1/2 -translate-y-1/2 pointer-events-none z-[9999] px-2.5 py-1.5 rounded-[3px] border-2 text-left shadow-xl scale-105 {draggedItem
+					.token.kind === 'toxic'
+					? 'bg-red-950 border-red-300 text-red-100'
+					: 'bg-emerald-950 border-emerald-300 text-emerald-100'}"
+				style:left="{draggedItem.clientX}px"
+				style:top="{draggedItem.clientY}px"
+				data-testid="conveyor-dragged-token"
+			>
+				<div class="text-[11px] font-bold whitespace-nowrap leading-tight">
+					{draggedItem.token.label}
+				</div>
+				<div class="text-[9px] font-mono opacity-80 uppercase">
+					{draggedItem.token.category}
+				</div>
+			</div>
+		{/if}
+	{:else if phase === 'boss' && bossOutcome}
+		<div class="flex flex-col h-full p-3 gap-3 bg-[#101828] text-white">
+			<div
+				class="flex items-center justify-between border-b border-slate-700 pb-2"
+				data-testid="boss-phase-header"
+			>
+				<div>
+					<div class="text-[10px] font-mono uppercase text-amber-300">
+						t = 0s • Inference Defense Test
+					</div>
+					<div class="text-sm font-bold text-red-400">{currentMission.bossName} Attacks!</div>
+				</div>
+				<div class="text-xs font-mono">
+					Trained Accuracy:
+					<strong class={bossOutcome.passed ? 'text-emerald-400' : 'text-red-400'}>
+						{bossOutcome.accuracy}%
+					</strong>
+				</div>
+			</div>
+
+			<div class="flex-1 flex flex-col gap-2 justify-center">
+				{#each currentMission.bossPrompts as item, idx (idx)}
+					{@const revealed = idx < bossPromptStep}
+					<div
+						class="flex items-center justify-between gap-2 px-3 py-2 rounded-[3px] border transition-all {revealed
+							? bossOutcome.passed
+								? 'bg-emerald-950/70 border-emerald-400'
+								: 'bg-red-950/70 border-red-500'
+							: 'bg-slate-900/50 border-slate-700 opacity-45'}"
+					>
+						<span class="text-xs font-mono truncate">{item.prompt}</span>
+						{#if revealed}
+							{#if bossOutcome.passed}
+								<span
+									class="text-[10px] font-mono font-bold text-emerald-300 bg-emerald-900/80 px-2 py-0.5 rounded-[2px] shrink-0"
+								>
+									LASER: {item.expectedAction}
+								</span>
+							{:else}
+								<span
+									class="text-[10px] font-mono font-bold text-red-300 bg-red-900/80 px-2 py-0.5 rounded-[2px] shrink-0"
+								>
+									MODEL ERROR
+								</span>
+							{/if}
+						{:else}
+							<span class="text-[10px] font-mono text-slate-400 shrink-0">PENDING...</span>
+						{/if}
+					</div>
+				{/each}
+			</div>
+		</div>
+	{:else if phase === 'results' && bossOutcome}
+		<div class="flex flex-col items-center justify-center h-full p-4">
+			<div
+				class="w-full max-w-md bg-white border-2 rounded-[4px] p-4 shadow-md flex flex-col gap-3 {bossOutcome.passed
+					? 'border-emerald-600'
+					: 'border-red-600'}"
+				data-testid="conveyor-results"
+			>
+				<div class="flex items-center gap-2.5">
+					<div
+						class="w-9 h-9 rounded-[3px] flex items-center justify-center text-white shrink-0 {bossOutcome.passed
+							? 'bg-emerald-600'
+							: 'bg-red-600'}"
+					>
+						<XpIcon name={bossOutcome.passed ? 'cpu-fill' : 'bug-fill'} class="w-5 h-5" />
+					</div>
+					<div>
+						<h2 class="text-sm font-bold {bossOutcome.passed ? 'text-emerald-800' : 'text-red-800'}">
+							{bossOutcome.passed
+								? `${currentMission.bossName} Defeated!`
+								: `Model Crash: ${bossOutcome.failureReason}`}
+						</h2>
+						<p class="text-[11px] text-neutral-600">
+							{bossOutcome.passed
+								? 'Firewall lasers neutralized all 5 inference attacks.'
+								: `Accuracy (${bossOutcome.accuracy}%) fell below the ${BOSS_ACCURACY_THRESHOLD}% threshold.`}
+						</p>
+					</div>
+				</div>
+
+				<div
+					class="grid grid-cols-2 gap-2 bg-[#ECE9D8] border border-[#ACA899] p-2.5 rounded-[2px] text-xs font-mono"
+				>
+					<div>Accuracy: <strong>{bossOutcome.accuracy}%</strong></div>
+					<div>Max Streak: <strong>{stats.maxStreak}</strong></div>
+					<div>Correct: <strong>{stats.correctCount}</strong></div>
+					<div>Mistakes: <strong>{stats.mistakeCount}</strong></div>
+					<div>Boss Bonus: <strong>+{bossOutcome.bonusPoints}</strong></div>
+					<div>Final Score: <strong>{bossOutcome.finalScore}</strong></div>
+				</div>
+
+				<div class="flex items-center justify-end gap-2 pt-1">
+						<button
+							type="button"
+							onclick={() => startMission(currentMission.id)}
+							class="xp-btn px-3 py-1.5 text-xs font-bold cursor-pointer"
+						>
+							Play Again
+						</button>
+					<button
+						type="button"
+						onclick={returnToSelect}
+						class="xp-btn px-3 py-1.5 text-xs cursor-pointer"
+					>
+						Next
+					</button>
+				</div>
+			</div>
+		</div>
+	{/if}
+</div>

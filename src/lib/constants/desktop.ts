@@ -1,4 +1,5 @@
 export const STORAGE_KEY = 'wira_one_save';
+export const POWER_STATE_SESSION_KEY = 'wira_one_power_state';
 export const SAVE_SCHEMA_VERSION = 1 as const;
 export const AUTO_SAVE_DEBOUNCE_MS = 250;
 export const TOAST_DURATION_MS = 2500;
@@ -21,3 +22,9 @@ export const ICON_STEP_Y = 96;
 export const ICON_WIDTH = 88;
 export const ICON_HEIGHT = 80;
 export const DRAG_THRESHOLD_PX = 4;
+
+export const DESKTOP_ICON_SIZE_METRICS = {
+	small: { width: 72, height: 68, stepY: 76 },
+	medium: { width: ICON_WIDTH, height: ICON_HEIGHT, stepY: ICON_STEP_Y },
+	large: { width: 108, height: 100, stepY: 112 }
+} as const;
