@@ -7,6 +7,7 @@
     type RegexDetectiveStats,
   } from "./regexEngine";
   import { playErrorSound, playTokenClick } from "./retroSound";
+  import XpIcon from "../../components/os/XpIcon.svelte";
 
   interface Props {
     caseData: CaseData;
@@ -209,7 +210,7 @@
         <div
           class="text-xl sm:text-2xl font-black tracking-widest text-red-600 uppercase"
         >
-          ✖ {failStampOverlay.title}
+          <XpIcon name="x-circle-fill" class="inline w-3 h-3" /> {failStampOverlay.title}
         </div>
         <div class="text-xs font-bold text-gray-800 mt-0.5">
           {failStampOverlay.subtitle}
@@ -229,7 +230,7 @@
         onclick={onBackToArchive}
         data-testid="back-to-archive-btn"
       >
-        ⬅ Evidence Locker
+        <XpIcon name="arrow-left" class="inline w-3 h-3" /> Evidence Locker
       </button>
       <span class="font-bold text-[#0055EA]"
         >{caseData.codeName}: {caseData.title}</span
@@ -246,7 +247,7 @@
         <span
           class="px-2 py-0.5 text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-400"
         >
-          🔥 Streak ×{streak}
+          <XpIcon name="fire" class="inline w-3 h-3" /> Streak ×{streak}
         </span>
       {/if}
       <span class="hidden sm:inline text-gray-700">
@@ -257,7 +258,7 @@
         class="px-2 py-1 font-bold border-2 border-white border-b-gray-500 border-r-gray-500 bg-[#ECE9D8] hover:bg-gray-200"
         onclick={onOpenHandbook}
       >
-        📖 Field Manual
+        <XpIcon name="book" class="inline w-3 h-3" /> Field Manual
       </button>
     </div>
   </div>
@@ -274,7 +275,7 @@
         : 'bg-[#ECE9D8] text-gray-700'}"
       onclick={() => (mobileTab = "evidence")}
     >
-      📄 Evidence Log ({evaluation.matchCount})
+      <XpIcon name="file-earmark" class="inline w-3 h-3" /> Evidence Log ({evaluation.matchCount})
     </button>
     <button
       type="button"
@@ -284,7 +285,7 @@
         : 'bg-[#ECE9D8] text-gray-700'}"
       onclick={() => (mobileTab = "mission")}
     >
-      🎯 Mission & Cracker
+      <XpIcon name="bullseye" class="inline w-3 h-3" /> Mission & Cracker
     </button>
   </div>
 
@@ -310,7 +311,7 @@
           onclick={onToggleTargetRadar}
           title="Tampilkan atau sembunyikan sorotan tipis pada teks target"
         >
-          {showTargetRadar ? "👁 Target Radar: ON" : "👁 Target Radar: OFF"}
+          {#if showTargetRadar}<XpIcon name="eye" class="inline w-3 h-3" /> Target Radar: ON{:else}<XpIcon name="eye" class="inline w-3 h-3" /> Target Radar: OFF{/if}
         </button>
       </div>
 
@@ -443,7 +444,7 @@
 
         {#if !evaluation.isValidRegex}
           <p class="text-[11px] text-red-600 font-semibold">
-            ⚠ {evaluation.errorMessage}
+            <XpIcon name="exclamation-triangle" class="inline w-3 h-3" /> {evaluation.errorMessage}
           </p>
         {/if}
 
@@ -465,7 +466,7 @@
             class="bg-yellow-50 border border-yellow-300 p-2 text-xs space-y-1"
           >
             <div class="font-bold text-yellow-900">
-              💡 Detective Hints ({hintsUsed}/{caseData.hints.length}):
+              <XpIcon name="lightbulb-fill" class="inline w-3 h-3" /> Detective Hints ({hintsUsed}/{caseData.hints.length}):
             </div>
             {#each caseData.hints.slice(0, hintsUsed) as hint, idx}
               <p class="text-yellow-950">{idx + 1}. {hint}</p>
@@ -480,7 +481,7 @@
             onclick={handleTestMatch}
             data-testid="test-match-btn"
           >
-            ✓ TEST MATCH
+            <XpIcon name="check" class="inline w-3 h-3" /> TEST MATCH
           </button>
 
           <button
@@ -490,7 +491,7 @@
             disabled={hintsUsed >= caseData.hints.length}
             data-testid="hint-btn"
           >
-            💡 HINT (-150)
+            <XpIcon name="lightbulb-fill" class="inline w-3 h-3" /> HINT (-150)
           </button>
         </div>
       </div>

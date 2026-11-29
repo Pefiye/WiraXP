@@ -1,4 +1,5 @@
 <script lang="ts">
+	import XpIcon from "../../components/os/XpIcon.svelte";
   import type { ExperimentDefinition } from "./logicEngine";
 
   interface Props {
@@ -106,7 +107,7 @@
       <div
         class="flex items-center justify-between px-3 py-1.5 bg-gradient-to-r from-[#0055EA] to-[#3E80ED] text-white text-xs font-bold"
       >
-        <span>⚡ Experiment Completed - Vault Cracked!</span>
+        <span><XpIcon name="lightning" class="inline w-3 h-3" /> Experiment Completed - Vault Cracked!</span>
         <button
           type="button"
           onclick={onBackToLab}
@@ -124,7 +125,7 @@
         <span
           class="font-mono font-black text-[11px] tracking-[0.2em] text-amber-950 uppercase"
         >
-          ★ MISSION COMPLETED • VAULT UNLOCKED ★
+          <XpIcon name="star-fill" class="inline w-3 h-3" /> MISSION COMPLETED • VAULT UNLOCKED <XpIcon name="star-fill" class="inline w-3 h-3" />
         </span>
       </div>
 
@@ -137,7 +138,7 @@
             <div
               class="w-12 h-12 shrink-0 rounded-full bg-emerald-100 border-2 border-emerald-600 flex items-center justify-center text-2xl shadow-inner"
             >
-              🥚
+              <XpIcon name="egg" class="inline w-3 h-3" />
             </div>
             <div class="min-w-0 space-y-0.5">
               <span
@@ -196,7 +197,7 @@
             onclick={onBackToLab}
             class="px-3 py-2 text-xs font-bold bg-[#ECE9D8] hover:bg-gray-200 border-2 border-white border-b-gray-600 border-r-gray-600 cursor-pointer"
           >
-            📁 Back to Lab
+            <XpIcon name="folder" class="inline w-3 h-3" /> Back to Lab
           </button>
 
           <button
@@ -204,9 +205,11 @@
             onclick={onNextExperiment}
             class="flex-1 py-2 px-4 text-xs font-black text-white bg-[#388E3C] hover:bg-[#2E7D32] border-2 border-green-200 border-b-green-950 border-r-green-950 shadow-md cursor-pointer animate-pulse hover:animate-none"
           >
-            {hasNextExperiment
-              ? "⚡ NEXT EXPERIMENT →"
-              : "🏆 SELESAI & KEMBALI KE ARCHIVE"}
+            {#if hasNextExperiment}
+              <XpIcon name="lightning" class="inline w-3 h-3" /> NEXT EXPERIMENT →
+            {:else}
+              <XpIcon name="trophy" class="inline w-3 h-3" /> SELESAI & KEMBALI KE ARCHIVE
+            {/if}
           </button>
         </div>
       </div>

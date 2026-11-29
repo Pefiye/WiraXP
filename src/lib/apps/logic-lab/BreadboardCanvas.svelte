@@ -1,4 +1,5 @@
 <script lang="ts">
+	import XpIcon from "../../components/os/XpIcon.svelte";
   import type {
     Bit,
     CircuitEvaluationResult,
@@ -823,7 +824,11 @@
                   ? 'bg-emerald-600 text-white'
                   : 'bg-slate-300 text-slate-700'}"
               >
-                {isLit ? "● ON (1)" : "○ OFF (0)"}
+                {#if isLit}
+                  <XpIcon name="circle-fill" class="inline w-3 h-3" /> ON (1)
+                {:else}
+                  <XpIcon name="circle" class="inline w-3 h-3" /> OFF (0)
+                {/if}
               </span>
             </div>
 
@@ -883,7 +888,11 @@
                   ? 'text-[#00FF66]'
                   : 'text-slate-600'}"
               >
-                {isUnlocked ? "🔓 VAULT CRACKED" : "🔒 LOCKED (0)"}
+                {#if isUnlocked}
+                  <XpIcon name="unlock-fill" class="inline w-3 h-3" /> VAULT CRACKED
+                {:else}
+                  <XpIcon name="lock-fill" class="inline w-3 h-3" /> LOCKED (0)
+                {/if}
               </span>
             </div>
 

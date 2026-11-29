@@ -46,8 +46,9 @@
 	let persisted = $state<CodeTyperPersistedStats>(loadStats());
 	let nowMs = $state(Date.now());
 	let lastResult = $state<CodeTyperRunResult | null>(null);
+		const lockName = wiraSave.getPreference<string>('userName', '');
 	// svelte-ignore state_referenced_locally
-	let leaderboardName = $state(persisted.leaderboardName ?? '');
+	let leaderboardName = $state(persisted.leaderboardName || lockName || '');
 	let inputEl = $state<HTMLInputElement | null>(null);
 
 	const liveStats = $derived(getRunStats(engine, nowMs));
@@ -250,15 +251,6 @@
 						<span class="font-mono text-[13px] font-bold" data-testid="code-typer-timer-{windowId}">{formatTime(remainingMs)}</span>
 					</div>
 				{/if}
-
-				<button
-					type="button"
-					class="xp-btn px-3 py-1 text-[12px] font-semibold"
-					data-testid="code-typer-start-{windowId}"
-					onclick={startOrFocus}
-				>
-					{isFinished ? 'New Run' : isRunning ? 'Running...' : 'Start'}
-				</button>
 			</div>
 		</div>
 	</div>
@@ -305,7 +297,7 @@
 
 		{#if !isRunning && !isFinished}
 			<div class="border border-[#ACA899] bg-[#FFFFE1] px-2 py-1.5 text-[11px] text-[#444]" data-testid="code-typer-hint-{windowId}">
-				Click the code area and press <strong>Start</strong>. Typing begins on your first key. On Enter, leading spaces/tabs are auto-inserted.
+				Click the code area and start typing. Typing begins on your first key. On Enter, leading spaces/tabs are auto-inserted.
 			</div>
 		{/if}
 

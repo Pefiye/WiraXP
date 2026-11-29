@@ -1,4 +1,5 @@
 <script lang="ts">
+	import XpIcon from "../../components/os/XpIcon.svelte";
   import type { CaseData, RegexDetectiveStats } from "./regexEngine";
 
   interface Props {
@@ -82,7 +83,7 @@
     <!-- Kotak Pencarian (Search Bar) -->
     <div class="border border-gray-300 bg-[#FAFAFA] p-2.5 text-xs space-y-1.5">
       <label for="case-search" class="font-bold text-gray-700 block"
-        >🔍 Search Evidence:</label
+        ><XpIcon name="search" class="inline w-3 h-3" /> Search Evidence:</label
       >
       <input
         id="case-search"
@@ -130,7 +131,7 @@
       class="w-full flex items-center justify-center gap-2 px-3 py-2 border-2 border-white border-b-gray-500 border-r-gray-500 bg-[#ECE9D8] hover:bg-gray-200 active:border-t-gray-500 active:border-l-gray-500 text-xs font-bold mt-auto"
       onclick={onOpenHandbook}
     >
-      📖 Detective Handbook
+      <XpIcon name="book" class="inline w-3 h-3" /> Detective Handbook
     </button>
   </div>
 
@@ -155,7 +156,7 @@
       <div
         class="flex-1 flex flex-col items-center justify-center text-gray-500 text-sm italic"
       >
-        <span class="text-3xl mb-2">📂</span>
+        <span class="text-3xl mb-2"><XpIcon name="folder2-open" class="inline w-3 h-3" /></span>
         <p>0 Evidence files matching "{searchQuery}"</p>
       </div>
     {:else}
@@ -170,9 +171,7 @@
             <div class="flex justify-between items-start gap-2">
               <div>
                 <p class="text-[11px] font-bold text-gray-500 uppercase">
-                  {caseItem.codeName} — {caseItem.difficulty} ({"★".repeat(
-                    caseItem.stars,
-                  )}{"☆".repeat(5 - caseItem.stars)})
+                  {caseItem.codeName} — {caseItem.difficulty} ({#each Array(caseItem.stars) as _}<XpIcon name="star-fill" class="inline w-3 h-3" />{/each}{#each Array(5 - caseItem.stars) as _}<XpIcon name="star" class="inline w-3 h-3" />{/each})
                 </p>
                 <h4 class="font-bold text-sm text-black">{caseItem.title}</h4>
                 <p class="text-[11px] font-mono text-gray-500">
@@ -184,19 +183,19 @@
                 <span
                   class="bg-green-100 text-green-800 px-2 py-1 text-[10px] font-bold border border-green-300 shrink-0"
                 >
-                  ✓ SOLVED ({bestScore} pts)
+                  <XpIcon name="check" class="inline w-3 h-3" /> SOLVED ({bestScore} pts)
                 </span>
               {:else if status === "ready"}
                 <span
                   class="bg-blue-100 text-blue-800 px-2 py-1 text-[10px] font-bold border border-blue-300 shrink-0 animate-pulse"
                 >
-                  ▶ READY TO CRACK
+                  <XpIcon name="play-fill" class="inline w-3 h-3" /> READY TO CRACK
                 </span>
               {:else}
                 <span
                   class="bg-gray-200 text-gray-600 px-2 py-1 text-[10px] font-bold border border-gray-300 shrink-0"
                 >
-                  🔒 LOCKED (Selesaikan Kasus #{caseItem.id - 1})
+                  <XpIcon name="lock-fill" class="inline w-3 h-3" /> LOCKED (Selesaikan Kasus #{caseItem.id - 1})
                 </span>
               {/if}
             </div>
@@ -214,9 +213,11 @@
                   onclick={() => onOpenCase(caseItem.id)}
                   data-testid={`open-case-${caseItem.id}`}
                 >
-                  {status === "solved"
-                    ? "📂 Re-Investigate"
-                    : "📂 Open & Investigate"}
+                  {#if status === "solved"}
+                    <XpIcon name="folder2-open" class="inline w-3 h-3" /> Re-Investigate
+                  {:else}
+                    <XpIcon name="folder2-open" class="inline w-3 h-3" /> Open & Investigate
+                  {/if}
                 </button>
               {/if}
             </div>

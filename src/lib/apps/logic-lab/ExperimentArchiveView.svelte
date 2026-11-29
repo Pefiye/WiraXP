@@ -1,4 +1,5 @@
 <script lang="ts">
+	import XpIcon from "../../components/os/XpIcon.svelte";
   import type { ExperimentDefinition, LogicLabStats } from "./logicEngine";
 
   interface Props {
@@ -86,7 +87,7 @@
     <div
       class="flex items-center gap-1.5 bg-white border border-[#7F9DB9] px-2.5 py-0.5 w-full sm:w-64"
     >
-      <span class="text-gray-500 text-xs">🔍</span>
+      <span class="text-gray-500 text-xs"><XpIcon name="search" class="inline w-3 h-3" /></span>
       <input
         type="text"
         data-testid="archive-search-input"
@@ -184,7 +185,7 @@
             onclick={onLaunchSandbox}
             class="w-full py-1.5 px-2.5 text-left text-[11px] font-bold bg-white hover:bg-blue-50 text-[#003399] border border-blue-400 shadow-2xs cursor-pointer flex items-center justify-between"
           >
-            <span>🧪 Launch Freeplay Sandbox</span>
+            <span><XpIcon name="beaker" class="inline w-3 h-3" /> Launch Freeplay Sandbox</span>
             <span>→</span>
           </button>
 
@@ -193,7 +194,7 @@
             onclick={onOpenHandbook}
             class="w-full py-1.5 px-2.5 text-left text-[11px] font-bold bg-white hover:bg-blue-50 text-[#003399] border border-blue-400 shadow-2xs cursor-pointer flex items-center justify-between"
           >
-            <span>💡 Logic Gates 101 Handbook</span>
+            <span><XpIcon name="lightbulb" class="inline w-3 h-3" /> Logic Gates 101 Handbook</span>
             <span>?</span>
           </button>
         </div>
@@ -318,7 +319,7 @@
                 <span
                   class="text-[9.5px] font-mono px-1.5 py-0.5 bg-[#ECE9D8] border border-gray-400 text-slate-800 shrink-0"
                 >
-                  {"★".repeat(exp.stars)}{"☆".repeat(5 - exp.stars)}
+                  {#each Array(exp.stars) as _}<XpIcon name="star-fill" class="inline w-3 h-3" />{/each}{#each Array(5 - exp.stars) as _}<XpIcon name="star" class="inline w-3 h-3" />{/each}
                   {exp.difficulty}
                 </span>
               </div>
@@ -332,15 +333,15 @@
               >
                 {#if status === "solved"}
                   <span class="font-bold text-emerald-700">
-                    [ ✓ SOLVED - {bestScore.toLocaleString()} pts ]
+                    [ <XpIcon name="check" class="inline w-3 h-3" /> SOLVED - {bestScore.toLocaleString()} pts ]
                   </span>
                 {:else if status === "ready"}
                   <span class="font-bold text-[#0055EA]"
-                    >[ ▶ READY TO BUILD ]</span
+                    >[ <XpIcon name="play-fill" class="inline w-3 h-3" /> READY TO BUILD ]</span
                   >
                 {:else}
                   <span class="font-bold text-gray-500">
-                    [ 🔒 LOCKED - Selesaikan Exp {exp.id - 1} ]
+                    [ <XpIcon name="lock-fill" class="inline w-3 h-3" /> LOCKED - Selesaikan Exp {exp.id - 1} ]
                   </span>
                 {/if}
 
@@ -354,9 +355,11 @@
                       ? 'bg-[#ECE9D8] hover:bg-gray-200 text-black border-white border-b-gray-600 border-r-gray-600'
                       : 'bg-[#388E3C] hover:bg-[#2E7D32] text-white border-green-200 border-b-green-950 border-r-green-950'}"
                   >
-                    {status === "solved"
-                      ? "⚡ Replay Lab"
-                      : "⚡ Open Circuit Lab"}
+                    {#if status === "solved"}
+                      <XpIcon name="lightning" class="inline w-3 h-3" /> Replay Lab
+                    {:else}
+                      <XpIcon name="lightning" class="inline w-3 h-3" /> Open Circuit Lab
+                    {/if}
                   </button>
                 {/if}
               </div>

@@ -40,6 +40,7 @@
 </script>
 
 <script lang="ts">
+  import XpIcon from "../../components/os/XpIcon.svelte";
   let { windowId }: { windowId: string } = $props();
   let openMenu = $state<
     "file" | "edit" | "circuit" | "simulation" | "help" | null
@@ -194,7 +195,7 @@
             : 'hover:bg-[#0055EA] hover:text-white'}"
           onclick={() => trigger("run-sim", isArchive)}
         >
-          ▶ Run Simulation
+          <XpIcon name="play-fill" class="inline w-3 h-3" /> Run Simulation
         </button>
         <button
           type="button"
@@ -204,7 +205,7 @@
             : 'hover:bg-[#0055EA] hover:text-white'}"
           onclick={() => trigger("pause-sim", isArchive)}
         >
-          ⏸ Pause Simulation
+          <XpIcon name="pause-fill" class="inline w-3 h-3" /> Pause Simulation
         </button>
       </div>
     {/if}

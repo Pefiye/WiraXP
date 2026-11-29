@@ -2,6 +2,7 @@
 	import { windowManager } from '$lib/stores/windowManager.svelte';
 	import { wiraSave } from '$lib/stores/wiraSave.svelte';
 	import { notepadStore } from './notepadStore.svelte';
+import XpIcon from '../../components/os/XpIcon.svelte';
 
 	interface Props {
 		windowId: string;
@@ -150,7 +151,7 @@
 							class="w-full flex items-center justify-between gap-4 px-2.5 py-1 text-left text-xs text-neutral-900 hover:bg-[#316AC5] hover:text-white cursor-default"
 						>
 							<span class="flex items-center gap-1.5">
-								<span class="w-3 text-center font-bold">{item.checked ? '✓' : ''}</span>
+								<span class="w-3 text-center font-bold">{#if item.checked}<XpIcon name="check-lg" class="w-3 h-3" />{/if}</span>
 								<span>{item.label}</span>
 							</span>
 							{#if item.shortcut}

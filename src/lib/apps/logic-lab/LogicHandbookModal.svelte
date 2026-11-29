@@ -1,4 +1,5 @@
 <script lang="ts">
+	import XpIcon from "../../components/os/XpIcon.svelte";
   import { GATE_HANDBOOK } from "./logicEngine";
 
   interface Props {
@@ -21,7 +22,7 @@
       <div
         class="flex items-center justify-between px-3 py-1.5 bg-gradient-to-r from-[#0055EA] to-[#3E80ED] text-white text-xs font-bold shrink-0"
       >
-        <span>💡 Logic Gates 101 Handbook — WiraLab Reference</span>
+        <span><XpIcon name="lightbulb" class="inline w-3 h-3" /> Logic Gates 101 Handbook — WiraLab Reference</span>
         <button
           type="button"
           onclick={onClose}

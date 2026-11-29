@@ -3,9 +3,13 @@
 	import XpIcon from '$lib/components/os/XpIcon.svelte';
 	import { systemState } from '$lib/stores/systemState.svelte';
 	import { windowManager } from '$lib/stores/windowManager.svelte';
+	import { wiraSave } from '$lib/stores/wiraSave.svelte';
 
 	let menuEl: HTMLElement | undefined = $state();
 	const startMenuApps = $derived(getStartMenuApps());
+
+	const USER_NAME_KEY = 'userName';
+	let userName = $state(wiraSave.getPreference<string>(USER_NAME_KEY, 'User'));
 
 	$effect(() => {
 		function handleOutsidePointerDown(e: PointerEvent) {
@@ -46,7 +50,7 @@
 		>
 			<XpIcon name="person-fill" class="w-6 h-6" />
 		</div>
-		<span>User</span>
+		<span>{userName}</span>
 	</div>
 
 	<div class="grid grid-cols-2 min-h-[180px] border-b border-[#95BDEE]">

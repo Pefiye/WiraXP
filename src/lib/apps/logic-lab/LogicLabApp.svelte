@@ -1,4 +1,5 @@
 <script lang="ts">
+	import XpIcon from "../../components/os/XpIcon.svelte";
   import { windowManager } from "../../stores/windowManager.svelte";
   import { wiraSave } from "../../stores/wiraSave.svelte";
   import BreadboardCanvas from "./BreadboardCanvas.svelte";
@@ -570,7 +571,7 @@
           </button>
         </div>
         <div class="p-4 flex items-start gap-3 text-xs">
-          <div class="text-2xl leading-none">⚠️</div>
+          <div class="text-2xl leading-none"><XpIcon name="exclamation-triangle" class="inline w-6 h-6" /></div>
           <p class="leading-relaxed">
             Are you sure you want to exit <strong>LogicLab.exe</strong>? Any
             unsaved wire connections will be lost.

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import XpIcon from "../../components/os/XpIcon.svelte";
   import type {
     ExperimentDefinition,
     ExperimentValidationResult,
@@ -114,7 +115,7 @@
                   : 'text-red-600'}"
               >
                 {row.actualOutput}
-                {row.passed ? "✓" : ""}
+                {#if row.passed}<XpIcon name="check" class="inline w-3 h-3" />{/if}
               </td>
             </tr>
           {/each}
@@ -129,7 +130,7 @@
           ? 'text-emerald-700 font-bold'
           : 'text-slate-500'}"
       >
-        <span>{validation.hasRequiredGatesInPath ? "✓" : "○"}</span>
+        <span>{#if validation.hasRequiredGatesInPath}<XpIcon name="check" class="inline w-3 h-3" />{:else}<XpIcon name="circle" class="inline w-3 h-3" />{/if}</span>
         <span
           >Gerbang {experiment.requiredGates.join(" + ")} terpasang di jalur</span
         >
@@ -139,7 +140,7 @@
           ? 'text-emerald-700 font-bold'
           : 'text-slate-500'}"
       >
-        <span>{validation.allTruthTablePassed ? "✓" : "○"}</span>
+        <span>{#if validation.allTruthTablePassed}<XpIcon name="check" class="inline w-3 h-3" />{:else}<XpIcon name="circle" class="inline w-3 h-3" />{/if}</span>
         <span>Seluruh logika Truth Table terverifikasi</span>
       </div>
       <div
@@ -147,7 +148,7 @@
           ? 'text-emerald-700 font-bold'
           : 'text-slate-500'}"
       >
-        <span>{validation.vaultUnlocked ? "✓" : "○"}</span>
+        <span>{#if validation.vaultUnlocked}<XpIcon name="check" class="inline w-3 h-3" />{:else}<XpIcon name="circle" class="inline w-3 h-3" />{/if}</span>
         <span>Indicator Bulb & Secret Vault terbuka (1)</span>
       </div>
     </div>
@@ -159,9 +160,11 @@
         onclick={() => (showHint = !showHint)}
         class="w-full py-1 px-2 text-[10.5px] font-bold bg-[#ECE9D8] hover:bg-amber-100 border border-gray-400 text-slate-800 cursor-pointer"
       >
-        {showHint
-          ? "🙈 Sembunyikan Petunjuk"
-          : "💡 Tampilkan Petunjuk Rangkaian"}
+        {#if showHint}
+          <XpIcon name="eye-slash" class="inline w-3 h-3" /> Sembunyikan Petunjuk
+        {:else}
+          <XpIcon name="lightbulb" class="inline w-3 h-3" /> Tampilkan Petunjuk Rangkaian
+        {/if}
       </button>
 
       {#if showHint}
@@ -185,9 +188,11 @@
         ? 'bg-[#388E3C] hover:bg-[#2E7D32] text-white border-green-200 border-b-green-950 border-r-green-950 shadow-sm'
         : 'bg-gray-300 text-gray-500 border-gray-200 border-b-gray-400 border-r-gray-400 cursor-not-allowed'}"
     >
-      {validation.isSolved
-        ? "[ ✓ VERIFY & COMPLETE LEVEL ]"
-        : "🔒 Rangkai Sirkuit untuk Membuka"}
+      {#if validation.isSolved}
+        [ <XpIcon name="check" class="inline w-3 h-3" /> VERIFY & COMPLETE LEVEL ]
+      {:else}
+        <XpIcon name="lock-fill" class="inline w-3 h-3" /> Rangkai Sirkuit untuk Membuka
+      {/if}
     </button>
   </div>
 </aside>
