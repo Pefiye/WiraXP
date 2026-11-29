@@ -1,0 +1,192 @@
+<script lang="ts">
+	import { untrack } from 'svelte';
+	import {
+		getAppById,
+		getDefaultIconPositions,
+		getDesktopApps,
+		getRegisteredApps
+	} from '$lib/apps/registry';
+	import ContextMenu from '$lib/components/os/ContextMenu.svelte';
+	import DesktopIcon from '$lib/components/os/DesktopIcon.svelte';
+	import Window from '$lib/components/os/Window.svelte';
+	import { windowManager } from '$lib/stores/windowManager.svelte';
+	import { wiraSave } from '$lib/stores/wiraSave.svelte';
+	import type { AppDefinition, ContextMenuItem } from '$lib/types/os';
+	import { clampIconPosition } from '$lib/utils/geometry';
+
+	interface Props {
+		onCloseStartMenu?: () => void;
+	}
+
+	let { onCloseStartMenu }: Props = $props();
+
+	let desktopEl: HTMLDivElement | undefined = $state();
+	let selectedIconId = $state<string | null>(null);
+	let contextMenu = $state<{ x: number; y: number } | null>(null);
+
+	const desktopApps = $derived(getDesktopApps());
+	const defaultPositions = $derived(
+		getDefaultIconPositions(windowManager.workspaceBounds.height)
+	);
+
+	const contextMenuItems: ContextMenuItem[] = [
+		{
+			id: 'new-empty-window',
+			label: 'New Empty Window',
+			action: () => {
+				const targetApp = getAppById('test-window') ?? getRegisteredApps()[0];
+				if (targetApp) {
+					windowManager.openWindow(targetApp);
+				}
+			}
+		},
+		{
+			id: 'arrange-icons',
+			label: 'Arrange Icons / Reset Positions',
+			action: () => {
+				wiraSave.resetIconPositions(
+					getDefaultIconPositions(windowManager.workspaceBounds.height)
+				);
+			}
+		},
+		{
+			id: 'close-all-windows',
+			label: 'Close All Windows',
+			action: () => {
+				windowManager.closeAllWindows();
+			}
+		},
+		{
+			id: 'refresh-desktop',
+			label: 'Refresh Desktop',
+			action: () => {
+				selectedIconId = null;
+				windowManager.clampAllToWorkspace();
+				const defaults = getDefaultIconPositions(windowManager.workspaceBounds.height);
+				for (const app of getDesktopApps()) {
+					const pos = wiraSave.iconPositions[app.appId] ?? defaults[app.appId];
+					if (!pos) continue;
+					const clamped = clampIconPosition(pos.x, pos.y, windowManager.workspaceBounds);
+					if (clamped.x !== pos.x || clamped.y !== pos.y) {
+						wiraSave.setIconPosition(app.appId, clamped.x, clamped.y);
+					}
+				}
+				wiraSave.showToast('Desktop refreshed');
+			}
+		}
+	];
+
+	$effect(() => {
+		if (!desktopEl) return;
+
+		const updateBounds = () => {
+			if (!desktopEl) return;
+			const rect = desktopEl.getBoundingClientRect();
+			if (rect.width > 0 && rect.height > 0) {
+				windowManager.setWorkspaceBounds(rect.width, rect.height);
+			}
+		};
+
+		untrack(() => updateBounds());
+		const observer = new ResizeObserver(() => updateBounds());
+		observer.observe(desktopEl);
+
+		return () => observer.disconnect();
+	});
+
+	function handleWorkspacePointerDown(e: PointerEvent) {
+		if (e.target !== e.currentTarget) return;
+		selectedIconId = null;
+		contextMenu = null;
+		onCloseStartMenu?.();
+	}
+
+	function handleWorkspaceContextMenu(e: MouseEvent) {
+		if (e.target !== e.currentTarget) return;
+		e.preventDefault();
+		onCloseStartMenu?.();
+		const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+		contextMenu = {
+			x: e.clientX - rect.left,
+			y: e.clientY - rect.top
+		};
+	}
+
+	function handleIconLaunch(app: AppDefinition) {
+		contextMenu = null;
+		onCloseStartMenu?.();
+		windowManager.openWindow(app);
+	}
+</script>
+
+<div
+	bind:this={desktopEl}
+	role="presentation"
+	data-testid="desktop-canvas"
+	class="flex-1 relative overflow-hidden xp-wallpaper z-0"
+	onpointerdown={handleWorkspacePointerDown}
+	oncontextmenu={handleWorkspaceContextMenu}
+>
+	{#each desktopApps as app (app.appId)}
+		{@const pos = wiraSave.iconPositions[app.appId] ??
+			defaultPositions[app.appId] ?? { x: 16, y: 16 }}
+		<DesktopIcon
+			{app}
+			x={pos.x}
+			y={pos.y}
+			isSelected={selectedIconId === app.appId}
+			workspaceBounds={windowManager.workspaceBounds}
+			onSelect={(appId) => (selectedIconId = appId)}
+			onLaunch={handleIconLaunch}
+			onMove={(appId, nextX, nextY) => wiraSave.setIconPosition(appId, nextX, nextY)}
+		/>
+	{/each}
+
+	{#each windowManager.windows as win (win.id)}
+		{@const appDef = getAppById(win.appId)}
+		{#if appDef}
+			{@const AppComponent = appDef.component}
+			{@const MenuBar = appDef.menuBarComponent}
+			{@const StatusBar = appDef.statusBarComponent}
+
+			{#snippet menuBarSnippet()}
+				{#if MenuBar}
+					<MenuBar windowId={win.id} appId={win.appId} {...appDef.defaultProps} />
+				{/if}
+			{/snippet}
+
+			{#snippet statusBarSnippet()}
+				{#if StatusBar}
+					<StatusBar windowId={win.id} appId={win.appId} {...appDef.defaultProps} />
+				{/if}
+			{/snippet}
+
+			<Window
+				windowState={win}
+				isFocused={windowManager.activeWindowId === win.id && !win.isMinimized}
+				iconName={appDef.iconName}
+				iconText={appDef.iconText}
+				onFocus={(id) => windowManager.focusWindow(id)}
+				onClose={(id) => windowManager.closeWindow(id)}
+				onMinimize={(id) => windowManager.toggleMinimize(id)}
+				onToggleMaximize={(id) => windowManager.toggleMaximize(id)}
+				onMove={(id, x, y) => windowManager.updatePosition(id, x, y)}
+				onMoveEnd={(id) => windowManager.commitPosition(id)}
+				menuBar={MenuBar ? menuBarSnippet : undefined}
+				statusBar={StatusBar ? statusBarSnippet : undefined}
+			>
+				<AppComponent windowId={win.id} appId={win.appId} {...appDef.defaultProps} />
+			</Window>
+		{/if}
+	{/each}
+
+	{#if contextMenu}
+		<ContextMenu
+			x={contextMenu.x}
+			y={contextMenu.y}
+			workspaceBounds={windowManager.workspaceBounds}
+			items={contextMenuItems}
+			onClose={() => (contextMenu = null)}
+		/>
+	{/if}
+</div>

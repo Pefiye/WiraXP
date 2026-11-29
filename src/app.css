@@ -1,0 +1,178 @@
+@import "tailwindcss";
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+	font-family: 'Tahoma', 'Segoe UI', 'Verdana', sans-serif;
+	-webkit-font-smoothing: antialiased;
+}
+
+/* Windows XP Bliss-inspired desktop background */
+.xp-wallpaper {
+	background:
+		radial-gradient(ellipse 110% 55% at 70% 108%, #3a8e27 0%, #2a6f1a 60%, transparent 61%),
+		radial-gradient(ellipse 100% 48% at 22% 102%, #59b337 0%, #419426 65%, transparent 66%),
+		radial-gradient(ellipse 75% 24% at 25% 22%, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 70%),
+		radial-gradient(ellipse 55% 18% at 72% 16%, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0) 72%),
+		radial-gradient(ellipse 40% 12% at 52% 28%, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 70%),
+		linear-gradient(180deg, #1b65d6 0%, #3b8eea 42%, #7cc4fa 68%, #bce2fe 84%, #4aa12c 85%);
+}
+
+/* Luna Blue Window Title Bars */
+.xp-titlebar-active {
+	background: linear-gradient(
+		180deg,
+		#0997ff 0%,
+		#0053ee 8%,
+		#0050ee 40%,
+		#0066ff 88%,
+		#0058ee 95%,
+		#003ddc 100%
+	);
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.xp-titlebar-inactive {
+	background: linear-gradient(
+		180deg,
+		#a6c0f5 0%,
+		#7b98e0 10%,
+		#7695e3 85%,
+		#5f7ec9 100%
+	);
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+/* Luna Window Caption Buttons */
+.xp-caption-btn {
+	background: linear-gradient(180deg, #4b95fa 0%, #226be3 45%, #1654c7 90%, #1d64dc 100%);
+	border: 1px solid #ffffff;
+	box-shadow:
+		inset 0 1px 0 rgba(255, 255, 255, 0.55),
+		0 0 0 1px rgba(0, 38, 130, 0.55);
+}
+
+.xp-caption-btn:hover {
+	background: linear-gradient(180deg, #6eadff 0%, #347ef2 45%, #1d62d9 90%, #2773eb 100%);
+}
+
+.xp-caption-btn:active {
+	background: linear-gradient(180deg, #1654c7 0%, #1d64dc 100%);
+}
+
+.xp-caption-close {
+	background: linear-gradient(180deg, #f38b72 0%, #e14d2d 45%, #c52a0e 90%, #d83d1f 100%);
+	border: 1px solid #ffffff;
+	box-shadow:
+		inset 0 1px 0 rgba(255, 255, 255, 0.55),
+		0 0 0 1px rgba(122, 18, 4, 0.65);
+}
+
+.xp-caption-close:hover {
+	background: linear-gradient(180deg, #ff9f87 0%, #f05a39 45%, #d63214 90%, #e84728 100%);
+}
+
+.xp-caption-close:active {
+	background: linear-gradient(180deg, #b8240b 0%, #d83d1f 100%);
+}
+
+/* Luna Taskbar */
+.xp-taskbar {
+	background: linear-gradient(
+		180deg,
+		#3168d5 0%,
+		#4993e6 7%,
+		#245edc 18%,
+		#1f57d6 86%,
+		#1941a5 100%
+	);
+	border-top: 1px solid #5ca3f5;
+}
+
+/* XP Green Start Button */
+.xp-start-btn {
+	background: linear-gradient(
+		180deg,
+		#73c968 0%,
+		#45a63a 12%,
+		#33932a 55%,
+		#287f20 90%,
+		#216a1a 100%
+	);
+	box-shadow:
+		inset 0 1px 0 rgba(255, 255, 255, 0.5),
+		inset -1px 0 3px rgba(0, 60, 0, 0.4),
+		1px 0 3px rgba(0, 0, 0, 0.35);
+}
+
+.xp-start-btn:hover {
+	background: linear-gradient(
+		180deg,
+		#85d879 0%,
+		#52b646 12%,
+		#3da333 55%,
+		#2f8e26 90%,
+		#26791e 100%
+	);
+}
+
+.xp-start-btn-open {
+	background: linear-gradient(
+		180deg,
+		#24731d 0%,
+		#2e8825 45%,
+		#3a9a31 90%,
+		#297a21 100%
+	);
+	box-shadow:
+		inset 1px 1px 3px rgba(0, 45, 0, 0.65),
+		1px 0 2px rgba(0, 0, 0, 0.3);
+}
+
+/* XP Taskbar System Tray */
+.xp-tray {
+	background: linear-gradient(
+		180deg,
+		#1692ee 0%,
+		#1383de 15%,
+		#0f73cb 85%,
+		#0b5ba8 100%
+	);
+	border-left: 1px solid #0b4a94;
+	box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.25);
+}
+
+/* XP Classic Button */
+.xp-btn {
+	background: linear-gradient(180deg, #ffffff 0%, #f1efe8 45%, #e2dfd5 90%, #d6d2c6 100%);
+	border: 1px solid #003c74;
+	border-radius: 3px;
+	box-shadow: inset 0 1px 0 #ffffff;
+}
+
+.xp-btn:hover {
+	border-color: #003c74;
+	box-shadow:
+		inset 0 0 0 1px #f8b332,
+		inset 0 1px 0 #ffffff;
+}
+
+.xp-btn:active {
+	background: linear-gradient(180deg, #dcd9cf 0%, #eae7de 100%);
+	box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+/* Text shadow for desktop icon labels */
+.xp-desktop-text-shadow {
+	text-shadow:
+		1px 1px 2px rgba(0, 0, 0, 0.95),
+		0 0 4px rgba(0, 0, 0, 0.85);
+}
+
+.xp-title-text-shadow {
+	text-shadow: 1px 1px 1px rgba(0, 20, 85, 0.85);
+}
