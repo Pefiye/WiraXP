@@ -1,3 +1,5 @@
+import CodeTyperApp from '$lib/apps/code-typer/CodeTyperApp.svelte';
+import CodeTyperMenuBar from '$lib/apps/code-typer/CodeTyperMenuBar.svelte';
 import ConveyorAiApp from '$lib/apps/conveyor-ai/ConveyorAiApp.svelte';
 import ConveyorAiMenuBar from '$lib/apps/conveyor-ai/ConveyorAiMenuBar.svelte';
 import EmptyApp from '$lib/apps/EmptyApp.svelte';
@@ -53,6 +55,20 @@ const SEEDED_APPS: AppDefinition[] = [
 		defaultProps: {
 			description: 'Singleton wireframe window (re-focuses & un-minimizes existing instance).'
 		}
+	},
+	{
+		appId: 'code-typer',
+		title: 'CodeTyper.exe',
+		desktopLabel: 'CodeTyper.exe',
+		iconText: 'CTY',
+		iconName: 'code-slash',
+		component: CodeTyperApp,
+		menuBarComponent: CodeTyperMenuBar,
+		defaultWidth: 860,
+		defaultHeight: 560,
+		minWidth: 700,
+		minHeight: 460,
+		singleton: true
 	},
 	{
 		appId: 'conveyor-ai',
