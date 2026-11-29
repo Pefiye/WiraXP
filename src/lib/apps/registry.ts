@@ -4,6 +4,8 @@ import EmptyApp from '$lib/apps/EmptyApp.svelte';
 import NotepadApp from '$lib/apps/notepad/NotepadApp.svelte';
 import NotepadMenuBar from '$lib/apps/notepad/NotepadMenuBar.svelte';
 import NotepadStatusBar from '$lib/apps/notepad/NotepadStatusBar.svelte';
+import RegexDetectiveApp from '$lib/apps/regex-detective/RegexDetectiveApp.svelte';
+import RegexDetectiveMenuBar from '$lib/apps/regex-detective/RegexDetectiveMenuBar.svelte';
 import type { AppDefinition, DesktopIconPosition, DesktopIconSize } from '$lib/types/os';
 import { computeDefaultIconPositions } from '$lib/utils/geometry';
 
@@ -95,6 +97,22 @@ const SEEDED_APPS: AppDefinition[] = [
 		defaultProps: {
 			description: 'Leaderboard placeholder window.'
 		}
+	},
+	{
+		appId: 'regex-detective',
+		title: 'RegexDetective.exe',
+		desktopLabel: 'RegexDetective.exe',
+		iconText: 'RGX',
+		iconName: 'search',
+		component: RegexDetectiveApp,
+		menuBarComponent: RegexDetectiveMenuBar,
+		defaultWidth: 920,
+		defaultHeight: 640,
+		minWidth: 720,
+		minHeight: 520,
+		singleton: true,
+		showOnDesktop: true,
+		showInStartMenu: true
 	}
 ];
 

@@ -1,0 +1,191 @@
+<script lang="ts">
+  import { wiraSave } from "../../stores/wiraSave.svelte";
+  import ActiveCaseView from "./ActiveCaseView.svelte";
+  import CaseArchiveView from "./CaseArchiveView.svelte";
+  import CaseSolvedModal from "./CaseSolvedModal.svelte";
+  import DetectiveHandbookModal from "./DetectiveHandbookModal.svelte";
+  import {
+    DEFAULT_REGEX_STATS,
+    REGEX_CASES,
+    registerRegexMenuHandler,
+    type RegexDetectiveStats,
+  } from "./regexEngine";
+
+  let { windowId, appId }: { windowId: string; appId: string } = $props();
+
+  // Muat progres tersimpan dari wiraSave
+  const savedStats = wiraSave.getPreference<RegexDetectiveStats>(
+    "regexDetectiveStats",
+    DEFAULT_REGEX_STATS,
+  );
+
+  let stats = $state<RegexDetectiveStats>({
+    callSign: savedStats?.callSign || DEFAULT_REGEX_STATS.callSign,
+    totalScore: savedStats?.totalScore ?? 0,
+    solvedCaseIds: Array.isArray(savedStats?.solvedCaseIds)
+      ? [...savedStats.solvedCaseIds]
+      : [],
+    bestScoresByCase: savedStats?.bestScoresByCase
+      ? { ...savedStats.bestScoresByCase }
+      : {},
+  });
+
+  let currentView = $state<"archive" | "active-case">("archive");
+  let activeCaseId = $state<number>(1);
+  let inputPattern = $state("");
+  let resetCounter = $state(0);
+  let showCheatsheet = $state(true);
+  let isHandbookOpen = $state(false);
+
+  let victoryState = $state<{
+    isOpen: boolean;
+    score: number;
+    elapsedSeconds: number;
+    hintsUsed: number;
+  }>({
+    isOpen: false,
+    score: 0,
+    elapsedSeconds: 0,
+    hintsUsed: 0,
+  });
+
+  let activeCase = $derived(
+    REGEX_CASES.find((c) => c.id === activeCaseId) ?? REGEX_CASES[0],
+  );
+
+  let hasNextCase = $derived(
+    REGEX_CASES.some((c) => c.id === activeCaseId + 1),
+  );
+
+  function persistStats(nextStats: RegexDetectiveStats) {
+    stats = nextStats;
+    wiraSave.setPreference("regexDetectiveStats", nextStats);
+  }
+
+  function openCase(id: number) {
+    activeCaseId = id;
+    inputPattern = "";
+    resetCounter += 1;
+    victoryState.isOpen = false;
+    currentView = "active-case";
+  }
+
+  function backToArchive() {
+    victoryState.isOpen = false;
+    currentView = "archive";
+  }
+
+  function handleCaseSolved(payload: {
+    caseId: number;
+    score: number;
+    elapsedSeconds: number;
+    hintsUsed: number;
+  }) {
+    const prevBest = stats.bestScoresByCase[payload.caseId] ?? 0;
+    const updatedBestScores = {
+      ...stats.bestScoresByCase,
+      [payload.caseId]: Math.max(prevBest, payload.score),
+    };
+
+    const updatedSolvedIds = stats.solvedCaseIds.includes(payload.caseId)
+      ? stats.solvedCaseIds
+      : [...stats.solvedCaseIds, payload.caseId];
+
+    const recalculatedTotal = Object.values(updatedBestScores).reduce(
+      (sum, val) => sum + val,
+      0,
+    );
+
+    persistStats({
+      ...stats,
+      totalScore: recalculatedTotal,
+      solvedCaseIds: updatedSolvedIds,
+      bestScoresByCase: updatedBestScores,
+    });
+
+    victoryState = {
+      isOpen: true,
+      score: payload.score,
+      elapsedSeconds: payload.elapsedSeconds,
+      hintsUsed: payload.hintsUsed,
+    };
+  }
+
+  function handleSaveCallSign(newCallSign: string) {
+    persistStats({
+      ...stats,
+      callSign: newCallSign,
+    });
+  }
+
+  function handleNextCase() {
+    const nextId = activeCaseId + 1;
+    if (REGEX_CASES.some((c) => c.id === nextId)) {
+      openCase(nextId);
+    } else {
+      backToArchive();
+    }
+  }
+
+  // Hubungkan aksi dari RegexDetectiveMenuBar
+  $effect(() => {
+    return registerRegexMenuHandler(windowId, (action) => {
+      if (action === "go-archive") {
+        backToArchive();
+      } else if (action === "clear-input") {
+        inputPattern = "";
+      } else if (action === "reset-case") {
+        inputPattern = "";
+        resetCounter += 1;
+      } else if (action === "toggle-cheatsheet") {
+        showCheatsheet = !showCheatsheet;
+      } else if (action === "open-handbook") {
+        isHandbookOpen = true;
+      }
+    });
+  });
+</script>
+
+<div
+  class="flex flex-col h-full bg-[#ECE9D8] text-black overflow-hidden"
+  data-testid="regex-detective-app"
+  data-app-id={appId}
+>
+  {#if currentView === "archive"}
+    <CaseArchiveView
+      cases={REGEX_CASES}
+      {stats}
+      onOpenCase={openCase}
+      onOpenHandbook={() => (isHandbookOpen = true)}
+    />
+  {:else}
+    <ActiveCaseView
+      caseData={activeCase}
+      {stats}
+      {showCheatsheet}
+      bind:inputPattern
+      {resetCounter}
+      onBackToArchive={backToArchive}
+      onOpenHandbook={() => (isHandbookOpen = true)}
+      onCaseSolved={handleCaseSolved}
+    />
+  {/if}
+
+  <DetectiveHandbookModal
+    isOpen={isHandbookOpen}
+    onClose={() => (isHandbookOpen = false)}
+  />
+
+  <CaseSolvedModal
+    isOpen={victoryState.isOpen}
+    caseData={activeCase}
+    score={victoryState.score}
+    elapsedSeconds={victoryState.elapsedSeconds}
+    hintsUsed={victoryState.hintsUsed}
+    callSign={stats.callSign}
+    {hasNextCase}
+    onSaveCallSign={handleSaveCallSign}
+    onBackToArchive={backToArchive}
+    onNextCase={handleNextCase}
+  />
+</div>
