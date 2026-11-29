@@ -10,6 +10,7 @@
 
   let { cases, stats, onOpenCase, onOpenHandbook }: Props = $props();
   let filterMode = $state<"all" | "solved" | "locked">("all");
+  let searchQuery = $state("");
 
   function getCaseStatus(caseItem: CaseData): "solved" | "ready" | "locked" {
     if (stats.solvedCaseIds.includes(caseItem.id)) return "solved";
@@ -18,12 +19,28 @@
     return "locked";
   }
 
+  // Derived state untuk melakukan filtering berdasarkan Tab (All/Solved/Locked) DAN Kotak Pencarian
   let filteredCases = $derived(
     cases.filter((c) => {
       const status = getCaseStatus(c);
-      if (filterMode === "solved") return status === "solved";
-      if (filterMode === "locked") return status === "locked";
-      return true;
+
+      // 1. Cek Filter Radio Button
+      let matchesTab = true;
+      if (filterMode === "solved") matchesTab = status === "solved";
+      if (filterMode === "locked") matchesTab = status === "locked";
+
+      // 2. Cek Filter Pencarian (Teks)
+      let matchesSearch = true;
+      const q = searchQuery.trim().toLowerCase();
+      if (q) {
+        matchesSearch =
+          c.title.toLowerCase().includes(q) ||
+          c.codeName.toLowerCase().includes(q) ||
+          c.fileName.toLowerCase().includes(q) ||
+          c.difficulty.toLowerCase().includes(q);
+      }
+
+      return matchesTab && matchesSearch;
     }),
   );
 </script>
@@ -36,6 +53,7 @@
   <div
     class="w-full md:w-[260px] shrink-0 bg-white border border-gray-400 p-3 flex flex-col gap-3"
   >
+    <!-- Profil Detektif -->
     <div
       class="border-2 border-white border-b-gray-400 border-r-gray-400 bg-[#ECE9D8] p-3"
     >
@@ -61,9 +79,23 @@
       </div>
     </div>
 
-    <!-- Filter Kasus -->
+    <!-- Kotak Pencarian (Search Bar) -->
     <div class="border border-gray-300 bg-[#FAFAFA] p-2.5 text-xs space-y-1.5">
-      <div class="font-bold text-gray-700">Filter Berkas:</div>
+      <label for="case-search" class="font-bold text-gray-700 block"
+        >🔍 Search Evidence:</label
+      >
+      <input
+        id="case-search"
+        type="text"
+        bind:value={searchQuery}
+        placeholder="Cari nama kasus, file, level..."
+        class="w-full border-2 border-gray-400 border-t-gray-600 border-l-gray-600 px-2 py-1 focus:outline-none focus:border-[#0055EA]"
+      />
+    </div>
+
+    <!-- Filter Status Kasus -->
+    <div class="border border-gray-300 bg-[#FAFAFA] p-2.5 text-xs space-y-1.5">
+      <div class="font-bold text-gray-700">Filter Status:</div>
       <label class="flex items-center gap-2 cursor-pointer">
         <input
           type="radio"
@@ -112,72 +144,85 @@
       <h2 class="text-sm sm:text-base font-bold text-gray-800">
         C:\WiraPD\Evidence_Locker\Open_Cases\
       </h2>
-      <span class="text-xs text-gray-500">{filteredCases.length} Files</span>
+      <span
+        class="text-xs font-bold bg-blue-100 text-blue-800 px-2 py-0.5 border border-blue-300"
+      >
+        {filteredCases.length} Files Found
+      </span>
     </div>
 
-    <div class="grid grid-cols-1 gap-3">
-      {#each filteredCases as caseItem (caseItem.id)}
-        {@const status = getCaseStatus(caseItem)}
-        {@const bestScore = stats.bestScoresByCase[caseItem.id] ?? 0}
+    {#if filteredCases.length === 0}
+      <div
+        class="flex-1 flex flex-col items-center justify-center text-gray-500 text-sm italic"
+      >
+        <span class="text-3xl mb-2">📂</span>
+        <p>0 Evidence files matching "{searchQuery}"</p>
+      </div>
+    {:else}
+      <div class="grid grid-cols-1 gap-3">
+        {#each filteredCases as caseItem (caseItem.id)}
+          {@const status = getCaseStatus(caseItem)}
+          {@const bestScore = stats.bestScoresByCase[caseItem.id] ?? 0}
 
-        <div
-          class="border border-gray-300 p-3 hover:bg-blue-50/60 transition-colors flex flex-col gap-2"
-        >
-          <div class="flex justify-between items-start gap-2">
-            <div>
-              <p class="text-[11px] font-bold text-gray-500 uppercase">
-                {caseItem.codeName} — {caseItem.difficulty} ({"★".repeat(
-                  caseItem.stars,
-                )}{"☆".repeat(5 - caseItem.stars)})
-              </p>
-              <h4 class="font-bold text-sm text-black">{caseItem.title}</h4>
-              <p class="text-[11px] font-mono text-gray-500">
-                {caseItem.fileName}
-              </p>
+          <div
+            class="border border-gray-300 p-3 hover:bg-blue-50/60 transition-colors flex flex-col gap-2"
+          >
+            <div class="flex justify-between items-start gap-2">
+              <div>
+                <p class="text-[11px] font-bold text-gray-500 uppercase">
+                  {caseItem.codeName} — {caseItem.difficulty} ({"★".repeat(
+                    caseItem.stars,
+                  )}{"☆".repeat(5 - caseItem.stars)})
+                </p>
+                <h4 class="font-bold text-sm text-black">{caseItem.title}</h4>
+                <p class="text-[11px] font-mono text-gray-500">
+                  {caseItem.fileName}
+                </p>
+              </div>
+
+              {#if status === "solved"}
+                <span
+                  class="bg-green-100 text-green-800 px-2 py-1 text-[10px] font-bold border border-green-300 shrink-0"
+                >
+                  ✓ SOLVED ({bestScore} pts)
+                </span>
+              {:else if status === "ready"}
+                <span
+                  class="bg-blue-100 text-blue-800 px-2 py-1 text-[10px] font-bold border border-blue-300 shrink-0 animate-pulse"
+                >
+                  ▶ READY TO CRACK
+                </span>
+              {:else}
+                <span
+                  class="bg-gray-200 text-gray-600 px-2 py-1 text-[10px] font-bold border border-gray-300 shrink-0"
+                >
+                  🔒 LOCKED (Selesaikan Kasus #{caseItem.id - 1})
+                </span>
+              {/if}
             </div>
 
-            {#if status === "solved"}
-              <span
-                class="bg-green-100 text-green-800 px-2 py-1 text-[10px] font-bold border border-green-300 shrink-0"
-              >
-                ✓ SOLVED ({bestScore} pts)
-              </span>
-            {:else if status === "ready"}
-              <span
-                class="bg-blue-100 text-blue-800 px-2 py-1 text-[10px] font-bold border border-blue-300 shrink-0"
-              >
-                ▶ READY TO CRACK
-              </span>
-            {:else}
-              <span
-                class="bg-gray-200 text-gray-600 px-2 py-1 text-[10px] font-bold border border-gray-300 shrink-0"
-              >
-                🔒 LOCKED (Selesaikan Kasus #{caseItem.id - 1})
-              </span>
-            {/if}
-          </div>
+            <p class="text-xs text-gray-700">{caseItem.briefing}</p>
 
-          <p class="text-xs text-gray-700">{caseItem.briefing}</p>
-
-          <div class="flex justify-end mt-1">
-            {#if status !== "locked"}
-              <button
-                type="button"
-                class="px-4 py-1 text-xs font-bold border-2 border-white border-b-gray-500 border-r-gray-500 {status ===
-                'solved'
-                  ? 'bg-[#ECE9D8] hover:bg-gray-200 text-black'
-                  : 'bg-[#388E3C] hover:bg-[#2E7D32] text-white'}"
-                onclick={() => onOpenCase(caseItem.id)}
-                data-testid={`open-case-${caseItem.id}`}
-              >
-                {status === "solved"
-                  ? "📂 Re-Investigate"
-                  : "📂 Open & Investigate"}
-              </button>
-            {/if}
+            <div class="flex justify-end mt-1">
+              {#if status !== "locked"}
+                <button
+                  type="button"
+                  class="px-4 py-1 text-xs font-bold border-2 border-white border-b-gray-500 border-r-gray-500 {status ===
+                  'solved'
+                    ? 'bg-[#ECE9D8] hover:bg-gray-200 text-black'
+                    : 'bg-[#388E3C] hover:bg-[#2E7D32] text-white'}"
+                  onclick={() => onOpenCase(caseItem.id)}
+                  data-testid={`open-case-${caseItem.id}`}
+                >
+                  {status === "solved"
+                    ? "📂 Re-Investigate"
+                    : "📂 Open & Investigate"}
+                </button>
+              {/if}
+            </div>
           </div>
-        </div>
-      {/each}
-    </div>
+        {/each}
+      </div>
+    {/if}
   </div>
 </div>

@@ -5,6 +5,7 @@
   import CaseSolvedModal from "./CaseSolvedModal.svelte";
   import DetectiveHandbookModal from "./DetectiveHandbookModal.svelte";
   import {
+    createInitialRegexStats,
     DEFAULT_REGEX_STATS,
     REGEX_CASES,
     registerRegexMenuHandler,
@@ -13,14 +14,15 @@
 
   let { windowId, appId }: { windowId: string; appId: string } = $props();
 
-  // Muat progres tersimpan dari wiraSave
+  // 1. Ambil data simpanan pemain dari localStorage (wiraSave)
+  const initialFallback = createInitialRegexStats();
   const savedStats = wiraSave.getPreference<RegexDetectiveStats>(
     "regexDetectiveStats",
-    DEFAULT_REGEX_STATS,
+    initialFallback,
   );
 
   let stats = $state<RegexDetectiveStats>({
-    callSign: savedStats?.callSign || DEFAULT_REGEX_STATS.callSign,
+    callSign: savedStats?.callSign?.trim() || initialFallback.callSign,
     totalScore: savedStats?.totalScore ?? 0,
     solvedCaseIds: Array.isArray(savedStats?.solvedCaseIds)
       ? [...savedStats.solvedCaseIds]
@@ -30,13 +32,17 @@
       : {},
   });
 
+  // 2. State navigasi layar & pengaturan aktif
   let currentView = $state<"archive" | "active-case">("archive");
   let activeCaseId = $state<number>(1);
   let inputPattern = $state("");
   let resetCounter = $state(0);
+  let streak = $state(0);
   let showCheatsheet = $state(true);
+  let showTargetRadar = $state(true);
   let isHandbookOpen = $state(false);
 
+  // 3. State pop-up kemenangan
   let victoryState = $state<{
     isOpen: boolean;
     score: number;
@@ -49,6 +55,7 @@
     hintsUsed: 0,
   });
 
+  // 4. Data kasus yang sedang dibuka saat ini
   let activeCase = $derived(
     REGEX_CASES.find((c) => c.id === activeCaseId) ?? REGEX_CASES[0],
   );
@@ -57,11 +64,13 @@
     REGEX_CASES.some((c) => c.id === activeCaseId + 1),
   );
 
+  // Fungsi simpan progres ke WiraXP
   function persistStats(nextStats: RegexDetectiveStats) {
     stats = nextStats;
     wiraSave.setPreference("regexDetectiveStats", nextStats);
   }
 
+  // Pindah ke layar investigasi kasus tertentu
   function openCase(id: number) {
     activeCaseId = id;
     inputPattern = "";
@@ -70,17 +79,22 @@
     currentView = "active-case";
   }
 
+  // Kembali ke layar daftar 5 folder kasus
   function backToArchive() {
     victoryState.isOpen = false;
     currentView = "archive";
   }
 
+  // Dipanggil otomatis saat pemain berhasil memecahkan kasus
+  // Dipanggil otomatis saat pemain berhasil memecahkan kasus
   function handleCaseSolved(payload: {
     caseId: number;
     score: number;
     elapsedSeconds: number;
     hintsUsed: number;
   }) {
+    streak += 1;
+
     const prevBest = stats.bestScoresByCase[payload.caseId] ?? 0;
     const updatedBestScores = {
       ...stats.bestScoresByCase,
@@ -109,6 +123,22 @@
       elapsedSeconds: payload.elapsedSeconds,
       hintsUsed: payload.hintsUsed,
     };
+
+    // ---------------------------------------------------------
+    // [PERSIAPAN BACKEND EXPRESS.JS]
+    // Hapus tanda komentar pada blok di bawah ini dan pastikan
+    // `submitScoreToBackend` sudah di-import dari `./regexEngine`
+    // ketika API Express.js kamu sudah siap menampung data.
+    // ---------------------------------------------------------
+    /*
+    submitScoreToBackend({
+      playerName: stats.callSign,
+      appId: 'regex-detective',
+      caseId: payload.caseId,
+      timeInSeconds: payload.elapsedSeconds,
+      hintsUsed: payload.hintsUsed
+    });
+    */
   }
 
   function handleSaveCallSign(newCallSign: string) {
@@ -127,7 +157,7 @@
     }
   }
 
-  // Hubungkan aksi dari RegexDetectiveMenuBar
+  // Hubungkan tombol di Menu Bar atas (File, Edit, View, Help) ke layar ini
   $effect(() => {
     return registerRegexMenuHandler(windowId, (action) => {
       if (action === "go-archive") {
@@ -139,6 +169,8 @@
         resetCounter += 1;
       } else if (action === "toggle-cheatsheet") {
         showCheatsheet = !showCheatsheet;
+      } else if (action === "toggle-target-radar") {
+        showTargetRadar = !showTargetRadar;
       } else if (action === "open-handbook") {
         isHandbookOpen = true;
       }
@@ -147,7 +179,7 @@
 </script>
 
 <div
-  class="flex flex-col h-full bg-[#ECE9D8] text-black overflow-hidden"
+  class="relative flex flex-col h-full bg-[#ECE9D8] text-black overflow-hidden"
   data-testid="regex-detective-app"
   data-app-id={appId}
 >
@@ -163,10 +195,14 @@
       caseData={activeCase}
       {stats}
       {showCheatsheet}
+      {showTargetRadar}
       bind:inputPattern
       {resetCounter}
+      {streak}
       onBackToArchive={backToArchive}
       onOpenHandbook={() => (isHandbookOpen = true)}
+      onToggleTargetRadar={() => (showTargetRadar = !showTargetRadar)}
+      onFailAttempt={() => (streak = 0)}
       onCaseSolved={handleCaseSolved}
     />
   {/if}
@@ -182,6 +218,7 @@
     score={victoryState.score}
     elapsedSeconds={victoryState.elapsedSeconds}
     hintsUsed={victoryState.hintsUsed}
+    {streak}
     callSign={stats.callSign}
     {hasNextCase}
     onSaveCallSign={handleSaveCallSign}

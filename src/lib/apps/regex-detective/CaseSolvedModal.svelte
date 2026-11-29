@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { CaseData } from "./regexEngine";
+  import { playVictorySound } from "./retroSound";
 
   interface Props {
     isOpen: boolean;
@@ -7,6 +8,7 @@
     score: number;
     elapsedSeconds: number;
     hintsUsed: number;
+    streak: number;
     callSign: string;
     hasNextCase: boolean;
     onSaveCallSign: (newCallSign: string) => void;
@@ -20,6 +22,7 @@
     score,
     elapsedSeconds,
     hintsUsed,
+    streak,
     callSign,
     hasNextCase,
     onSaveCallSign,
@@ -28,9 +31,67 @@
   }: Props = $props();
 
   let draftCallSign = $state("");
+  let displayedScore = $state(0);
+
+  let detectiveRank = $derived.by(() => {
+    if (hintsUsed === 0 && elapsedSeconds <= 45) {
+      return {
+        grade: "S",
+        label: "MASTER SLEUTH",
+        color: "bg-amber-400 text-black border-amber-700",
+      };
+    }
+    if (hintsUsed <= 1 && elapsedSeconds <= 120) {
+      return {
+        grade: "A",
+        label: "SENIOR DETECTIVE",
+        color: "bg-emerald-500 text-white border-emerald-800",
+      };
+    }
+    return {
+      grade: "B",
+      label: "FIELD AGENT",
+      color: "bg-blue-600 text-white border-blue-900",
+    };
+  });
+
+  const confettiPieces = Array.from({ length: 24 }, (_, idx) => ({
+    id: idx,
+    left: `${(idx * 17) % 100}%`,
+    delay: `${(idx % 6) * 0.12}s`,
+    duration: `${1.6 + (idx % 5) * 0.25}s`,
+    color: ["#FFD700", "#00FF66", "#FF3B30", "#007AFF", "#FF9500"][idx % 5],
+  }));
 
   $effect(() => {
     draftCallSign = callSign;
+  });
+
+  // Jalankan suara fanfare & animasi angka skor naik setiap kali modal terbuka
+  $effect(() => {
+    if (!isOpen) {
+      displayedScore = 0;
+      return;
+    }
+
+    playVictorySound();
+
+    const startTime = performance.now();
+    const duration = 650;
+    let rafId = 0;
+
+    function tick(now: number) {
+      const progress = Math.min(1, (now - startTime) / duration);
+      // Ease-out cubic
+      const eased = 1 - Math.pow(1 - progress, 3);
+      displayedScore = Math.round(eased * score);
+      if (progress < 1) {
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
   });
 
   function commitCallSign() {
@@ -41,17 +102,27 @@
 
 {#if isOpen}
   <div
-    class="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4"
+    class="absolute inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-hidden"
     data-testid="case-solved-modal"
   >
+    <!-- Partikel Konfeti Retro -->
+    <div class="pointer-events-none absolute inset-0 overflow-hidden">
+      {#each confettiPieces as piece (piece.id)}
+        <span
+          class="confetti-piece absolute -top-3 w-2.5 h-2.5 border border-black/20"
+          style="left: {piece.left}; background-color: {piece.color}; animation-delay: {piece.delay}; animation-duration: {piece.duration};"
+        ></span>
+      {/each}
+    </div>
+
     <div
-      class="w-full max-w-[480px] bg-[#ECE9D8] border-2 border-[#0055EA] shadow-2xl text-black"
+      class="relative w-full max-w-[490px] bg-[#ECE9D8] border-2 border-[#0055EA] shadow-2xl text-black modal-entrance"
     >
       <!-- Title Bar XP -->
       <div
         class="flex items-center justify-between px-3 py-1.5 bg-gradient-to-r from-[#0055EA] to-[#3E80ED] text-white text-xs font-bold"
       >
-        <span>Case Solved — Evidence Verified!</span>
+        <span>🏆 Case Solved — Evidence Verified!</span>
         <button
           type="button"
           class="w-5 h-5 flex items-center justify-center bg-red-600 hover:bg-red-500 border border-white text-white font-bold leading-none"
@@ -65,25 +136,40 @@
       </div>
 
       <div class="p-4 space-y-3">
-        <!-- Stempel Merah CASE CRACKED -->
+        <!-- Banner Stempel CASE CRACKED + Rank Badge -->
         <div
-          class="flex items-center justify-between bg-white border border-gray-400 p-3"
+          class="relative flex items-center justify-between bg-gradient-to-r from-white to-amber-50 border-2 border-gray-400 p-3 overflow-hidden"
         >
-          <div>
+          <div class="space-y-1">
+            <div class="flex items-center gap-1.5">
+              <span
+                class="px-1.5 py-0.5 text-[10px] font-black border {detectiveRank.color}"
+              >
+                RANK {detectiveRank.grade} • {detectiveRank.label}
+              </span>
+              {#if streak > 1}
+                <span
+                  class="px-1.5 py-0.5 text-[10px] font-bold bg-orange-100 text-orange-800 border border-orange-400"
+                >
+                  🔥 {streak}x STREAK!
+                </span>
+              {/if}
+            </div>
             <p class="text-xs font-bold text-gray-600">{caseData.codeName}</p>
             <h3 class="text-base font-bold text-black">{caseData.title}</h3>
-            <p class="text-xs text-green-700 font-semibold mt-0.5">
-              Seluruh bukti valid berhasil diamankan!
+            <p class="text-xs text-green-700 font-semibold">
+              Seluruh bukti valid terisolasi dengan 0 jebakan!
             </p>
           </div>
+
           <div
-            class="border-4 border-red-600 text-red-600 font-black text-sm px-2.5 py-1 -rotate-6 tracking-wider uppercase"
+            class="stamp-slam shrink-0 border-4 border-red-600 bg-white/90 text-red-600 font-black text-sm px-2.5 py-1.5 tracking-wider uppercase shadow-md"
           >
             CASE CRACKED
           </div>
         </div>
 
-        <!-- Rincian Skor -->
+        <!-- Rincian Skor Arcade dengan Rolling Counter -->
         <div class="bg-white border border-gray-400 p-3 text-xs space-y-1.5">
           <div class="flex justify-between">
             <span>Base Points:</span>
@@ -98,10 +184,14 @@
             <span class="font-mono">-{hintsUsed * 150} pts</span>
           </div>
           <div
-            class="border-t border-gray-300 pt-1.5 flex justify-between text-sm font-bold text-green-700"
+            class="border-t-2 border-dashed border-gray-300 pt-2 flex items-center justify-between"
           >
-            <span>TOTAL CASE SCORE:</span>
-            <span class="font-mono">{score} pts</span>
+            <span class="font-bold text-gray-900">TOTAL CASE SCORE:</span>
+            <span
+              class="font-mono text-lg font-black text-green-700 bg-green-50 px-2 py-0.5 border border-green-300"
+            >
+              +{displayedScore.toLocaleString()} pts
+            </span>
           </div>
         </div>
 
@@ -124,10 +214,10 @@
         </div>
 
         <!-- Tombol Navigasi -->
-        <div class="flex items-center justify-between pt-2">
+        <div class="flex items-center justify-between pt-2 gap-2">
           <button
             type="button"
-            class="px-3 py-1.5 text-xs font-bold border-2 border-white border-b-gray-500 border-r-gray-500 bg-[#ECE9D8] hover:bg-gray-200"
+            class="px-3 py-2 text-xs font-bold border-2 border-white border-b-gray-500 border-r-gray-500 bg-[#ECE9D8] hover:bg-gray-200 cursor-pointer"
             onclick={() => {
               commitCallSign();
               onBackToArchive();
@@ -139,14 +229,25 @@
           {#if hasNextCase}
             <button
               type="button"
-              class="px-4 py-1.5 text-xs font-bold text-white bg-[#388E3C] hover:bg-[#2E7D32] border-2 border-green-200 border-b-green-900 border-r-green-900"
+              class="flex-1 py-2 px-4 text-xs font-black text-white bg-[#388E3C] hover:bg-[#2E7D32] border-2 border-green-200 border-b-green-950 border-r-green-950 shadow-md cursor-pointer animate-pulse hover:animate-none"
               onclick={() => {
                 commitCallSign();
                 onNextCase();
               }}
               data-testid="next-case-btn"
             >
-              🚀 Next Case File →
+              🚀 LANJUT KASUS #{caseData.id + 1} →
+            </button>
+          {:else}
+            <button
+              type="button"
+              class="flex-1 py-2 px-4 text-xs font-black text-white bg-[#0055EA] hover:bg-[#0044BD] border-2 border-blue-200 border-b-blue-950 border-r-blue-950 shadow-md cursor-pointer"
+              onclick={() => {
+                commitCallSign();
+                onBackToArchive();
+              }}
+            >
+              👑 SEMUA KASUS SELESAI!
             </button>
           {/if}
         </div>
@@ -154,3 +255,63 @@
     </div>
   </div>
 {/if}
+
+<style>
+  @keyframes modalBounceIn {
+    0% {
+      transform: scale(0.88) translateY(12px);
+      opacity: 0;
+    }
+    70% {
+      transform: scale(1.02) translateY(-2px);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes stampSlam {
+    0% {
+      transform: scale(3.2) rotate(-25deg);
+      opacity: 0;
+    }
+    65% {
+      transform: scale(0.92) rotate(-4deg);
+      opacity: 1;
+    }
+    85% {
+      transform: scale(1.05) rotate(-7deg);
+    }
+    100% {
+      transform: scale(1) rotate(-6deg);
+      opacity: 1;
+    }
+  }
+
+  @keyframes confettiFall {
+    0% {
+      transform: translateY(0) rotate(0deg);
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(520px) rotate(540deg);
+      opacity: 0;
+    }
+  }
+
+  .modal-entrance {
+    animation: modalBounceIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .stamp-slam {
+    animation: stampSlam 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+  }
+
+  .confetti-piece {
+    animation-name: confettiFall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+</style>
