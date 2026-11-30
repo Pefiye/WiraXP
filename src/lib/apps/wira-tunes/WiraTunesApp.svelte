@@ -447,7 +447,7 @@
         title="Trek Sebelumnya"
         class="px-2 py-1 text-xs font-bold bg-white hover:bg-blue-50 text-[#0A246A] border border-[#7F9DB9] shadow-[1px_1px_0_#7F9DB9] active:translate-y-px cursor-pointer"
       >
-          <span class="inline-flex items-center gap-1"><XpIcon name="skip-backward" size={10} /></span>
+          <span class="inline-flex items-center gap-1"><XpIcon name="skip-backward-fill" size={10} /></span>
       </button>
       <button
         type="button"
@@ -463,9 +463,9 @@
         class="px-3 py-1 text-xs font-black bg-[#245EDC] hover:bg-[#1D4ED8] text-white border border-[#0A246A] shadow-[1px_1px_0_#0A246A] active:translate-y-px cursor-pointer"
       >
         {#if wiraTunesStore.isPlaying}
-          <span class="inline-flex items-center gap-1"><XpIcon name="pause" size={10} /> PAUSE</span>
+          <span class="inline-flex items-center gap-1"><XpIcon name="pause-fill" size={10} /> PAUSE</span>
         {:else}
-          <span class="inline-flex items-center gap-1"><XpIcon name="play" size={10} /> PLAY</span>
+          <span class="inline-flex items-center gap-1"><XpIcon name="play-fill" size={10} /> PLAY</span>
         {/if}
       </button>
       <button
@@ -482,7 +482,7 @@
         title="Trek Berikutnya"
         class="px-2 py-1 text-xs font-bold bg-white hover:bg-blue-50 text-[#0A246A] border border-[#7F9DB9] shadow-[1px_1px_0_#7F9DB9] active:translate-y-px cursor-pointer"
       >
-        <span class="inline-flex items-center gap-1"><XpIcon name="skip-forward" size={10} /></span>
+        <span class="inline-flex items-center gap-1"><XpIcon name="skip-forward-fill" size={10} /></span>
       </button>
 
 
@@ -493,7 +493,7 @@
         title="Ubah kecepatan pemutaran"
         class="px-2 py-1 text-[10px] font-black bg-[#FFF8DC] hover:bg-[#FEF08A] text-[#0A246A] border border-[#CA8A04] shadow-[1px_1px_0_#CA8A04] active:translate-y-px cursor-pointer"
       >
-        <span class="inline-flex items-center gap-1"><XpIcon name="bolt" size={10} /></span> {wiraTunesStore.playbackRate}x
+        <span class="inline-flex items-center gap-1"><XpIcon name="lightning-fill" size={10} /></span> {wiraTunesStore.playbackRate}x
       </button>
 
       <!-- Volume -->

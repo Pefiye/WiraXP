@@ -20,7 +20,7 @@
 				type="button"
 				data-testid="boot-button"
 				class="xp-btn px-5 py-2 text-xs font-semibold text-neutral-900 cursor-pointer flex items-center gap-2"
-				onclick={() => systemState.boot()}
+				onclick={() => systemState.unlock()}
 			>
 				<XpIcon name="power" class="w-3.5 h-3.5 text-[#1353B9]" />
 				<span>Boot / Restart System</span>

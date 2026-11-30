@@ -45,19 +45,16 @@ import type { WindowInstance } from '$lib/types/os';
 		contentClass
 	}: Props = $props();
 
-	let isDragging = false;
-const animationClasses = $derived.by(() => {
-	if (!animationStore.effectiveAnimationsEnabled) return '';
-	const classes: string[] = [];
-	if (windowState.transitionState === 'opening') classes.push('xp-anim-window-opening');
-	if (windowState.transitionState === 'closing') classes.push('xp-anim-window-closing');
-	if (windowState.transitionState === 'minimizing') classes.push('xp-anim-window-minimizing');
-	if (windowState.transitionState === 'restoring') classes.push('xp-anim-window-restoring');
-	if (!isDragging && !windowState.transitionState) {
-		classes.push('xp-window-bounds-transition');
-	}
-	return classes.join(' ');
-});
+	let isDragging = $state(false);
+	const animationClasses = $derived.by(() => {
+		if (!animationStore.effectiveAnimationsEnabled) return '';
+		const classes: string[] = [];
+		if (windowState.transitionState === 'opening') classes.push('xp-anim-window-opening');
+		if (windowState.transitionState === 'closing') classes.push('xp-anim-window-closing');
+		if (windowState.transitionState === 'minimizing') classes.push('xp-anim-window-minimizing');
+		if (windowState.transitionState === 'restoring') classes.push('xp-anim-window-restoring');
+		return classes.join(' ');
+	});
 
 	let activePointerId: number | null = null;
 	let startPointerX = 0;

@@ -179,14 +179,6 @@ body {
 
 /* ── Window Animations ── */
 
-/* Smooth position/size transitions when not dragging (e.g. maximize/restore toggle) */
-.xp-window-bounds-transition {
-	transition:
-		left 180ms ease,
-		top 180ms ease,
-		width 180ms ease,
-		height 180ms ease;
-}
 
 /* Open: scale up from ~92% with fade-in */
 @keyframes xp-window-open {
