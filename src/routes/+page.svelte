@@ -17,15 +17,18 @@
 		);
 		ensurePlayerName();
 
-		// Auto-open the welcome/tutorial window on the very first boot ever.
-		const firstBoot = wiraSave.getPreference<boolean>('firstBoot', true);
-		if (firstBoot) {
+		// Auto-open the welcome/tutorial window on first boot, or whenever user enables startup preference.
+		const showWelcome = wiraSave.getPreference<boolean>(
+			'showWelcomeOnStartup',
+			wiraSave.getPreference<boolean>('firstBoot', true)
+		);
+		if (showWelcome) {
 			const systemInfo = getAppById('system-info');
 			if (systemInfo) {
 				windowManager.openWindow(systemInfo);
 			}
-			wiraSave.setPreference('firstBoot', false);
 		}
+		wiraSave.setPreference('firstBoot', false);
 
 		const handleFlush = () => {
 			wiraSave.flushNow();
