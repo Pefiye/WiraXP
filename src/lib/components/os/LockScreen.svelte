@@ -1,5 +1,32 @@
 <script lang="ts">
+	import { DEFAULT_USER_NAME, USER_NAME_STORAGE_KEY } from '$lib/constants/desktop';
 	import { systemState } from '$lib/stores/systemState.svelte';
+	import { wiraSave } from '$lib/stores/wiraSave.svelte';
+
+	let userName = $state(wiraSave.getPreference<string>(USER_NAME_STORAGE_KEY, DEFAULT_USER_NAME));
+	let isEditingName = $state(false);
+	let nameInput = $state<HTMLInputElement>();
+
+	$effect(() => {
+		if (isEditingName && nameInput) {
+			nameInput.focus();
+			nameInput.select();
+		}
+	});
+
+	$effect(() => {
+		if (!isEditingName) {
+			userName = wiraSave.getPreference<string>(USER_NAME_STORAGE_KEY, DEFAULT_USER_NAME);
+		}
+	});
+
+	function saveUserName(next: string) {
+		const trimmed = next.trim();
+		userName = trimmed || DEFAULT_USER_NAME;
+		wiraSave.setPreference(USER_NAME_STORAGE_KEY, userName);
+		wiraSave.flushNow();
+		isEditingName = false;
+	}
 </script>
 
 <div
@@ -83,7 +110,7 @@
 			></div>
 
 			<!-- Right Column: User Account Tile (No Password) -->
-			<div class="md:w-1/2 md:pl-12 flex flex-col items-center md:items-start justify-center">
+			<div class="md:w-1/2 md:pl-12 flex flex-col items-center md:items-start justify-center gap-2">
 				<button
 					type="button"
 					data-testid="lock-user-tile"
@@ -110,11 +137,37 @@
 					</div>
 
 					<div class="flex flex-col">
-						<span class="text-xl font-normal tracking-wide text-white drop-shadow-sm">
-							User
-						</span>
+						{#if isEditingName}
+							<input
+								bind:value={userName}
+								bind:this={nameInput}
+								class="text-xl font-normal tracking-wide text-white bg-transparent border-none focus-visible:outline-none w-full min-w-[120px] placeholder-transparent"
+								placeholder="User"
+								maxlength={24}
+								autocomplete="off"
+								onmousedown={(e) => e.stopPropagation()}
+								onblur={() => saveUserName(userName)}
+								onkeydown={(e) => {
+									if (e.key === 'Enter') {
+										e.preventDefault();
+										saveUserName(userName);
+									}
+								}}
+							/>
+						{:else}
+							<span
+								data-testid="lock-user-name"
+								class="text-xl font-normal tracking-wide text-white drop-shadow-sm"
+							>
+								{userName}
+							</span>
+						{/if}
 						<span class="text-xs text-[#cde0ff] group-hover:text-white">
-							Click to log on
+							{#if isEditingName}
+								Type your username
+							{:else}
+								Click to log on
+							{/if}
 						</span>
 					</div>
 				</button>
@@ -124,7 +177,7 @@
 
 	<!-- Bottom XP Welcome Footer Bar -->
 	<footer
-		class="h-20 sm:h-24 shrink-0 bg-gradient-to-b from-[#003399] to-[#002673] relative flex items-center justify-end px-6 sm:px-10"
+		class="h-20 sm:h-24 shrink-0 bg-gradient-to-b from-[#003399] to-[#002673] relative flex items-center justify-between px-6 sm:px-10"
 	>
 		<div
 			class="absolute top-0 inset-x-0 h-[2px]"
@@ -134,5 +187,17 @@
 		<p class="hidden sm:block text-xs text-[#b8d0fa] text-right max-w-xs">
 			To begin, click your user account.
 		</p>
+
+		<button
+			type="button"
+			onclick={(e) => {
+				e.preventDefault();
+				e.stopPropagation();
+				isEditingName = true;
+			}}
+			class="text-[10px] sm:text-xs text-[#b8d0fa] underline underline-offset-2 hover:text-[#ffffff] cursor-pointer select-none bg-transparent border-none p-0 m-0 font-normal"
+		>
+			Edit profile
+		</button>
 	</footer>
 </div>

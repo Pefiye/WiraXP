@@ -1,10 +1,11 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { getDefaultIconPositions, getRegisteredApps } from '$lib/apps/registry';
+	import { getAppById, getDefaultIconPositions, getRegisteredApps } from '$lib/apps/registry';
 	import Desktop from '$lib/components/os/Desktop.svelte';
 	import LockScreen from '$lib/components/os/LockScreen.svelte';
 	import StartMenu from '$lib/components/os/StartMenu.svelte';
 	import Taskbar from '$lib/components/os/Taskbar.svelte';
+	import { windowManager } from '$lib/stores/windowManager.svelte';
 	import { systemState } from '$lib/stores/systemState.svelte';
 	import { wiraSave } from '$lib/stores/wiraSave.svelte';
 
@@ -13,6 +14,16 @@
 			getRegisteredApps().map((app) => app.appId),
 			getDefaultIconPositions()
 		);
+
+		// Auto-open the welcome/tutorial window on the very first boot ever.
+		const firstBoot = wiraSave.getPreference<boolean>('firstBoot', true);
+		if (firstBoot) {
+			const systemInfo = getAppById('system-info');
+			if (systemInfo) {
+				windowManager.openWindow(systemInfo);
+			}
+			wiraSave.setPreference('firstBoot', false);
+		}
 
 		const handleFlush = () => {
 			wiraSave.flushNow();

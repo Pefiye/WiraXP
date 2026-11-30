@@ -1,4 +1,5 @@
 <script lang="ts">
+	import XpIcon from "../../components/os/XpIcon.svelte";
   import { SMART_TIPS } from "./logicEngine";
 
   interface Props {
@@ -33,16 +34,16 @@
     <button
       type="button"
       onclick={prevTip}
-      class="px-1.5 py-0.2 bg-white border border-gray-400 hover:bg-blue-50 font-mono font-bold cursor-pointer"
+      class="px-1.5 py-0.2 bg-white border border-gray-400 hover:bg-blue-50 font-mono font-bold cursor-pointer shrink-0"
       title="Tip Sebelumnya"
     >
       &lt;
     </button>
-    <span class="truncate">💡 {SMART_TIPS[tipIndex]}</span>
+    <span class="truncate"><XpIcon name="lightbulb" class="inline w-3 h-3" /> {SMART_TIPS[tipIndex]}</span>
     <button
       type="button"
       onclick={nextTip}
-      class="px-1.5 py-0.2 bg-white border border-gray-400 hover:bg-blue-50 font-mono font-bold cursor-pointer"
+      class="px-1.5 py-0.2 bg-white border border-gray-400 hover:bg-blue-50 font-mono font-bold cursor-pointer shrink-0"
       title="Tip Berikutnya"
     >
       &gt;

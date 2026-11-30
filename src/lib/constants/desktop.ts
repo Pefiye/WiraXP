@@ -3,6 +3,8 @@ export const POWER_STATE_SESSION_KEY = 'wira_one_power_state';
 export const SAVE_SCHEMA_VERSION = 1 as const;
 export const AUTO_SAVE_DEBOUNCE_MS = 250;
 export const TOAST_DURATION_MS = 2500;
+export const USER_NAME_STORAGE_KEY = 'userName';
+export const DEFAULT_USER_NAME = 'User';
 
 export const TASKBAR_HEIGHT = 40;
 export const TITLEBAR_HEIGHT = 32;

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import XpIcon from '../../components/os/XpIcon.svelte';
+
   interface Props {
     isOpen: boolean;
     onClose: () => void;
@@ -20,7 +22,7 @@
       <div
         class="flex items-center justify-between px-3 py-1.5 bg-gradient-to-r from-[#0055EA] to-[#3E80ED] text-white text-xs font-bold"
       >
-        <span>💡 Detective Field Manual v1.0</span>
+        <span><XpIcon name="lightbulb-fill" class="inline w-3 h-3" /> Detective Field Manual v1.0</span>
         <button
           type="button"
           class="w-5 h-5 flex items-center justify-center bg-red-600 hover:bg-red-500 border border-white text-white font-bold leading-none"
@@ -118,7 +120,7 @@
                 >4</span
               >
               <span
-                >Click <strong>[✓ TEST MATCH]</strong> once all target clues are
+                >Click <strong>[<XpIcon name="check-lg" class="inline w-3 h-3" /> TEST MATCH]</strong> once all target clues are
                 isolated with zero false leads.</span
               >
             </li>
@@ -127,7 +129,7 @@
           <div
             class="p-2.5 bg-yellow-50 border border-yellow-300 text-yellow-950"
           >
-            💡 <strong>Tip:</strong> Use
+            <XpIcon name="lightbulb-fill" class="inline w-3 h-3" /> <strong>Tip:</strong> Use
             <code class="font-mono font-bold">\d</code>
             for numbers and
             <code class="font-mono font-bold">&#123;4&#125;</code> for exact length!

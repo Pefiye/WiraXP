@@ -1,7 +1,11 @@
+import CodeTyperApp from '$lib/apps/code-typer/CodeTyperApp.svelte';
+import CodeTyperMenuBar from '$lib/apps/code-typer/CodeTyperMenuBar.svelte';
 import ConveyorAiApp from '$lib/apps/conveyor-ai/ConveyorAiApp.svelte';
 import ConveyorAiMenuBar from '$lib/apps/conveyor-ai/ConveyorAiMenuBar.svelte';
 import EmptyApp from '$lib/apps/EmptyApp.svelte';
 import NotepadApp from '$lib/apps/notepad/NotepadApp.svelte';
+import SettingsApp from '$lib/apps/settings/SettingsApp.svelte';
+import WelcomeApp from '$lib/apps/welcome/WelcomeApp.svelte';
 import NotepadMenuBar from '$lib/apps/notepad/NotepadMenuBar.svelte';
 import NotepadStatusBar from '$lib/apps/notepad/NotepadStatusBar.svelte';
 import RegexDetectiveApp from '$lib/apps/regex-detective/RegexDetectiveApp.svelte';
@@ -14,20 +18,6 @@ import RoadmapQuestApp from './roadmap-quest/RoadmapQuestApp.svelte';
 import RoadmapQuestMenuBar from './roadmap-quest/RoadmapQuestMenuBar.svelte';
 
 const SEEDED_APPS: AppDefinition[] = [
-	{
-		appId: 'test-window',
-		title: 'Test Window',
-		desktopLabel: 'TestWindow.exe',
-		iconText: 'TST',
-		iconName: 'window-stack',
-		component: EmptyApp,
-		defaultWidth: 420,
-		defaultHeight: 280,
-		singleton: false,
-		defaultProps: {
-			description: 'Multi-instance wireframe window without menu or status bars.'
-		}
-	},
 	{
 		appId: 'notepad',
 		title: 'Untitled - Notepad',
@@ -44,17 +34,34 @@ const SEEDED_APPS: AppDefinition[] = [
 	},
 	{
 		appId: 'system-info',
-		title: 'System Info',
+		title: 'Welcome to WiraXP',
 		desktopLabel: 'SystemInfo.exe',
 		iconText: 'SYS',
 		iconName: 'pc-display',
-		component: EmptyApp,
-		defaultWidth: 380,
-		defaultHeight: 240,
+		component: WelcomeApp,
+		defaultWidth: 560,
+		defaultHeight: 730,
+		minWidth: 480,
+		minHeight: 450,
 		singleton: true,
+		contentClass: 'p-0 flex flex-col overflow-hidden',
 		defaultProps: {
-			description: 'Singleton wireframe window (re-focuses & un-minimizes existing instance).'
+			description: 'Welcome and tutorial window shown on first boot.'
 		}
+	},
+	{
+		appId: 'code-typer',
+		title: 'CodeTyper.exe',
+		desktopLabel: 'CodeTyper.exe',
+		iconText: 'CTY',
+		iconName: 'code-slash',
+		component: CodeTyperApp,
+		menuBarComponent: CodeTyperMenuBar,
+		defaultWidth: 860,
+		defaultHeight: 560,
+		minWidth: 700,
+		minHeight: 460,
+		singleton: true
 	},
 	{
 		appId: 'conveyor-ai',
@@ -66,8 +73,8 @@ const SEEDED_APPS: AppDefinition[] = [
 		menuBarComponent: ConveyorAiMenuBar,
 		defaultWidth: 760,
 		defaultHeight: 500,
-		minWidth: 640,
-		minHeight: 440,
+		minWidth: 320,
+		minHeight: 380,
 		singleton: true
 	},
 	{
@@ -76,14 +83,14 @@ const SEEDED_APPS: AppDefinition[] = [
 		desktopLabel: 'Settings',
 		iconText: 'SET',
 		iconName: 'gear-fill',
-		component: EmptyApp,
+		component: SettingsApp,
 		defaultWidth: 420,
-		defaultHeight: 300,
+		defaultHeight: 340,
 		singleton: true,
 		showOnDesktop: false,
 		showInStartMenu: false,
 		defaultProps: {
-			description: 'System and appearance settings placeholder window.'
+			description: 'System and appearance settings.'
 		}
 	},
 	{
@@ -112,24 +119,25 @@ const SEEDED_APPS: AppDefinition[] = [
 		menuBarComponent: RegexDetectiveMenuBar,
 		defaultWidth: 920,
 		defaultHeight: 640,
-		minWidth: 720,
-		minHeight: 520,
+		minWidth: 320,
+		minHeight: 380,
 		singleton: true,
 		showOnDesktop: true,
-		showInStartMenu: true
+		showInStartMenu: true,
+		contentClass: 'p-0 flex flex-col overflow-hidden'
 	},
 	{
 		appId: 'logic-lab',
 		title: 'LogicLab.exe',
 		desktopLabel: 'LogicLab.exe',
 		iconText: 'LGC',
-		iconName: 'cpu-fill',
+		iconName: 'motherboard-fill',
 		component: LogicLabApp,
 		menuBarComponent: LogicLabMenuBar,
 		defaultWidth: 880,
 		defaultHeight: 560,
-		minWidth: 680,
-		minHeight: 460,
+		minWidth: 320,
+		minHeight: 380,
 		singleton: true,
 		showOnDesktop: true,
 		showInStartMenu: true

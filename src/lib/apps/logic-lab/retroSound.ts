@@ -1,4 +1,10 @@
+import { soundStore } from '$lib/stores/sound.svelte';
+
 let audioCtx: AudioContext | null = null;
+
+function shouldPlay(): boolean {
+	return soundStore.soundEffectsEnabled;
+}
 
 function getAudioContext(): AudioContext | null {
 	if (typeof window === 'undefined') return null;
@@ -22,6 +28,8 @@ function playTone(
 	gainLevel = 0.06,
 	delay = 0
 ) {
+	if (!shouldPlay()) return;
+
 	const ctx = getAudioContext();
 	if (!ctx) return;
 

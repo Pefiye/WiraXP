@@ -1,4 +1,5 @@
 <script lang="ts">
+	import XpIcon from "../../components/os/XpIcon.svelte";
   import { windowManager } from "../../stores/windowManager.svelte";
   import { wiraSave } from "../../stores/wiraSave.svelte";
   import BreadboardCanvas from "./BreadboardCanvas.svelte";
@@ -76,6 +77,11 @@
   let clipboardNode = $state<CircuitNode | null>(null);
   let isHandbookOpen = $state<boolean>(false);
   let showExitConfirm = $state<boolean>(false);
+  const isMobileViewport =
+    typeof window !== "undefined" && window.innerWidth < 768;
+  let isToolboxCollapsed = $state<boolean>(isMobileViewport);
+  let isMissionCollapsed = $state<boolean>(isMobileViewport);
+  let isBoardFullscreen = $state<boolean>(false);
   let oscilloscopeHistory = $state<
     Array<{ clk: Bit; out: Bit; highCount: number }>
   >([]);
@@ -474,53 +480,160 @@
     </div>
   {:else}
     <div
-      class="flex-1 flex flex-col md:flex-row gap-3 p-3 overflow-y-auto md:overflow-hidden"
+      class="flex-1 flex flex-col md:flex-row gap-2.5 p-2.5 overflow-y-auto md:overflow-hidden min-h-0"
     >
-      <!-- Panel Kiri: Toolbox Komponen -->
-      <div
-        class="w-full md:w-[190px] shrink-0 max-h-40 md:max-h-none overflow-hidden"
-      >
-        <ComponentToolbox
-          mode={viewMode}
-          onAddComponent={(type) => handleAddComponent(type)}
-        />
-      </div>
-
-      <!-- Panel Tengah: Breadboard Canvas -->
-      <div class="flex-1 min-w-0 min-h-[280px] md:min-h-0 overflow-hidden">
-        <BreadboardCanvas
-          {nodes}
-          {wires}
-          {evaluation}
-          {isRunning}
-          mode={viewMode}
-          fileName={viewMode === "sandbox"
-            ? "Untitled_Circuit.ckt"
-            : activeExperiment.fileName}
-          {selectedNodeId}
-          {oscilloscopeHistory}
-          onToggleSwitch={handleToggleSwitch}
-          onMoveNode={handleMoveNode}
-          onDeleteNode={handleDeleteNode}
-          onAddWire={handleAddWire}
-          onDeleteWire={handleDeleteWire}
-          onDropNewComponent={(type, x, y) => handleAddComponent(type, x, y)}
-          onSelectNode={(id) => (selectedNodeId = id)}
-        />
-      </div>
-
-      <!-- Panel Kanan: Mission Briefing (Hanya di Puzzle Mode) -->
-      {#if viewMode === "puzzle"}
+      <!-- Panel Kiri: Toolbox Komponen (Collapsible) -->
+      {#if !isToolboxCollapsed}
         <div
-          class="w-full md:w-[260px] shrink-0 max-h-60 md:max-h-none overflow-hidden"
+          class="w-full md:w-[190px] shrink-0 max-h-[165px] md:max-h-none overflow-y-auto md:overflow-hidden"
         >
-          <MissionPanel
-            experiment={activeExperiment}
-            {validation}
-            wireCount={wires.length}
-            onVerifyLevel={handleVerifyLevel}
+          <ComponentToolbox
+            mode={viewMode}
+            onAddComponent={(type) => {
+              handleAddComponent(type);
+              if (window.innerWidth < 768) isToolboxCollapsed = true;
+            }}
+            onToggleCollapse={() => (isToolboxCollapsed = true)}
           />
         </div>
+      {:else}
+        <!-- Collapsed Toolbox (Slim XP Bar) -->
+        <button
+          type="button"
+          onclick={() => (isToolboxCollapsed = false)}
+          class="hidden md:flex flex-col items-center py-2 px-1 bg-[#ECE9D8] border-2 border-white border-b-gray-600 border-r-gray-600 hover:bg-white/80 active:bg-[#D4D0C8] w-7 shrink-0 cursor-pointer shadow-2xs"
+          title="Expand Component Toolbox"
+        >
+          <span class="text-[#0055EA] font-bold text-xs" aria-hidden="true">»</span>
+          <span class="writing-vertical-lr text-[#003399] font-bold text-[10px] tracking-wider mt-4">
+            TOOLBOX
+          </span>
+        </button>
+        <button
+          type="button"
+          onclick={() => (isToolboxCollapsed = false)}
+          class="md:hidden shrink-0 flex items-center justify-between px-2.5 py-1.5 bg-gradient-to-r from-[#0055EA] to-[#3E80ED] text-white text-[11px] font-bold cursor-pointer"
+        >
+          <span>+ Add Logic Gates (Toolbox)</span>
+          <span>▼ Expand</span>
+        </button>
+      {/if}
+
+      <!-- Panel Tengah: Breadboard Canvas -->
+      <div
+        class={isBoardFullscreen
+          ? "fixed inset-0 z-40 flex flex-col bg-[#ECE9D8] p-1"
+          : "flex-1 min-w-0 min-h-[240px] md:min-h-0 overflow-hidden"}
+      >
+        <div class="flex-1 min-h-0 overflow-hidden">
+          <BreadboardCanvas
+            {nodes}
+            {wires}
+            {evaluation}
+            {isRunning}
+            mode={viewMode}
+            fileName={viewMode === "sandbox"
+              ? "Untitled_Circuit.ckt"
+              : activeExperiment.fileName}
+            {selectedNodeId}
+            {oscilloscopeHistory}
+            onToggleSwitch={handleToggleSwitch}
+            onMoveNode={handleMoveNode}
+            onDeleteNode={handleDeleteNode}
+            onAddWire={handleAddWire}
+            onDeleteWire={handleDeleteWire}
+            onDropNewComponent={(type, x, y) => handleAddComponent(type, x, y)}
+            onSelectNode={(id) => (selectedNodeId = id)}
+            {isBoardFullscreen}
+            onToggleBoardFullscreen={() => (isBoardFullscreen = !isBoardFullscreen)}
+          />
+        </div>
+
+        {#if isBoardFullscreen}
+          <div
+            class="shrink-0 flex items-center justify-between gap-2 px-2 py-1.5 bg-[#ECE9D8] border-t-2 border-gray-400"
+          >
+            <button
+              type="button"
+              onclick={() => {
+                isBoardFullscreen = false;
+                isToolboxCollapsed = false;
+              }}
+              class="px-2.5 py-1 bg-gradient-to-r from-[#0055EA] to-[#3E80ED] text-white text-[11px] font-bold cursor-pointer"
+            >
+              + Add Gates
+            </button>
+
+            {#if viewMode === "puzzle"}
+              <button
+                type="button"
+                disabled={!validation.isSolved}
+                onclick={handleVerifyLevel}
+                class="px-3 py-1 text-[11px] font-bold border-2 cursor-pointer {validation.isSolved
+                  ? 'bg-[#388E3C] hover:bg-[#2E7D32] text-white border-green-200 border-b-green-950 border-r-green-950 animate-pulse'
+                  : 'bg-gray-300 text-gray-500 border-gray-400 cursor-not-allowed'}"
+              >
+                {validation.isSolved ? "✓ Verify & Complete" : "Vault Locked"}
+              </button>
+            {/if}
+          </div>
+        {/if}
+      </div>
+
+      <!-- Panel Kanan: Mission Briefing (Hanya di Puzzle Mode, Collapsible) -->
+      {#if viewMode === "puzzle"}
+        {#if !isMissionCollapsed}
+          <div
+            class="w-full md:w-[260px] shrink-0 max-h-[200px] md:max-h-none overflow-y-auto md:overflow-hidden"
+          >
+            <MissionPanel
+              experiment={activeExperiment}
+              {validation}
+              wireCount={wires.length}
+              onVerifyLevel={handleVerifyLevel}
+              onToggleCollapse={() => (isMissionCollapsed = true)}
+            />
+          </div>
+        {:else}
+          <!-- Collapsed Mission Briefing (Slim XP Bar on Desktop) -->
+          <button
+            type="button"
+            onclick={() => (isMissionCollapsed = false)}
+            class="hidden md:flex flex-col items-center py-2 px-1 bg-[#ECE9D8] border-2 border-white border-b-gray-600 border-r-gray-600 hover:bg-white/80 active:bg-[#D4D0C8] w-7 shrink-0 cursor-pointer shadow-2xs"
+            title="Expand Mission Briefing"
+          >
+            <span class="text-[#0055EA] font-bold text-xs" aria-hidden="true">«</span>
+            <span class="writing-vertical-lr text-[#003399] font-bold text-[10px] tracking-wider mt-4">
+              MISSION
+            </span>
+          </button>
+
+          <!-- Mobile Collapsed Mission Bar + Always-Visible Verify & Complete Button -->
+          <div
+            class="md:hidden shrink-0 flex items-center gap-1.5 bg-[#ECE9D8] border border-gray-400 p-1"
+          >
+            <button
+              type="button"
+              onclick={() => (isMissionCollapsed = false)}
+              class="flex-1 flex items-center justify-between px-2.5 py-1.5 bg-gradient-to-r from-[#0055EA] to-[#3E80ED] text-white text-[11px] font-bold cursor-pointer"
+            >
+              <span>Mission Briefing</span>
+              <span>▲ Expand</span>
+            </button>
+
+            <button
+              type="button"
+              data-testid="mobile-verify-level-btn"
+              disabled={!validation.isSolved}
+              onclick={handleVerifyLevel}
+              class="shrink-0 px-3 py-1.5 text-[11px] font-bold border-2 cursor-pointer {validation.isSolved
+                ? 'bg-[#388E3C] hover:bg-[#2E7D32] text-white border-green-200 border-b-green-950 border-r-green-950 animate-pulse'
+                : 'bg-gray-300 text-gray-500 border-gray-400 cursor-not-allowed'}"
+            >
+              {validation.isSolved ? "✓ Verify & Complete" : "Vault Locked"}
+            </button>
+          </div>
+        {/if}
       {/if}
     </div>
   {/if}
@@ -570,7 +683,7 @@
           </button>
         </div>
         <div class="p-4 flex items-start gap-3 text-xs">
-          <div class="text-2xl leading-none">⚠️</div>
+          <div class="text-2xl leading-none"><XpIcon name="exclamation-triangle" class="inline w-6 h-6" /></div>
           <p class="leading-relaxed">
             Are you sure you want to exit <strong>LogicLab.exe</strong>? Any
             unsaved wire connections will be lost.
@@ -596,3 +709,9 @@
     </div>
   {/if}
 </div>
+
+<style>
+  .writing-vertical-lr {
+    writing-mode: vertical-lr;
+  }
+</style>

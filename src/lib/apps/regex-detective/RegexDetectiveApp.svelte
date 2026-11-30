@@ -179,7 +179,7 @@
 </script>
 
 <div
-  class="relative flex flex-col h-full bg-[#ECE9D8] text-black overflow-hidden"
+  class="@container relative flex flex-col h-full bg-[#ECE9D8] text-black overflow-hidden"
   data-testid="regex-detective-app"
   data-app-id={appId}
 >
