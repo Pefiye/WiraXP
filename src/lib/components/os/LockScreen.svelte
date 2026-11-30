@@ -1,9 +1,8 @@
 <script lang="ts">
-	import { DEFAULT_USER_NAME, USER_NAME_STORAGE_KEY } from '$lib/constants/desktop';
 	import { systemState } from '$lib/stores/systemState.svelte';
-	import { wiraSave } from '$lib/stores/wiraSave.svelte';
+	import { getPlayerName, setPlayerName } from '$lib/utils/playerIdentity';
 
-	let userName = $state(wiraSave.getPreference<string>(USER_NAME_STORAGE_KEY, DEFAULT_USER_NAME));
+	let userName = $state(getPlayerName());
 	let isEditingName = $state(false);
 	let nameInput = $state<HTMLInputElement>();
 
@@ -16,15 +15,12 @@
 
 	$effect(() => {
 		if (!isEditingName) {
-			userName = wiraSave.getPreference<string>(USER_NAME_STORAGE_KEY, DEFAULT_USER_NAME);
+			userName = getPlayerName();
 		}
 	});
 
 	function saveUserName(next: string) {
-		const trimmed = next.trim();
-		userName = trimmed || DEFAULT_USER_NAME;
-		wiraSave.setPreference(USER_NAME_STORAGE_KEY, userName);
-		wiraSave.flushNow();
+		userName = setPlayerName(next);
 		isEditingName = false;
 	}
 </script>
@@ -142,7 +138,7 @@
 								bind:value={userName}
 								bind:this={nameInput}
 								class="text-xl font-normal tracking-wide text-white bg-transparent border-none focus-visible:outline-none w-full min-w-[120px] placeholder-transparent"
-								placeholder="User"
+								placeholder="GUEST-1234"
 								maxlength={24}
 								autocomplete="off"
 								onmousedown={(e) => e.stopPropagation()}

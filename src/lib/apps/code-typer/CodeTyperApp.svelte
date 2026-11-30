@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { wiraSave } from '$lib/stores/wiraSave.svelte';
+	import { getPlayerName, setPlayerName } from '$lib/utils/playerIdentity';
+	import { submitArcadeScore } from '$lib/utils/scoreApi';
 	import {
 		CODE_TYPER_DIFFICULTIES,
 		CODE_TYPER_LANGUAGES,
@@ -46,10 +48,16 @@
 	let persisted = $state<CodeTyperPersistedStats>(loadStats());
 	let nowMs = $state(Date.now());
 	let lastResult = $state<CodeTyperRunResult | null>(null);
-		const lockName = wiraSave.getPreference<string>('userName', '');
 	// svelte-ignore state_referenced_locally
-	let leaderboardName = $state(persisted.leaderboardName || lockName || '');
+	let leaderboardName = $state(persisted.leaderboardName || getPlayerName());
 	let inputEl = $state<HTMLInputElement | null>(null);
+
+	$effect(() => {
+		const name = getPlayerName();
+		if (!leaderboardName || leaderboardName === 'User') {
+			leaderboardName = name;
+		}
+	});
 
 	const liveStats = $derived(getRunStats(engine, nowMs));
 	const remainingMs = $derived(getRemainingMs(engine, nowMs));
@@ -65,11 +73,39 @@
 		wiraSave.setPreference(CODE_TYPER_STATS_KEY, next);
 	}
 
+	function getCaseIdForConfig(cfg: CodeTyperConfig): string {
+		const lang = cfg.language.toLowerCase();
+		if (lang.includes('javascript')) return 'js-sprint';
+		if (lang.includes('type')) return 'ts-strict';
+		if (lang.includes('svelte')) return 'svelte-runes';
+		return 'js-sprint';
+	}
+
 	function persistFinishedResult(reason: CodeTyperRunResult['finishedReason']) {
 		if (lastResult) return lastResult;
 		const result = finishRun(engine, reason, nowMs);
 		lastResult = result;
 		saveStats(mergeRunIntoStats(persisted, engine.config, result, leaderboardName));
+
+		if (result.score > 0) {
+			const playerName = leaderboardName.trim() || getPlayerName();
+			const timeSec = Math.max(2, Math.round(result.elapsedMs / 1000));
+			void submitArcadeScore({
+				playerName,
+				appId: 'code-typer',
+				caseId: getCaseIdForConfig(engine.config),
+				score: result.score,
+				timeSeconds: timeSec,
+				metrics: {
+					wpm: Math.round(result.wpm),
+					accuracy: Math.round(result.accuracy),
+					language: engine.config.language,
+					mode: engine.config.mode,
+					difficulty: engine.config.difficulty
+				}
+			});
+		}
+
 		return result;
 	}
 
@@ -166,7 +202,26 @@
 		const name = leaderboardName.trim().slice(0, 24);
 		if (!name || !lastResult) return;
 		leaderboardName = name;
+		setPlayerName(name);
 		saveStats(mergeRunIntoStats(persisted, engine.config, lastResult, name));
+
+		if (lastResult.score > 0) {
+			const timeSec = Math.max(2, Math.round(lastResult.elapsedMs / 1000));
+			void submitArcadeScore({
+				playerName: name,
+				appId: 'code-typer',
+				caseId: getCaseIdForConfig(engine.config),
+				score: lastResult.score,
+				timeSeconds: timeSec,
+				metrics: {
+					wpm: Math.round(lastResult.wpm),
+					accuracy: Math.round(lastResult.accuracy),
+					language: engine.config.language,
+					mode: engine.config.mode,
+					difficulty: engine.config.difficulty
+				}
+			});
+		}
 	}
 
 	function formatTime(ms: number | null): string {

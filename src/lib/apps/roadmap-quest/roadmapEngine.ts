@@ -1347,22 +1347,36 @@ export function getDeveloperRank(totalXp: number, totalStars: number): string {
 // --------------------------------------------------------------------------------
 // [PERSIAPAN BACKEND EXPRESS.JS - ARCADE SCORE SUBMITTER]
 // --------------------------------------------------------------------------------
-// export async function submitScoreToBackend(payload: {
-// 	playerName: string;
-// 	appId: string;
-// 	stationId: string;
-// 	score: number;
-// 	xpEarned: number;
-// 	stars: number;
-// }) {
-// 	try {
-// 		const res = await fetch('http://localhost:3000/api/scores/submit', {
-// 			method: 'POST',
-// 			headers: { 'Content-Type': 'application/json' },
-// 			body: JSON.stringify(payload)
-// 		});
-// 		if (!res.ok) throw new Error('Gagal mengirim skor');
-// 	} catch (error) {
-// 		console.error('Score submission error:', error);
-// 	}
-// }
+export interface SubmitRoadmapScorePayload {
+	playerName: string;
+	appId: 'roadmap-quest';
+	stationId: string;
+	score: number;
+	xpEarned: number;
+	stars: 1 | 2 | 3;
+	timeSeconds: number;
+}
+
+export async function submitScoreToBackend(payload: SubmitRoadmapScorePayload): Promise<boolean> {
+	try {
+		const res = await fetch('/api/scores/submit', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+				...payload,
+				metrics: {
+					stars: payload.stars,
+					xpEarned: payload.xpEarned
+				}
+			})
+		});
+		if (!res.ok) {
+			console.error('Gagal mengirim skor RoadmapQuest:', res.status);
+			return false;
+		}
+		return true;
+	} catch (error) {
+		console.error('Score submission error:', error);
+		return false;
+	}
+}

@@ -31,6 +31,9 @@
   let displayedScore = $state<number>(0);
   let displayedXp = $state<number>(0);
 
+  let isFinalBoss = $derived(station.isBoss && station.order >= 10);
+  let isMidBoss = $derived(station.isBoss && station.order < 10);
+
   const CONFETTI_PIECES = [
     { left: "8%", delay: "0s", color: "#F59E0B", shape: "ribbon" },
     { left: "18%", delay: "0.12s", color: "#10B981", shape: "square" },
@@ -98,11 +101,13 @@
       <div
         class="flex items-center justify-between px-3 py-1.5 bg-gradient-to-r from-[#0055EA] to-[#3E80ED] text-white text-xs font-bold"
       >
-        <span
-          >{station.isBoss
-            ? "🐣 BOSS STAGE CLEARED!"
-            : "⭐ Station Mastered!"}</span
-        >
+        <span>
+          {isFinalBoss
+            ? "🐣 FINAL BOSS CLEARED!"
+            : isMidBoss
+              ? "⚔️ MID-BOSS DEFEATED!"
+              : "⭐ Station Mastered!"}
+        </span>
         <button
           type="button"
           onclick={onClose}
@@ -116,18 +121,28 @@
       <div
         class="bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 border-b-2 border-amber-700 py-1 text-center font-black text-[11px] tracking-[0.2em] text-amber-950 uppercase shadow-2xs"
       >
-        🎀 {station.isBoss ? "FINAL EGG CRACKED!" : "MISSION COMPLETED"} 🎀
+        🎀 {isFinalBoss
+          ? "FINAL EGG CRACKED!"
+          : isMidBoss
+            ? "ACT I MID-BOSS CLEARED!"
+            : "MISSION COMPLETED"} 🎀
       </div>
 
       <div class="p-4 space-y-3 text-center relative">
-        <!-- Stempel Karet Beranimasi Bantingan (Rubber Stamp Slam) -->
+        <!-- Stempel Karet Beranimasi Bantingan -->
         <div class="flex justify-center pt-1">
           <div
-            class="stamp-slam inline-block px-3.5 py-1 border-4 font-black text-sm tracking-widest uppercase {station.isBoss
+            class="stamp-slam inline-block px-3.5 py-1 border-4 font-black text-sm tracking-widest uppercase {isFinalBoss
               ? 'border-red-700 text-red-700 bg-red-50/90'
-              : 'border-emerald-700 text-emerald-700 bg-emerald-50/90'}"
+              : isMidBoss
+                ? 'border-amber-700 text-amber-800 bg-amber-50/90'
+                : 'border-emerald-700 text-emerald-700 bg-emerald-50/90'}"
           >
-            {station.isBoss ? "🥚 EGG CRACKED" : "✓ STATION MASTERED"}
+            {isFinalBoss
+              ? "🥚 EGG CRACKED"
+              : isMidBoss
+                ? "⚔️ MID-BOSS CLEARED"
+                : "✓ STATION MASTERED"}
           </div>
         </div>
 
@@ -137,9 +152,11 @@
           </div>
           <h3 class="text-base font-bold text-slate-900">{station.title}</h3>
           <p class="text-xs text-gray-600 mt-0.5">
-            {station.isBoss
-              ? "Luar biasa! Seluruh tantangan jalur ini berhasil ditaklukkan!"
-              : "Simulasi terverifikasi! Stasiun berikutnya telah terbuka."}
+            {isFinalBoss
+              ? "Luar biasa! Seluruh 10 stasiun di jalur ini berhasil ditaklukkan!"
+              : isMidBoss
+                ? "Babak I tuntas! Gerbang menuju Stasiun #06–#10 telah terbuka."
+                : "Simulasi terverifikasi! Stasiun berikutnya telah terbuka."}
           </p>
         </div>
 
@@ -203,7 +220,7 @@
               onclick={onNextStation}
               class="px-4 py-1.5 text-xs font-bold bg-[#2E7D32] hover:bg-[#256628] text-white border-2 border-green-200 border-b-green-950 border-r-green-950 cursor-pointer"
             >
-              Next Station ➔
+              Next Station (#{String(station.order + 1).padStart(2, "0")}) ➔
             </button>
           {/if}
         </div>

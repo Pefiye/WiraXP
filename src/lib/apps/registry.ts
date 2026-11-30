@@ -16,6 +16,7 @@ import LogicLabApp from './logic-lab/LogicLabApp.svelte';
 import LogicLabMenuBar from './logic-lab/LogicLabMenuBar.svelte';
 import RoadmapQuestApp from './roadmap-quest/RoadmapQuestApp.svelte';
 import RoadmapQuestMenuBar from './roadmap-quest/RoadmapQuestMenuBar.svelte';
+import ScoreboardApp from './scoreboard/ScoreboardApp.svelte';
 
 const SEEDED_APPS: AppDefinition[] = [
 	{
@@ -93,22 +94,21 @@ const SEEDED_APPS: AppDefinition[] = [
 			description: 'System and appearance settings.'
 		}
 	},
-	{
+		{
 		appId: 'leaderboard',
-		title: 'Leaderboard',
-		desktopLabel: 'Leaderboard',
+		title: 'Scoreboard.exe - Hall of Fame',
+		desktopLabel: 'Scoreboard.exe',
 		iconText: 'LDR',
 		iconName: 'trophy-fill',
-		component: EmptyApp,
-		defaultWidth: 420,
-		defaultHeight: 300,
+		component: ScoreboardApp,
+		defaultWidth: 860,
+		defaultHeight: 580,
+		minWidth: 680,
+		minHeight: 460,
 		singleton: true,
-		showOnDesktop: false,
-		showInStartMenu: false,
-		defaultProps: {
-			description: 'Leaderboard placeholder window.'
-		}
-	},
+		showOnDesktop: true,
+		showInStartMenu: true
+},
 	{
 		appId: 'regex-detective',
 		title: 'RegexDetective.exe',

@@ -2,6 +2,8 @@
 	import { onDestroy } from 'svelte';
 	import XpIcon from '$lib/components/os/XpIcon.svelte';
 	import { wiraSave } from '$lib/stores/wiraSave.svelte';
+	import { getPlayerName } from '$lib/utils/playerIdentity';
+	import { submitArcadeScore } from '$lib/utils/scoreApi';
 	import {
 		applyTokenOutcome,
 		BOSS_ACCURACY_THRESHOLD,
@@ -319,6 +321,22 @@
 			}
 		};
 		wiraSave.setPreference('conveyorAiStats', updated);
+
+		if (outcome.finalScore > 0) {
+			const playerName = getPlayerName();
+			const elapsedSec = Math.max(2, Math.round(CONVEYOR_DURATION_SEC - timeLeftSec + 5));
+			void submitArcadeScore({
+				playerName,
+				appId: 'conveyor-ai',
+				caseId: missionId,
+				score: outcome.finalScore,
+				timeSeconds: elapsedSec,
+				metrics: {
+					accuracy: outcome.accuracy,
+					bossPassed: outcome.passed
+				}
+			});
+		}
 	}
 
 	function returnToSelect() {

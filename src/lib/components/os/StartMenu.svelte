@@ -1,15 +1,14 @@
 <script lang="ts">
 	import { getAppById, getStartMenuApps } from '$lib/apps/registry';
 	import XpIcon from '$lib/components/os/XpIcon.svelte';
-	import { DEFAULT_USER_NAME, USER_NAME_STORAGE_KEY } from '$lib/constants/desktop';
+	import { getPlayerName } from '$lib/utils/playerIdentity';
 	import { systemState } from '$lib/stores/systemState.svelte';
 	import { windowManager } from '$lib/stores/windowManager.svelte';
-	import { wiraSave } from '$lib/stores/wiraSave.svelte';
 
 	let menuEl: HTMLElement | undefined = $state();
 	const startMenuApps = $derived(getStartMenuApps());
 
-	const userName = $derived(wiraSave.getPreference<string>(USER_NAME_STORAGE_KEY, DEFAULT_USER_NAME));
+	const userName = $derived(getPlayerName());
 
 	$effect(() => {
 		function handleOutsidePointerDown(e: PointerEvent) {

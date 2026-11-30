@@ -1,5 +1,6 @@
 <script lang="ts">
   import { wiraSave } from "../../stores/wiraSave.svelte";
+  import { getPlayerName, setPlayerName } from "$lib/utils/playerIdentity";
   import ActiveCaseView from "./ActiveCaseView.svelte";
   import CaseArchiveView from "./CaseArchiveView.svelte";
   import CaseSolvedModal from "./CaseSolvedModal.svelte";
@@ -9,6 +10,7 @@
     DEFAULT_REGEX_STATS,
     REGEX_CASES,
     registerRegexMenuHandler,
+    submitScoreToBackend,
     type RegexDetectiveStats,
   } from "./regexEngine";
 
@@ -22,7 +24,7 @@
   );
 
   let stats = $state<RegexDetectiveStats>({
-    callSign: savedStats?.callSign?.trim() || initialFallback.callSign,
+    callSign: getPlayerName(),
     totalScore: savedStats?.totalScore ?? 0,
     solvedCaseIds: Array.isArray(savedStats?.solvedCaseIds)
       ? [...savedStats.solvedCaseIds]
@@ -30,6 +32,12 @@
     bestScoresByCase: savedStats?.bestScoresByCase
       ? { ...savedStats.bestScoresByCase }
       : {},
+  });
+
+  // Nama pemain selalu mengikuti identitas global WiraXP (Lock Screen / Settings)
+  $effect(() => {
+    const name = getPlayerName();
+    if (stats.callSign !== name) stats.callSign = name;
   });
 
   // 2. State navigasi layar & pengaturan aktif
@@ -130,21 +138,22 @@
     // `submitScoreToBackend` sudah di-import dari `./regexEngine`
     // ketika API Express.js kamu sudah siap menampung data.
     // ---------------------------------------------------------
-    /*
+
     submitScoreToBackend({
       playerName: stats.callSign,
-      appId: 'regex-detective',
+      appId: "regex-detective",
       caseId: payload.caseId,
+      score: payload.score,
       timeInSeconds: payload.elapsedSeconds,
-      hintsUsed: payload.hintsUsed
+      hintsUsed: payload.hintsUsed,
     });
-    */
   }
 
   function handleSaveCallSign(newCallSign: string) {
+    const finalName = setPlayerName(newCallSign);
     persistStats({
       ...stats,
-      callSign: newCallSign,
+      callSign: finalName,
     });
   }
 

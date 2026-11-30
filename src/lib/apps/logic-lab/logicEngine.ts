@@ -591,12 +591,11 @@ export interface SubmitLogicScorePayload {
 }
 
 export async function submitScoreToBackend(payload: SubmitLogicScorePayload): Promise<void> {
-	// Contoh integrasi ke Express.js API (Arcade Mode: Insert baris baru, tidak menimpa):
-	// await fetch('http://localhost:3000/api/scores/submit', {
-	// 	method: 'POST',
-	// 	headers: { 'Content-Type': 'application/json' },
-	// 	body: JSON.stringify(payload)
-	// });
+	await fetch('/api/scores/submit', {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify(payload)
+	});
 	void payload;
 }
 

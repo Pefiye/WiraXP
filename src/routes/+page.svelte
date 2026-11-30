@@ -8,12 +8,14 @@
 	import { windowManager } from '$lib/stores/windowManager.svelte';
 	import { systemState } from '$lib/stores/systemState.svelte';
 	import { wiraSave } from '$lib/stores/wiraSave.svelte';
+	import { ensurePlayerName } from '$lib/utils/playerIdentity';
 
 	onMount(() => {
 		wiraSave.load(
 			getRegisteredApps().map((app) => app.appId),
 			getDefaultIconPositions()
 		);
+		ensurePlayerName();
 
 		// Auto-open the welcome/tutorial window on the very first boot ever.
 		const firstBoot = wiraSave.getPreference<boolean>('firstBoot', true);

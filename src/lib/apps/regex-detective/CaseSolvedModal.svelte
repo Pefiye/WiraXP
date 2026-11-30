@@ -1,5 +1,5 @@
 <script lang="ts">
-	import XpIcon from "../../components/os/XpIcon.svelte";
+  import XpIcon from "../../components/os/XpIcon.svelte";
   import type { CaseData } from "./regexEngine";
   import { playVictorySound } from "./retroSound";
 
@@ -96,7 +96,7 @@
   });
 
   function commitCallSign() {
-    const cleaned = draftCallSign.trim().toUpperCase() || "WILDAN";
+    const cleaned = draftCallSign.trim().toUpperCase() || callSign;
     onSaveCallSign(cleaned);
   }
 </script>
@@ -123,7 +123,10 @@
       <div
         class="flex items-center justify-between px-3 py-1.5 bg-gradient-to-r from-[#0055EA] to-[#3E80ED] text-white text-xs font-bold"
       >
-        <span><XpIcon name="trophy" class="inline w-3 h-3" /> Case Solved — Evidence Verified!</span>
+        <span
+          ><XpIcon name="trophy" class="inline w-3 h-3" /> Case Solved — Evidence
+          Verified!</span
+        >
         <button
           type="button"
           class="w-5 h-5 flex items-center justify-center bg-red-600 hover:bg-red-500 border border-white text-white font-bold leading-none"
@@ -152,7 +155,8 @@
                 <span
                   class="px-1.5 py-0.5 text-[10px] font-bold bg-orange-100 text-orange-800 border border-orange-400"
                 >
-                  <XpIcon name="fire" class="inline w-3 h-3" /> {streak}x STREAK!
+                  <XpIcon name="fire" class="inline w-3 h-3" />
+                  {streak}x STREAK!
                 </span>
               {/if}
             </div>
@@ -237,7 +241,8 @@
               }}
               data-testid="next-case-btn"
             >
-              <XpIcon name="rocket-takeoff" class="inline w-3 h-3" /> LANJUT KASUS #{caseData.id + 1} →
+              <XpIcon name="rocket-takeoff" class="inline w-3 h-3" /> LANJUT KASUS
+              #{caseData.id + 1} →
             </button>
           {:else}
             <button

@@ -564,26 +564,38 @@ export function calculateArcadeScore(
 // [PERSIAPAN BACKEND EXPRESS.JS - JANGAN DIHAPUS, HANYA DI-UNCOMMENT NANTI]
 // --------------------------------------------------------------------------------
 //
-// export async function submitScoreToBackend(payload: {
-//   playerName: string;
-//   appId: string;
-//   caseId: number;
-//   timeInSeconds: number;
-//   hintsUsed: number;
-// }) {
-//   try {
-//     const res = await fetch('http://localhost:3000/api/scores/submit', {
-//       method: 'POST',
-//       headers: { 'Content-Type': 'application/json' },
-//       body: JSON.stringify(payload)
-//     });
-//     if (!res.ok) throw new Error('Gagal mengirim skor');
-//     const data = await res.json();
-//     console.log('Score submitted successfully:', data);
-//   } catch (error) {
-//     console.error('Score submission error:', error);
-//   }
-// }
+export async function submitScoreToBackend(payload: {
+  playerName: string;
+  appId: string;
+  caseId: number;
+  score?: number;
+  timeInSeconds: number;
+  hintsUsed: number;
+}) {
+  try {
+    const finalScore =
+      typeof payload.score === 'number'
+        ? payload.score
+        : calculateArcadeScore(payload.timeInSeconds, payload.hintsUsed);
+
+    const res = await fetch('/api/scores/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ...payload,
+        score: finalScore,
+        metrics: {
+          hintsUsed: payload.hintsUsed
+        }
+      })
+    });
+    if (!res.ok) throw new Error('Gagal mengirim skor');
+    const data = await res.json();
+    console.log('Score submitted successfully:', data);
+  } catch (error) {
+    console.error('Score submission error:', error);
+  }
+}
 
 export type RegexMenuAction =
   | 'go-archive'

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { windowManager } from "../../stores/windowManager.svelte";
   import { wiraSave } from "../../stores/wiraSave.svelte";
+  import { getPlayerName } from "$lib/utils/playerIdentity";
   import DevHandbookModal from "./DevHandbookModal.svelte";
   import MiniPuzzlePanel from "./MiniPuzzlePanel.svelte";
   import { playHintSound, playStationMasteredSound } from "./retroSound";
@@ -13,6 +14,7 @@
     getMaxPossibleStars,
     getTotalStars,
     getTrackById,
+    submitScoreToBackend,
     type RoadmapQuestStats,
     type TrackId,
   } from "./roadmapEngine";
@@ -30,7 +32,7 @@
   );
 
   let stats = $state<RoadmapQuestStats>({
-    callSign: saved?.callSign?.trim() || fallbackStats.callSign,
+    callSign: getPlayerName(),
     xp: typeof saved?.xp === "number" ? saved.xp : 0,
     totalArcadeScore:
       typeof saved?.totalArcadeScore === "number" ? saved.totalArcadeScore : 0,
@@ -41,6 +43,12 @@
     arcadeHistory: Array.isArray(saved?.arcadeHistory)
       ? [...saved.arcadeHistory]
       : [],
+  });
+
+  // Nama pemain selalu mengikuti identitas global WiraXP (Lock Screen / Settings)
+  $effect(() => {
+    const name = getPlayerName();
+    if (stats.callSign !== name) stats.callSign = name;
   });
 
   // Mulai dari Layar 1: Archive (sama seperti RegexDetective & LogicLab)
@@ -141,6 +149,8 @@
       activeStation.baseXp,
     );
 
+    const elapsedSeconds = Math.max(1, activeStation.timeLimit - timeRemaining);
+
     const prev = stats.completedStations[activeStation.id];
     const bestStars = prev ? (Math.max(prev.stars, stars) as 1 | 2 | 3) : stars;
     const xpDelta = prev ? Math.max(0, xpEarned - prev.xpEarned) : xpEarned;
@@ -173,6 +183,17 @@
         },
       },
       arcadeHistory: [newRun, ...stats.arcadeHistory],
+    });
+
+    // Kirim skor ke API backend (/api/scores/submit -> Supabase)
+    void submitScoreToBackend({
+      playerName: stats.callSign,
+      appId: "roadmap-quest",
+      stationId: activeStation.id,
+      score: arcadeScore,
+      xpEarned,
+      stars,
+      timeSeconds: elapsedSeconds,
     });
 
     playStationMasteredSound(activeStation.isBoss);

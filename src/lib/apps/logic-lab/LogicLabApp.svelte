@@ -1,7 +1,9 @@
 <script lang="ts">
-	import XpIcon from "../../components/os/XpIcon.svelte";
+  import { submitArcadeScore } from "#lib/utils/scoreApi.ts";
+  import XpIcon from "../../components/os/XpIcon.svelte";
   import { windowManager } from "../../stores/windowManager.svelte";
   import { wiraSave } from "../../stores/wiraSave.svelte";
+  import { getPlayerName } from "$lib/utils/playerIdentity";
   import BreadboardCanvas from "./BreadboardCanvas.svelte";
   import ComponentToolbox from "./ComponentToolbox.svelte";
   import ExperimentArchiveView from "./ExperimentArchiveView.svelte";
@@ -37,14 +39,9 @@
 
   let { windowId, appId }: { windowId: string; appId: string } = $props();
 
-  function generateGuestName(): string {
-    const num = Math.floor(1000 + Math.random() * 9000);
-    return `GUEST-${num}`;
-  }
-
   const fallbackStats: LogicLabStats = {
     ...DEFAULT_LOGIC_LAB_STATS,
-    callSign: generateGuestName(),
+    callSign: getPlayerName(),
   };
 
   const savedStats = wiraSave.getPreference<LogicLabStats>(
@@ -53,7 +50,7 @@
   );
 
   let stats = $state<LogicLabStats>({
-    callSign: savedStats?.callSign?.trim() || fallbackStats.callSign,
+    callSign: getPlayerName(),
     solvedExperiments: Array.isArray(savedStats?.solvedExperiments)
       ? [...savedStats.solvedExperiments]
       : [],
@@ -61,6 +58,12 @@
     arcadeHistory: Array.isArray(savedStats?.arcadeHistory)
       ? [...savedStats.arcadeHistory]
       : [],
+  });
+
+  // Nama pemain selalu mengikuti identitas global WiraXP (Lock Screen / Settings)
+  $effect(() => {
+    const name = getPlayerName();
+    if (stats.callSign !== name) stats.callSign = name;
   });
 
   let viewMode = $state<"archive" | "puzzle" | "sandbox">("archive");
@@ -363,7 +366,20 @@
       ],
     });
 
-    void submitScoreToBackend;
+    // PANGGIL API SKOR UNIVERSAL WIRAXP DI SINI
+    // Kita jalankan secara asynchronous tanpa 'await' agar UI modal kemenangan langsung muncul tanpa delay loading
+    submitArcadeScore({
+      playerName: stats.callSign,
+      appId: "logic-lab",
+      caseId: activeExperiment.id.toString(),
+      score: breakdown.totalScore,
+      timeSeconds: elapsedSeconds,
+      metrics: {
+        wireCount: wires.length,
+      },
+    }).catch(() => {
+      console.warn("Gagal menyinkronkan skor LogicLab ke backend.");
+    });
 
     playVaultCrackedSound();
     victoryState = {
@@ -504,8 +520,12 @@
           class="hidden md:flex flex-col items-center py-2 px-1 bg-[#ECE9D8] border-2 border-white border-b-gray-600 border-r-gray-600 hover:bg-white/80 active:bg-[#D4D0C8] w-7 shrink-0 cursor-pointer shadow-2xs"
           title="Expand Component Toolbox"
         >
-          <span class="text-[#0055EA] font-bold text-xs" aria-hidden="true">»</span>
-          <span class="writing-vertical-lr text-[#003399] font-bold text-[10px] tracking-wider mt-4">
+          <span class="text-[#0055EA] font-bold text-xs" aria-hidden="true"
+            >»</span
+          >
+          <span
+            class="writing-vertical-lr text-[#003399] font-bold text-[10px] tracking-wider mt-4"
+          >
             TOOLBOX
           </span>
         </button>
@@ -545,7 +565,8 @@
             onDropNewComponent={(type, x, y) => handleAddComponent(type, x, y)}
             onSelectNode={(id) => (selectedNodeId = id)}
             {isBoardFullscreen}
-            onToggleBoardFullscreen={() => (isBoardFullscreen = !isBoardFullscreen)}
+            onToggleBoardFullscreen={() =>
+              (isBoardFullscreen = !isBoardFullscreen)}
           />
         </div>
 
@@ -602,8 +623,12 @@
             class="hidden md:flex flex-col items-center py-2 px-1 bg-[#ECE9D8] border-2 border-white border-b-gray-600 border-r-gray-600 hover:bg-white/80 active:bg-[#D4D0C8] w-7 shrink-0 cursor-pointer shadow-2xs"
             title="Expand Mission Briefing"
           >
-            <span class="text-[#0055EA] font-bold text-xs" aria-hidden="true">«</span>
-            <span class="writing-vertical-lr text-[#003399] font-bold text-[10px] tracking-wider mt-4">
+            <span class="text-[#0055EA] font-bold text-xs" aria-hidden="true"
+              >«</span
+            >
+            <span
+              class="writing-vertical-lr text-[#003399] font-bold text-[10px] tracking-wider mt-4"
+            >
               MISSION
             </span>
           </button>
@@ -683,7 +708,9 @@
           </button>
         </div>
         <div class="p-4 flex items-start gap-3 text-xs">
-          <div class="text-2xl leading-none"><XpIcon name="exclamation-triangle" class="inline w-6 h-6" /></div>
+          <div class="text-2xl leading-none">
+            <XpIcon name="exclamation-triangle" class="inline w-6 h-6" />
+          </div>
           <p class="leading-relaxed">
             Are you sure you want to exit <strong>LogicLab.exe</strong>? Any
             unsaved wire connections will be lost.

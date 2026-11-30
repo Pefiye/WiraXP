@@ -1,33 +1,28 @@
 <script lang="ts">
 	import XpIcon from '$lib/components/os/XpIcon.svelte';
-	import { DEFAULT_USER_NAME, USER_NAME_STORAGE_KEY } from '$lib/constants/desktop';
 	import { soundStore } from '$lib/stores/sound.svelte';
-	import { wiraSave } from '$lib/stores/wiraSave.svelte';
+	import { getPlayerName, setPlayerName } from '$lib/utils/playerIdentity';
 	import type { AppComponentProps } from '$lib/types/os';
 
 	interface Props extends Partial<AppComponentProps> {}
 
 	let { windowId = '', appId = 'settings' }: Props = $props();
 
-	let userName = $state(wiraSave.getPreference<string>(USER_NAME_STORAGE_KEY, DEFAULT_USER_NAME));
+	let userName = $state(getPlayerName());
 	let isInputFocused = $state(false);
 	let saveFeedback = $state('');
 	let feedbackTimer: ReturnType<typeof setTimeout> | null = null;
 
 	$effect(() => {
-		const storedName = wiraSave.getPreference<string>(USER_NAME_STORAGE_KEY, DEFAULT_USER_NAME);
+		const storedName = getPlayerName();
 		if (!isInputFocused) {
 			userName = storedName;
 		}
 	});
 
 	function commitUserName(persistImmediately = true) {
-		const trimmed = userName.trim();
-		const finalName = trimmed || DEFAULT_USER_NAME;
-		userName = finalName;
-		wiraSave.setPreference(USER_NAME_STORAGE_KEY, finalName);
+		userName = setPlayerName(userName);
 		if (persistImmediately) {
-			wiraSave.flushNow();
 			showFeedback('Saved');
 		}
 	}
@@ -35,10 +30,6 @@
 	function handleInput(e: Event) {
 		const target = e.target as HTMLInputElement;
 		userName = target.value;
-		const trimmed = userName.trim();
-		if (trimmed) {
-			wiraSave.setPreference(USER_NAME_STORAGE_KEY, trimmed);
-		}
 	}
 
 	function handleBlur() {
@@ -99,7 +90,7 @@
 				oninput={handleInput}
 				onblur={handleBlur}
 				onkeydown={handleKeyDown}
-				placeholder="User"
+				placeholder="GUEST-1234"
 				class="flex-1 border border-[#7F9DB9] bg-white px-2.5 py-1 text-xs text-neutral-900 focus:outline-none focus:border-[#003C74]"
 			/>
 			<button
