@@ -17,6 +17,7 @@ import LogicLabMenuBar from './logic-lab/LogicLabMenuBar.svelte';
 import RoadmapQuestApp from './roadmap-quest/RoadmapQuestApp.svelte';
 import RoadmapQuestMenuBar from './roadmap-quest/RoadmapQuestMenuBar.svelte';
 import ScoreboardApp from './scoreboard/ScoreboardApp.svelte';
+import WiraTunesApp from './wira-tunes/WiraTunesApp.svelte';
 
 const SEEDED_APPS: AppDefinition[] = [
 	{
@@ -157,7 +158,22 @@ const SEEDED_APPS: AppDefinition[] = [
 		singleton: true,
 		showOnDesktop: true,
 		showInStartMenu: true
-	}
+	},
+{
+	appId: 'wira-tunes',
+	title: 'WiraTunes.exe',
+	desktopLabel: 'WiraTunes.exe',
+	iconText: 'WTN',
+	iconName: 'music-note-beamed',
+	component: WiraTunesApp,
+	defaultWidth: 500,
+	defaultHeight: 460,
+	minWidth: 340,
+	minHeight: 360,
+	singleton: true,
+	showOnDesktop: true,
+	showInStartMenu: true
+}
 ];
 
 let registeredApps: AppDefinition[] = [...SEEDED_APPS];
