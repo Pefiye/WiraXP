@@ -34,6 +34,8 @@
     onDeleteWire: (wireId: string) => void;
     onDropNewComponent: (type: ComponentType, x: number, y: number) => void;
     onSelectNode: (nodeId: string | null) => void;
+    isBoardFullscreen?: boolean;
+    onToggleBoardFullscreen?: () => void;
   }
 
   let {
@@ -52,11 +54,16 @@
     onDeleteWire,
     onDropNewComponent,
     onSelectNode,
+    isBoardFullscreen = false,
+    onToggleBoardFullscreen,
   }: Props = $props();
 
   let canvasEl = $state<HTMLDivElement | null>(null);
-  let zoom = $state(1);
+  let zoom = $state(
+    typeof window !== "undefined" && window.innerWidth < 640 ? 0.7 : 1,
+  );
   let hoveredWireId = $state<string | null>(null);
+  let lastPinTouchTime = 0;
 
   let draggingNode = $state<{
     nodeId: string;
@@ -189,6 +196,11 @@
         (e.target as HTMLElement)?.dataset?.canvasBg === "true") &&
       canvasEl
     ) {
+      try {
+        canvasEl.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore if pointer capture is unsupported
+      }
       panningCanvas = {
         startX: e.clientX,
         startY: e.clientY,
@@ -228,7 +240,45 @@
     }
   }
 
-  function handleCanvasPointerUp() {
+  function handleCanvasPointerUp(e: PointerEvent) {
+    if (canvasEl && canvasEl.hasPointerCapture(e.pointerId)) {
+      try {
+        canvasEl.releasePointerCapture(e.pointerId);
+      } catch {
+        // Ignore
+      }
+    }
+
+    // If dragging a wire and released over/near an input pin, connect it automatically
+    if (pendingWire) {
+      const releasePos = clientToCanvasCoords(e.clientX, e.clientY);
+      const snapRadius = 24;
+      let matchedTarget: { node: CircuitNode; pinIndex: number; dist: number } | null = null;
+
+      for (const candidate of nodes) {
+        if (candidate.id === pendingWire.fromNodeId) continue;
+        for (let i = 0; i < candidate.inputCount; i++) {
+          const pinPos = getPinPosition(candidate, "input", i);
+          const dist = Math.hypot(releasePos.x - pinPos.x, releasePos.y - pinPos.y);
+          if (dist <= snapRadius && (!matchedTarget || dist < matchedTarget.dist)) {
+            matchedTarget = { node: candidate, pinIndex: i, dist };
+          }
+        }
+      }
+
+      if (matchedTarget) {
+        const sourceSignal = evaluation.nodeOutputs[pendingWire.fromNodeId] ?? 0;
+        onAddWire(
+          pendingWire.fromNodeId,
+          pendingWire.fromPinIndex,
+          matchedTarget.node.id,
+          matchedTarget.pinIndex,
+        );
+        playWireSnapSound(sourceSignal === 1);
+        pendingWire = null;
+      }
+    }
+
     draggingNode = null;
     panningCanvas = null;
   }
@@ -248,6 +298,13 @@
     if ((e.target as HTMLElement)?.closest('[data-no-drag="true"]')) return;
 
     e.stopPropagation();
+    if (canvasEl) {
+      try {
+        canvasEl.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore
+      }
+    }
     onSelectNode(node.id);
     const pos = clientToCanvasCoords(e.clientX, e.clientY);
     draggingNode = {
@@ -264,6 +321,20 @@
     pinIndex: number,
   ) {
     e.stopPropagation();
+    const now = Date.now();
+    // Prevent mobile pointerdown + synthetic click from immediately canceling pendingWire
+    if (e.type === "click" && now - lastPinTouchTime < 400) return;
+    if (e.type === "pointerdown") {
+      lastPinTouchTime = now;
+      if (canvasEl && "pointerId" in e) {
+        try {
+          canvasEl.setPointerCapture(e.pointerId);
+        } catch {
+          // Ignore
+        }
+      }
+    }
+
     const pinPos = getPinPosition(node, "output", pinIndex);
 
     if (
@@ -285,12 +356,16 @@
     };
   }
 
-  function handleInputPinInteract(
+function handleInputPinInteract(
     e: MouseEvent | PointerEvent,
     targetNode: CircuitNode,
     pinIndex: number,
   ) {
     e.stopPropagation();
+    const now = Date.now();
+    if (e.type === "click" && now - lastPinTouchTime < 400) return;
+    if (e.type === "pointerup") lastPinTouchTime = now;
+
     if (!pendingWire) {
       playInvalidPinSound();
       return;
@@ -465,6 +540,20 @@
           +
         </button>
       </div>
+
+      {#if onToggleBoardFullscreen}
+        <button
+          type="button"
+          data-testid="board-fullscreen-btn"
+          onclick={onToggleBoardFullscreen}
+          class="px-2 py-0.5 font-bold text-[10.5px] border-2 cursor-pointer shadow-2xs {isBoardFullscreen
+            ? 'bg-[#0055EA] text-white border-[#003399]'
+            : 'bg-[#ECE9D8] hover:bg-white text-[#003399] border-white border-b-gray-600 border-r-gray-600'}"
+          title={isBoardFullscreen ? "Keluar dari Fullscreen Board" : "Perbesar Board Canvas"}
+        >
+          {isBoardFullscreen ? "✕ Exit Full" : "⛶ Full"}
+        </button>
+      {/if}
     </div>
   </div>
 
@@ -476,10 +565,10 @@
     aria-label="Logic Circuit Breadboard"
     data-testid="breadboard-canvas"
     data-canvas-bg="true"
-    class="relative flex-1 overflow-auto bg-[#F8FAFC] {panningCanvas
+    class="relative flex-1 overflow-auto touch-none bg-[#F8FAFC] {panningCanvas
       ? 'cursor-grabbing'
       : 'cursor-crosshair'}"
-    style="background-image: radial-gradient(#CBD5E1 1.35px, transparent 1.35px); background-size: {16 *
+    style="touch-action: none; background-image: radial-gradient(#CBD5E1 1.35px, transparent 1.35px); background-size: {16 *
       zoom}px {16 * zoom}px;"
     onwheel={handleWheelZoom}
     onpointerdown={handleCanvasPointerDown}
@@ -947,12 +1036,12 @@
               data-pin="true"
               data-no-drag="true"
               aria-label="Input Pin {pinIdx + 1} pada {node.label}"
-              class="absolute -left-2.5 w-4 h-4 rounded-full border-2 flex items-center justify-center text-[8px] font-mono font-bold transition-transform hover:scale-125 cursor-pointer {pendingWire
+              class="absolute -left-3.5 sm:-left-2.5 w-6 h-6 sm:w-4 sm:h-4 rounded-full border-2 flex items-center justify-center text-[9px] sm:text-[8px] font-mono font-bold transition-transform hover:scale-125 cursor-pointer {pendingWire
                 ? 'bg-amber-300 border-amber-700 text-black animate-bounce'
                 : pinVal === 1
                   ? 'bg-[#00FF66] border-emerald-950 text-black'
                   : 'bg-slate-200 border-slate-700 text-slate-800'}"
-              style="top: {pinPos.y - node.y - 8}px;"
+              style="top: {pinPos.y - node.y - 11}px;"
               onclick={(e) => handleInputPinInteract(e, node, pinIdx)}
               onpointerup={(e) => handleInputPinInteract(e, node, pinIdx)}
               title="Pin Input {pinIdx + 1} (Nilai: {pinVal})"
@@ -972,12 +1061,12 @@
               data-pin="true"
               data-no-drag="true"
               aria-label="Output Pin pada {node.label}"
-              class="absolute -right-2.5 w-4 h-4 rounded-full border-2 flex items-center justify-center text-[8px] font-mono font-bold transition-transform hover:scale-125 cursor-pointer {isSourcePending
+              class="absolute -right-3.5 sm:-right-2.5 w-6 h-6 sm:w-4 sm:h-4 rounded-full border-2 flex items-center justify-center text-[9px] sm:text-[8px] font-mono font-bold transition-transform hover:scale-125 cursor-pointer {isSourcePending
                 ? 'bg-[#0055EA] border-white text-white scale-125'
                 : outputVal === 1
                   ? 'bg-[#00FF66] border-emerald-950 text-black shadow-[0_0_6px_#00FF66]'
                   : 'bg-slate-700 border-slate-300 text-white'}"
-              style="top: {pinPos.y - node.y - 8}px;"
+              style="top: {pinPos.y - node.y - 11}px;"
               onpointerdown={(e) => handleOutputPinInteract(e, node, pinIdx)}
               onclick={(e) => handleOutputPinInteract(e, node, pinIdx)}
               title="Pin Output (Klik ke pin input tujuan)"

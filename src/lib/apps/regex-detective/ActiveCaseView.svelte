@@ -208,7 +208,7 @@
         class="border-4 border-red-600 bg-white/95 px-6 py-3 shadow-2xl -rotate-6 text-center xp-stamp-pop"
       >
         <div
-          class="text-xl sm:text-2xl font-black tracking-widest text-red-600 uppercase"
+          class="text-xl @sm:text-2xl font-black tracking-widest text-red-600 uppercase"
         >
           <XpIcon name="x-circle-fill" class="inline w-3 h-3" /> {failStampOverlay.title}
         </div>
@@ -221,65 +221,68 @@
 
   <!-- Top Bar Navigasi Kasus -->
   <div
-    class="flex items-center justify-between px-3 py-1.5 bg-[#D4D0C8] border-b border-gray-400 text-xs"
+    class="flex items-center justify-between gap-2 px-2.5 py-1.5 bg-[#D4D0C8] border-b border-gray-400 text-xs shrink-0"
   >
-    <div class="flex items-center gap-2">
+    <div class="flex items-center gap-2 min-w-0">
       <button
         type="button"
-        class="px-2.5 py-1 font-bold border-2 border-white border-b-gray-500 border-r-gray-500 bg-[#ECE9D8] hover:bg-gray-200 active:border-t-gray-500 active:border-l-gray-500 active:border-b-white active:border-r-white"
+        class="shrink-0 px-2 py-1 font-bold border-2 border-white border-b-gray-500 border-r-gray-500 bg-[#ECE9D8] hover:bg-gray-200 active:border-t-gray-500 active:border-l-gray-500 active:border-b-white active:border-r-white cursor-pointer"
         onclick={onBackToArchive}
         data-testid="back-to-archive-btn"
       >
-        <XpIcon name="arrow-left" class="inline w-3 h-3" /> Evidence Locker
+        <XpIcon name="arrow-left" class="inline w-3 h-3" />
+        <span class="hidden @sm:inline">Evidence Locker</span>
+        <span class="@sm:hidden">Back</span>
       </button>
-      <span class="font-bold text-[#0055EA]"
+      <span class="font-bold text-[#0055EA] truncate" title="{caseData.codeName}: {caseData.title}"
         >{caseData.codeName}: {caseData.title}</span
       >
       <span
-        class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-bold bg-blue-100 text-blue-900 border border-blue-300"
+        class="hidden @lg:inline-block shrink-0 px-1.5 py-0.5 text-[10px] font-bold bg-blue-100 text-blue-900 border border-blue-300"
       >
         {caseData.difficulty}
       </span>
     </div>
 
-    <div class="flex items-center gap-2">
+    <div class="flex items-center gap-2 shrink-0">
       {#if streak > 0}
         <span
           class="px-2 py-0.5 text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-400"
         >
-          <XpIcon name="fire" class="inline w-3 h-3" /> Streak ×{streak}
+          <XpIcon name="fire" class="inline w-3 h-3" /> ×{streak}
         </span>
       {/if}
-      <span class="hidden sm:inline text-gray-700">
+      <span class="hidden @xl:inline text-gray-700">
         Detective: <strong>{stats.callSign}</strong>
       </span>
       <button
         type="button"
-        class="px-2 py-1 font-bold border-2 border-white border-b-gray-500 border-r-gray-500 bg-[#ECE9D8] hover:bg-gray-200"
+        class="px-2 py-1 font-bold border-2 border-white border-b-gray-500 border-r-gray-500 bg-[#ECE9D8] hover:bg-gray-200 cursor-pointer"
         onclick={onOpenHandbook}
       >
-        <XpIcon name="book" class="inline w-3 h-3" /> Field Manual
+        <XpIcon name="book" class="inline w-3 h-3" />
+        <span class="hidden @md:inline">Field Manual</span>
       </button>
     </div>
   </div>
 
-  <!-- Tab Switcher Khusus Mobile -->
+  <!-- Tab Switcher Khusus Window Sempit (< 672px) -->
   <div
-    class="flex md:hidden border-b border-gray-400 bg-[#D4D0C8] px-2 pt-1 gap-1 text-xs"
+    class="flex @2xl:hidden border-b border-gray-400 bg-[#D4D0C8] px-2 pt-1 gap-1 text-xs shrink-0"
   >
     <button
       type="button"
-      class="px-3 py-1 font-bold border border-b-0 rounded-t {mobileTab ===
+      class="px-3 py-1 font-bold border border-b-0 rounded-t cursor-pointer {mobileTab ===
       'evidence'
         ? 'bg-white text-[#0055EA]'
         : 'bg-[#ECE9D8] text-gray-700'}"
       onclick={() => (mobileTab = "evidence")}
     >
-      <XpIcon name="file-earmark" class="inline w-3 h-3" /> Evidence Log ({evaluation.matchCount})
+      <XpIcon name="file-earmark" class="inline w-3 h-3" /> Evidence Log ({evaluation.matchCount}/{evaluation.expectedCount})
     </button>
     <button
       type="button"
-      class="px-3 py-1 font-bold border border-b-0 rounded-t {mobileTab ===
+      class="px-3 py-1 font-bold border border-b-0 rounded-t cursor-pointer {mobileTab ===
       'mission'
         ? 'bg-white text-[#0055EA]'
         : 'bg-[#ECE9D8] text-gray-700'}"
@@ -290,33 +293,33 @@
   </div>
 
   <!-- Area Kerja Utama 2-Panel -->
-  <div class="flex-1 flex flex-col md:flex-row gap-2 p-2 overflow-hidden">
-    <!-- PANEL KIRI (60%): Viewer Dokumen Bukti -->
+  <div class="flex-1 flex flex-col @2xl:flex-row gap-2 p-2 overflow-hidden min-h-0">
+    <!-- PANEL KIRI (58%): Viewer Dokumen Bukti -->
     <div
       class="{mobileTab === 'evidence'
         ? 'flex'
-        : 'hidden'} md:flex md:w-[60%] flex-col bg-white border-2 {isShaking
+        : 'hidden'} @2xl:flex @2xl:w-[58%] flex-1 @2xl:flex-initial flex-col min-h-0 bg-white border-2 {isShaking
         ? 'border-red-500'
         : 'border-gray-500 border-b-white border-r-white'} overflow-hidden transition-colors"
     >
       <div
-        class="flex items-center justify-between px-3 py-1.5 bg-[#0055EA] text-white text-xs font-bold"
+        class="flex items-center justify-between gap-2 px-3 py-1.5 bg-[#0055EA] text-white text-xs font-bold shrink-0"
       >
-        <span>CONFIDENTIAL EVIDENCE — {caseData.fileName}</span>
+        <span class="truncate">CONFIDENTIAL — {caseData.fileName}</span>
         <button
           type="button"
-          class="px-2 py-0.5 text-[10px] font-bold rounded-xs border {showTargetRadar
+          class="shrink-0 px-2 py-0.5 text-[10px] font-bold rounded-xs border {showTargetRadar
             ? 'bg-sky-200 text-blue-950 border-white'
             : 'bg-blue-800 text-blue-200 border-blue-400'} cursor-pointer"
           onclick={onToggleTargetRadar}
           title="Tampilkan atau sembunyikan sorotan tipis pada teks target"
         >
-          {#if showTargetRadar}<XpIcon name="eye" class="inline w-3 h-3" /> Target Radar: ON{:else}<XpIcon name="eye" class="inline w-3 h-3" /> Target Radar: OFF{/if}
+          <XpIcon name="eye" class="inline w-3 h-3" /> Radar: {showTargetRadar ? "ON" : "OFF"}
         </button>
       </div>
 
       <div
-        class="flex-1 p-4 overflow-y-auto font-mono text-xs sm:text-sm leading-relaxed select-text bg-[#FAFAFA]"
+        class="flex-1 p-3 @md:p-4 overflow-y-auto font-mono text-xs @md:text-sm leading-relaxed select-text bg-[#FAFAFA]"
       >
         <pre
           class="whitespace-pre-wrap break-words font-mono"
@@ -324,7 +327,7 @@
       </div>
 
       <div
-        class="px-3 py-1.5 bg-[#ECE9D8] border-t border-gray-300 text-[11px] text-gray-700 flex flex-wrap items-center justify-between gap-2"
+        class="px-3 py-1.5 bg-[#ECE9D8] border-t border-gray-300 text-[11px] text-gray-700 flex flex-wrap items-center justify-between gap-2 shrink-0"
       >
         <div class="flex flex-wrap items-center gap-2.5">
           <span>
@@ -358,13 +361,13 @@
       </div>
     </div>
 
-    <!-- PANEL KANAN (40%): Misi, Timer, Input Box, Tombol Aksi -->
+    <!-- PANEL KANAN (42%): Misi, Timer, Input Box, Tombol Aksi -->
     <div
       class="{mobileTab === 'mission'
         ? 'flex'
-        : 'hidden'} md:flex md:w-[40%] flex-col gap-2 overflow-y-auto"
+        : 'hidden'} @2xl:flex @2xl:w-[42%] flex-1 @2xl:flex-initial flex-col gap-2 overflow-y-auto min-h-0"
     >
-      <div class="bg-white border border-gray-400 p-3 flex flex-col gap-2">
+      <div class="bg-white border border-gray-400 p-2.5 @md:p-3 flex flex-col gap-2 shrink-0">
         <div
           class="text-xs font-bold text-[#0055EA] uppercase border-b border-gray-200 pb-1"
         >
@@ -380,7 +383,7 @@
           {caseData.clueHintText}
         </div>
 
-        <div class="grid grid-cols-3 gap-1.5 text-center text-xs pt-1">
+        <div class="grid grid-cols-3 gap-1.5 text-center text-xs pt-0.5">
           <div class="bg-[#ECE9D8] border border-gray-400 p-1.5">
             <div class="text-[10px] text-gray-600">Clues Matched</div>
             <div
@@ -406,7 +409,7 @@
       </div>
 
       <div
-        class="bg-white border border-gray-400 p-3 flex flex-col gap-2.5 flex-1"
+        class="bg-white border border-gray-400 p-2.5 @md:p-3 flex flex-col gap-2 flex-1"
       >
         <label
           for="regex-pattern-input"
@@ -501,17 +504,17 @@
   <!-- BAR BAWAH: Tray Balok Helper Token -->
   {#if showCheatsheet}
     <div
-      class="px-3 py-2 bg-[#D4D0C8] border-t border-gray-400 flex flex-wrap items-center gap-2 text-xs"
+      class="px-2.5 py-1.5 bg-[#D4D0C8] border-t border-gray-400 flex items-center gap-2 text-xs shrink-0 overflow-x-auto"
     >
-      <span class="font-bold text-gray-800"
-        >Detective's Tool Palette (Klik untuk sisipkan):</span
+      <span class="font-bold text-gray-800 shrink-0 hidden @lg:inline"
+        >Tool Palette:</span
       >
-      <div class="flex flex-wrap gap-1.5">
+      <div class="flex items-center gap-1.5 shrink-0">
         {#each REGEX_HELPER_TOKENS as item}
           <button
             type="button"
             title={item.desc}
-            class="px-2.5 py-1 font-mono text-xs font-bold bg-[#ECE9D8] hover:bg-blue-50 border-2 border-white border-b-gray-500 border-r-gray-500 active:border-t-gray-500 active:border-l-gray-500 cursor-pointer"
+            class="px-2 py-0.5 font-mono text-xs font-bold bg-[#ECE9D8] hover:bg-blue-50 border-2 border-white border-b-gray-500 border-r-gray-500 active:border-t-gray-500 active:border-l-gray-500 cursor-pointer shrink-0"
             onclick={() => insertToken(item.token)}
             data-testid={`token-chip-${item.token}`}
           >

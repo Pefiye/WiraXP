@@ -21,7 +21,9 @@
   let searchQuery = $state("");
   let statusFilter = $state<"all" | "solved" | "unlocked">("all");
 
-  let isSidebarCollapsed = $state(false);
+  let isSidebarCollapsed = $state(
+    typeof window !== "undefined" && window.innerWidth < 768,
+  );
   let isProfileOpen = $state(true);
   let isQuickLinksOpen = $state(true);
 
@@ -260,7 +262,7 @@
 
     <!-- Area Kanan: Grid Blueprint Eksperimen Responsif -->
     <div
-      class="@container flex-1 min-w-0 bg-white border-2 border-gray-500 border-b-white border-r-white p-3 sm:p-4 overflow-y-auto"
+      class="@container md:flex-1 min-w-0 bg-white border-2 border-gray-500 border-b-white border-r-white p-3 sm:p-4 md:overflow-y-auto"
     >
       <div
         class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-300 pb-2.5 mb-3"

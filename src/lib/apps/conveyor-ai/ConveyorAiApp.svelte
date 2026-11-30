@@ -216,6 +216,9 @@
 		beginLiveConveyor(missionId);
 	}
 
+	let activePointerId: number | null = null;
+	let dragStartPos = { x: 0, y: 0 };
+
 	function handleTokenPointerDown(e: PointerEvent, tokenId: number) {
 		if (phase !== 'conveyor' || e.button !== 0 || draggedItem) return;
 		const target = tokens.find((t) => t.id === tokenId);
@@ -223,6 +226,10 @@
 
 		e.preventDefault();
 		e.stopPropagation();
+		(e.currentTarget as HTMLElement)?.setPointerCapture?.(e.pointerId);
+		activePointerId = e.pointerId;
+		dragStartPos = { x: e.clientX, y: e.clientY };
+
 		tokens = tokens.filter((t) => t.id !== tokenId);
 		draggedItem = {
 			token: target,
@@ -234,6 +241,7 @@
 
 	function handleGlobalPointerMove(e: PointerEvent) {
 		if (!draggedItem || phase !== 'conveyor') return;
+		if (activePointerId !== null && e.pointerId !== activePointerId) return;
 		draggedItem = {
 			...draggedItem,
 			clientX: e.clientX,
@@ -244,10 +252,14 @@
 
 	function handleGlobalPointerUp(e: PointerEvent) {
 		if (!draggedItem) return;
+		if (activePointerId !== null && e.pointerId !== activePointerId) return;
 		const { token } = draggedItem;
-		const zone = hitTestDropZone(e.clientX, e.clientY);
+		const movedDist = Math.hypot(e.clientX - dragStartPos.x, e.clientY - dragStartPos.y);
+		// Treat a quick tap (< 10px movement) on touch/mouse as sending directly to AI Core
+		const zone = movedDist < 10 ? 'core' : hitTestDropZone(e.clientX, e.clientY);
 		draggedItem = null;
 		hoverZone = null;
+		activePointerId = null;
 
 		if (phase !== 'conveyor') return;
 
@@ -411,22 +423,24 @@
 		</div>
 	{:else if phase === 'conveyor'}
 		<div class="flex flex-col h-full p-2.5 gap-2">
-			<!-- Top HUD -->
+		<!-- Top HUD -->
 			<div
-				class="flex flex-wrap items-center justify-between gap-2 bg-white border border-[#7F9DB9] px-3 py-1.5 rounded-[2px]"
+				class="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 bg-white border border-[#7F9DB9] px-2 sm:px-3 py-1.5 rounded-[2px]"
 			>
-				<div class="flex items-center gap-2">
-					<span class="text-xs font-bold text-[#003C74]">{currentMission.name}</span>
+				<div class="flex items-center gap-1.5 sm:gap-2">
+					<span class="text-xs font-bold text-[#003C74] truncate max-w-[130px] sm:max-w-none"
+						>{currentMission.name}</span
+					>
 					<span class="text-[10px] font-mono bg-[#ECE9D8] px-1.5 py-0.5 border border-[#ACA899]">
 						Streak: {stats.streak}
 					</span>
 				</div>
 
-				<div class="flex items-center gap-4">
-					<div class="flex items-center gap-1.5">
-						<span class="text-[11px] text-neutral-600">Accuracy:</span>
+				<div class="flex items-center gap-2 sm:gap-4 ml-auto">
+					<div class="flex items-center gap-1 sm:gap-1.5">
+						<span class="hidden sm:inline text-[11px] text-neutral-600">Accuracy:</span>
 						<div
-							class="relative w-24 h-3.5 bg-neutral-200 border border-[#7F9DB9] overflow-hidden rounded-[2px]"
+							class="relative w-14 sm:w-24 h-3.5 bg-neutral-200 border border-[#7F9DB9] overflow-hidden rounded-[2px]"
 						>
 							<div
 								class="h-full transition-all duration-150 {accuracy >= BOSS_ACCURACY_THRESHOLD
@@ -451,11 +465,13 @@
 					</div>
 
 					<div class="text-xs font-mono">
-						Score: <strong data-testid="conveyor-score">{stats.score}</strong>
+						<span class="hidden sm:inline">Score: </span><strong data-testid="conveyor-score"
+							>{stats.score}</strong
+						>
 					</div>
 
 					<div
-						class="text-xs font-mono font-bold px-2 py-0.5 rounded-[2px] border {timeLeftSec <= 10
+						class="text-xs font-mono font-bold px-1.5 sm:px-2 py-0.5 rounded-[2px] border {timeLeftSec <= 10
 							? 'bg-red-100 text-red-700 border-red-400'
 							: 'bg-[#ECE9D8] text-neutral-900 border-[#ACA899]'}"
 						data-testid="conveyor-timer"
@@ -475,23 +491,23 @@
 
 			{#if tutorialStep !== 'none'}
 				<div
-					class="flex items-center justify-between gap-2 bg-[#FFFFE1] border-2 border-[#0054E3] px-3 py-1.5 rounded-[2px] text-xs"
+					class="flex items-center justify-between gap-2 bg-[#FFFFE1] border-2 border-[#0054E3] px-2.5 py-1 rounded-[2px] text-[11px] sm:text-xs"
 					data-testid="conveyor-tutorial-banner"
 					data-tutorial-step={tutorialStep}
 				>
 					<div>
 						<strong class="text-[#003C74]">Tutorial:</strong>
-						Drag the green <strong class="text-emerald-700">Order Receipt</strong> into the
-						glowing <strong>AI Core</strong> on the right to train your AI!
+						Drag (or tap) the green <strong class="text-emerald-700">Order Receipt</strong> into the
+						glowing <strong>AI Core</strong>!
 					</div>
 				</div>
 			{/if}
 
-			<!-- 3-Lane Conveyor Arena -->
-			<div class="flex-1 flex gap-2 min-h-0">
+			<!-- 3-Lane Conveyor Arena (stacks vertically on phones, side-by-side on desktop) -->
+			<div class="flex-1 flex flex-col sm:flex-row gap-2 min-h-0 touch-none overscroll-none">
 				<!-- 3 Lanes -->
 				<div
-					class="flex-1 flex flex-col justify-between gap-2 bg-[#1D2432] border-2 border-[#7F9DB9] p-2.5 rounded-[3px] relative overflow-hidden"
+					class="flex-1 flex flex-col justify-between gap-1.5 sm:gap-2 bg-[#1D2432] border-2 border-[#7F9DB9] p-2 sm:p-2.5 rounded-[3px] relative overflow-hidden touch-none"
 					data-testid="conveyor-lanes"
 				>
 					{#each [0, 1, 2] as laneIdx (laneIdx)}
@@ -509,22 +525,24 @@
 							</div>
 
 							<span
-								class="absolute left-1.5 top-1 text-[9px] font-mono text-slate-400 pointer-events-none"
+								class="absolute left-1.5 top-0.5 text-[9px] font-mono text-slate-400 pointer-events-none"
 							>
 								LANE {laneIdx + 1}
 							</span>
 
 							{#each tokens.filter((t) => t.lane === laneIdx) as token (token.id)}
+								{@const clampedPct = Math.min(92, Math.max(8, token.xPct))}
 								<button
 									type="button"
 									onpointerdown={(e) => handleTokenPointerDown(e, token.id)}
 									data-testid="conveyor-token-{token.id}"
 									data-token-kind={token.kind}
-									class="absolute -translate-x-1/2 px-2.5 py-1.5 rounded-[3px] border text-left shadow-md cursor-grab active:cursor-grabbing touch-none hover:brightness-110 {token.kind ===
+									class="absolute left-0 will-change-transform px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-[3px] border text-left shadow-md cursor-grab active:cursor-grabbing touch-none hover:brightness-110 {token.kind ===
 									'toxic'
 										? 'bg-red-950/95 border-red-400 text-red-100'
 										: 'bg-emerald-950/95 border-emerald-400 text-emerald-100'}"
-									style:left="{Math.min(96, Math.max(6, token.xPct))}%"
+									style:left="{clampedPct}%"
+									style:transform="translate3d(-50%, 0, 0)"
 								>
 									<div class="text-[11px] font-bold whitespace-nowrap leading-tight">
 										{token.label}
@@ -537,7 +555,7 @@
 
 							{#each feedbacks.filter((f) => f.lane === laneIdx) as fb (fb.id)}
 								<div
-									class="absolute right-3 text-xs font-mono font-bold pointer-events-none px-1.5 py-0.5 rounded-[2px] {fb.positive
+									class="absolute right-2 sm:right-3 text-xs font-mono font-bold pointer-events-none px-1.5 py-0.5 rounded-[2px] {fb.positive
 										? 'bg-emerald-500/90 text-white'
 										: 'bg-red-600/90 text-white'}"
 								>
@@ -548,35 +566,33 @@
 					{/each}
 				</div>
 
-				<!-- Right-side Hopper: AI Core -->
-				<div class="w-36 shrink-0 flex flex-col">
+				<!-- Hopper: Bottom bar on phones, Right-side panel on desktop -->
+				<div class="h-16 sm:h-auto sm:w-36 shrink-0 flex flex-row">
 					<div
 						bind:this={coreEl}
-						class="flex-1 rounded-[3px] border-2 flex flex-col items-center justify-center p-2.5 text-center transition-all {corePulse ===
+						class="flex-1 rounded-[3px] border-2 flex flex-row sm:flex-col items-center justify-center gap-2 sm:gap-0 p-2 sm:p-2.5 text-center transition-colors {corePulse ===
 						'good'
 							? 'bg-emerald-900 border-emerald-300 text-white'
 							: corePulse === 'bad'
 								? 'bg-red-900 border-red-400 text-white'
 								: hoverZone === 'core'
-									? 'bg-[#19448A] border-[#7EC3FF] text-white scale-[1.02] shadow-[0_0_12px_rgba(75,149,250,0.6)]'
+									? 'bg-[#19448A] border-[#7EC3FF] text-white shadow-[0_0_12px_rgba(75,149,250,0.6)]'
 									: 'bg-[#0F2A56] border-[#4B95FA] text-[#DCE8FF]'}"
 						data-testid="ai-core-hopper"
 					>
-						<XpIcon name="cpu-fill" class="w-8 h-8 mb-1.5" />
+						<XpIcon name="cpu-fill" class="w-6 h-6 sm:w-8 sm:h-8 sm:mb-1.5" />
 						<div class="text-xs font-bold">AI Core</div>
 					</div>
 				</div>
 			</div>
 		</div>
-
 		{#if draggedItem}
 			<div
-				class="fixed -translate-x-1/2 -translate-y-1/2 pointer-events-none z-[9999] px-2.5 py-1.5 rounded-[3px] border-2 text-left shadow-xl scale-105 {draggedItem
+				class="fixed left-0 top-0 will-change-transform pointer-events-none z-[9999] px-2.5 py-1.5 rounded-[3px] border-2 text-left shadow-xl {draggedItem
 					.token.kind === 'toxic'
 					? 'bg-red-950 border-red-300 text-red-100'
 					: 'bg-emerald-950 border-emerald-300 text-emerald-100'}"
-				style:left="{draggedItem.clientX}px"
-				style:top="{draggedItem.clientY}px"
+				style:transform="translate3d({draggedItem.clientX}px, {draggedItem.clientY}px, 0) translate(-50%, -50%) scale(1.05)"
 				data-testid="conveyor-dragged-token"
 			>
 				<div class="text-[11px] font-bold whitespace-nowrap leading-tight">

@@ -4,7 +4,7 @@
 </script>
 
 <div class="flex items-center px-1 bg-[#ECE9D8] border-b border-gray-300 text-xs text-black shadow-sm">
-  <button class="px-2 py-1 hover:bg-[#0055EA] hover:text-white cursor-default focus:outline-none">
+  <!-- <button class="px-2 py-1 hover:bg-[#0055EA] hover:text-white cursor-default focus:outline-none">
     File
   </button>
   <button class="px-2 py-1 hover:bg-[#0055EA] hover:text-white cursor-default focus:outline-none">
@@ -18,5 +18,5 @@
   </button>
   <button class="px-2 py-1 hover:bg-[#0055EA] hover:text-white cursor-default focus:outline-none">
     Help
-  </button>
+  </button> -->
 </div>

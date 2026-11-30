@@ -32,14 +32,17 @@ const SEEDED_APPS: AppDefinition[] = [
 	},
 	{
 		appId: 'system-info',
-		title: 'System Info',
+		title: 'Welcome to WiraXP',
 		desktopLabel: 'SystemInfo.exe',
 		iconText: 'SYS',
 		iconName: 'pc-display',
 		component: WelcomeApp,
-		defaultWidth: 460,
-		defaultHeight: 360,
+		defaultWidth: 560,
+		defaultHeight: 730,
+		minWidth: 480,
+		minHeight: 450,
 		singleton: true,
+		contentClass: 'p-0 flex flex-col overflow-hidden',
 		defaultProps: {
 			description: 'Welcome and tutorial window shown on first boot.'
 		}
@@ -68,8 +71,8 @@ const SEEDED_APPS: AppDefinition[] = [
 		menuBarComponent: ConveyorAiMenuBar,
 		defaultWidth: 760,
 		defaultHeight: 500,
-		minWidth: 640,
-		minHeight: 440,
+		minWidth: 320,
+		minHeight: 380,
 		singleton: true
 	},
 	{
@@ -114,24 +117,25 @@ const SEEDED_APPS: AppDefinition[] = [
 		menuBarComponent: RegexDetectiveMenuBar,
 		defaultWidth: 920,
 		defaultHeight: 640,
-		minWidth: 720,
-		minHeight: 520,
+		minWidth: 320,
+		minHeight: 380,
 		singleton: true,
 		showOnDesktop: true,
-		showInStartMenu: true
+		showInStartMenu: true,
+		contentClass: 'p-0 flex flex-col overflow-hidden'
 	},
 	{
 		appId: 'logic-lab',
 		title: 'LogicLab.exe',
 		desktopLabel: 'LogicLab.exe',
 		iconText: 'LGC',
-		iconName: 'cpu-fill',
+		iconName: 'motherboard-fill',
 		component: LogicLabApp,
 		menuBarComponent: LogicLabMenuBar,
 		defaultWidth: 880,
 		defaultHeight: 560,
-		minWidth: 680,
-		minHeight: 460,
+		minWidth: 320,
+		minHeight: 380,
 		singleton: true,
 		showOnDesktop: true,
 		showInStartMenu: true

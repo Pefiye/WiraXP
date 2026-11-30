@@ -1,10 +1,3 @@
-so my agent is all out of token, i'm gonna have to resort to you
-
-if you need something, like maybe details on what this file looks like, you can ask me to give them to you
-
-and if the solution needs me to replace something, point out in what file (e.g. src/app.css), and which codeblock i need to replace (preferably with a unique keyword i can easily ctrl+f that won't appear twice)
-
-on my agent's dying breath, it shoots out this:
 # WiraXP (`wiraxp`) — Project Overview for LLMs
 
 > **WiraXP** is a client-side **Windows XP-inspired interactive desktop simulation** built with SvelteKit 3, Svelte 5 (Runes mode), Tailwind CSS v4, and TypeScript. It provides a draggable/clamped multi-window desktop shell, persistent user customizations, and playable mini-applications/games.
