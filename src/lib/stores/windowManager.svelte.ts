@@ -7,7 +7,13 @@ import {
 	Z_INDEX_NORMALIZE_THRESHOLD
 } from '$lib/constants/desktop';
 import { wiraSave, type WiraSaveStore } from '$lib/stores/wiraSave.svelte';
+import { animationStore } from './animation.svelte';
 import type { AppDefinition, WindowInstance, WorkspaceBounds } from '$lib/types/os';
+
+export const WINDOW_OPEN_DURATION_MS = 160;
+export const WINDOW_CLOSE_DURATION_MS = 130;
+export const WINDOW_MINIMIZE_DURATION_MS = 180;
+export const WINDOW_RESTORE_DURATION_MS = 180;
 import { clampWindowPosition } from '$lib/utils/geometry';
 
 export class WindowManagerStore {
@@ -18,6 +24,49 @@ export class WindowManagerStore {
 
 	private readonly saveStore: WiraSaveStore;
 	private fallbackIdCounter = 0;
+	private transitionTimers = new Map<string, ReturnType<typeof setTimeout>>();
+
+	private clearTransitionTimer(id: string) {
+		const existing = this.transitionTimers.get(id);
+		if (existing !== undefined) {
+			clearTimeout(existing);
+			this.transitionTimers.delete(id);
+		}
+	}
+
+	private scheduleTransition(
+		id: string,
+		state: 'opening' | 'closing' | 'minimizing' | 'restoring',
+		durationMs: number,
+		onComplete: () => void
+	) {
+		this.clearTransitionTimer(id);
+		const win = this.windows.find((w) => w.id === id);
+		if (!win) return;
+
+		if (!animationStore.effectiveAnimationsEnabled || durationMs <= 0) {
+			onComplete();
+			return;
+		}
+
+		win.transitionState = state;
+		const timer = setTimeout(() => {
+			this.transitionTimers.delete(id);
+			onComplete();
+		}, durationMs);
+		this.transitionTimers.set(id, timer);
+	}
+
+	private finalizeCloseWindow(id: string): void {
+		this.clearTransitionTimer(id);
+		const index = this.windows.findIndex((w) => w.id === id);
+		if (index === -1) return;
+		this.windows.splice(index, 1);
+		if (this.activeWindowId === id) {
+			this.focusTopVisibleWindow();
+		}
+	}
+
 
 	constructor(saveStore: WiraSaveStore = wiraSave) {
 		this.saveStore = saveStore;
@@ -35,14 +84,21 @@ export class WindowManagerStore {
 	}
 
 	openWindow(appConfig: AppDefinition): string {
+		// singleton handle
 		if (appConfig.singleton) {
 			const existing = this.windows.find((w) => w.appId === appConfig.appId);
 			if (existing) {
-				existing.isMinimized = false;
-				this.focusWindow(existing.id);
+				if (existing.isMinimized) {
+					this.focusWindow(existing.id);
+				} else {
+					existing.isMinimized = false;
+					this.focusWindow(existing.id);
+				}
 				return existing.id;
 			}
 		}
+
+
 
 		const hasOpenInstance = this.windows.some((w) => w.appId === appConfig.appId);
 		const savedBounds = !hasOpenInstance
@@ -82,31 +138,49 @@ export class WindowManagerStore {
 			zIndex,
 			isMinimized: false,
 			isMaximized: false,
-			prevBounds: null
+			prevBounds: null,
+			transitionState: null
 		});
 
 		this.activeWindowId = id;
+
+		this.scheduleTransition(id, 'opening', WINDOW_OPEN_DURATION_MS, () => {
+			const w = this.windows.find((item) => item.id === id);
+			if (w && w.transitionState === 'opening') {
+				w.transitionState = null;
+			}
+		});
+
 		return id;
 	}
 
 	closeWindow(id: string): void {
-		const index = this.windows.findIndex((w) => w.id === id);
-		if (index === -1) return;
+		const win = this.windows.find((w) => w.id === id);
+		if (!win || win.transitionState === 'closing') return;
 
-		this.windows.splice(index, 1);
-		if (this.activeWindowId === id) {
-			this.focusTopVisibleWindow();
-		}
+		this.scheduleTransition(id, 'closing', WINDOW_CLOSE_DURATION_MS, () => {
+			this.finalizeCloseWindow(id);
+		});
 	}
 
 	focusWindow(id: string): void {
 		const win = this.windows.find((w) => w.id === id);
 		if (!win) return;
 
+		const wasMinimized = win.isMinimized;
 		win.isMinimized = false;
 		if (win.zIndex !== this.topZIndex || this.activeWindowId !== id) {
 			win.zIndex = this.allocateNextZIndex();
 			this.activeWindowId = id;
+		}
+
+		if (wasMinimized) {
+			this.scheduleTransition(id, 'restoring', WINDOW_RESTORE_DURATION_MS, () => {
+				const w = this.windows.find((item) => item.id === id);
+				if (w && w.transitionState === 'restoring') {
+					w.transitionState = null;
+				}
+			});
 		}
 	}
 
@@ -118,11 +192,23 @@ export class WindowManagerStore {
 			win.isMinimized = false;
 			this.focusWindow(id);
 		} else {
-			win.isMinimized = true;
+			this.minimizeWindow(id);
+		}
+	}
+
+	minimizeWindow(id: string): void {
+		const win = this.windows.find((w) => w.id === id);
+		if (!win || win.isMinimized || win.transitionState === 'closing' || win.transitionState === 'minimizing') return;
+
+		this.scheduleTransition(id, 'minimizing', WINDOW_MINIMIZE_DURATION_MS, () => {
+			const w = this.windows.find((item) => item.id === id);
+			if (!w) return;
+			w.isMinimized = true;
+			w.transitionState = null;
 			if (this.activeWindowId === id) {
 				this.focusTopVisibleWindow();
 			}
-		}
+		});
 	}
 
 	activateOrMinimizeFromTaskbar(id: string): void {
@@ -136,6 +222,7 @@ export class WindowManagerStore {
 			this.toggleMinimize(id);
 		}
 	}
+
 
 	toggleMaximize(id: string): void {
 		const win = this.windows.find((w) => w.id === id);

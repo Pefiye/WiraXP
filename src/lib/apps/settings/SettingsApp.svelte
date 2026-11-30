@@ -1,6 +1,7 @@
 <script lang="ts">
 	import XpIcon from '$lib/components/os/XpIcon.svelte';
 	import { soundStore } from '$lib/stores/sound.svelte';
+import { animationStore } from '$lib/stores/animation.svelte';
 	import { getPlayerName, setPlayerName } from '$lib/utils/playerIdentity';
 	import type { AppComponentProps } from '$lib/types/os';
 
@@ -123,6 +124,19 @@
 		</label>
 		<p class="text-xs text-neutral-500">Toggle application sound effects on or off.</p>
 	</div>
+
+	<label class="flex items-center gap-2 cursor-pointer select-none">
+		<input
+			type="checkbox"
+			data-testid="settings-window-animations"
+			checked={animationStore.animationsEnabled}
+			onchange={(e) => {
+				animationStore.animationsEnabled = e.currentTarget.checked;
+			}}
+		/>
+		<span>Window Animations</span>
+	</label>
+
 
 	<p class="text-xs text-neutral-500 italic">
 		Preferences are saved automatically.

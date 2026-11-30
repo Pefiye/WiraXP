@@ -9,6 +9,7 @@
     playErrorSound,
     playGatePassSound,
   } from "./retroSound";
+  import XpIcon from "$lib/components/os/XpIcon.svelte";
 
   interface Props {
     station: StationNode;
@@ -139,7 +140,7 @@
       feedbackBanner = null;
       const nextRouted = routedCount + 1;
       routedCount = nextRouted;
-      lastGateFeedback = `✓ Paket #${currentScenarioIdx + 1} (${current.endpoint}) berhasil lewat gerbang ${code}!`;
+      lastGateFeedback = `Paket #${currentScenarioIdx + 1} (${current.endpoint}) berhasil lewat gerbang ${code}!`;
 
       if (nextRouted >= scenarios.length) {
         onCompleteStation();
@@ -217,7 +218,7 @@
       <div
         class="text-[9.5px] font-extrabold tracking-wider text-[#0F2C6B] uppercase"
       >
-        📖 Cara Bermain (Langkah Demi Langkah)
+        <span class="inline-flex items-center gap-1"><XpIcon name="book" size={10} /></span> Cara Bermain (Langkah Demi Langkah)
       </div>
       <ol
         class="list-decimal pl-4 space-y-0.5 text-[10.5px] text-slate-800 leading-snug"
@@ -291,7 +292,7 @@
                 class="px-2 py-1.5 bg-[#DCFCE7] border border-[#166534] font-mono text-[11px] font-bold text-[#14532D] flex items-center justify-between"
               >
                 <span>[ {getCardLabel(assignedId)} ]</span>
-                <span>✓</span>
+                <span><XpIcon name="check" size={9} /></span>
               </div>
             {:else}
               <div class="py-0.5 text-[10px] text-gray-400 italic">
@@ -361,13 +362,13 @@
             <div
               class="flex items-center gap-2 pt-1 text-[10px] font-mono text-emerald-400"
             >
-              <span>🌐 Browser</span>
+              <span class="inline-flex items-center gap-1"><XpIcon name="globe" size={9} /></span> Browser
               <span
                 class="flex-1 border-b border-dashed border-emerald-500 text-center"
               >
-                ──[📦]──▶
+                ──[<XpIcon name="box" size={9} />]──<XpIcon name="arrow-right-short" size={9} />
               </span>
-              <span>🖥️ Server</span>
+              <span class="inline-flex items-center gap-1"><XpIcon name="laptop" size={9} /></span> Server
             </div>
           </div>
         {/if}
@@ -391,7 +392,7 @@
                   {gate.desc}
                 </div>
               </div>
-              <span class="font-bold text-xs shrink-0">PILIH ➔</span>
+              <span class="font-bold text-xs shrink-0 inline-flex items-center gap-1">PILIH <XpIcon name="arrow-right-short" size={9} /></span>
             </button>
           {/each}
         </div>
@@ -418,9 +419,12 @@
           </div>
 
           <div
-            class="relative z-10 px-2 py-1 bg-amber-300 border-2 border-amber-700 text-black font-mono font-bold text-[10px] shadow-md transition-all"
+            class="relative z-10 px-2 py-1 bg-amber-300 border-2 border-amber-700 text-black font-mono font-bold text-[10px] shadow-md transition-all flex items-center gap-1"
           >
-            {station.flexboxConfig.itemLabel}
+            {#if station.flexboxConfig.itemIcon}
+              <XpIcon name={station.flexboxConfig.itemIcon} class="w-3 h-3 inline" />
+            {/if}
+            <span>{station.flexboxConfig.itemLabel}</span>
           </div>
         </div>
 
@@ -475,7 +479,7 @@
       <div
         class="p-2 bg-amber-50 border border-amber-400 text-[10.5px] text-amber-950 leading-snug"
       >
-        <strong>💡 Hint:</strong>
+        <strong class="inline-flex items-center gap-1"><XpIcon name="lightbulb" size={10} /> Hint:</strong>
         {station.hint}
       </div>
     {/if}
@@ -488,7 +492,7 @@
         <div
           class="inline-block px-1.5 py-0.5 bg-red-600 text-white font-black text-[9px] uppercase tracking-wider"
         >
-          ❌ ROUTE REJECTED
+          <span class="inline-flex items-center gap-1"><XpIcon name="x-octagon" size={9} /></span> ROUTE REJECTED
         </div>
         <div class="font-semibold">{feedbackBanner.text}</div>
       </div>
@@ -504,13 +508,14 @@
         onclick={handleVerify}
         class="w-full py-2 px-3 bg-[#2E7D32] hover:bg-[#256628] text-white font-bold text-xs border-2 border-green-200 border-b-green-950 border-r-green-950 shadow-xs cursor-pointer"
       >
-        [ 🚀 {station.verifyButtonLabel} ]
+        [<XpIcon name="rocket-fill" size={9} /> {station.verifyButtonLabel}]
       </button>
     {:else}
       <div
-        class="w-full py-1.5 px-2 bg-emerald-50 border border-emerald-400 text-center text-[10.5px] font-bold text-emerald-900"
+        class="w-full py-1.5 px-2 bg-emerald-50 border border-emerald-400 text-center text-[10.5px] font-bold text-emerald-900 flex items-center justify-center gap-1.5"
       >
-        👆 Klik gerbang hijau di atas untuk mengirim paket!
+        <XpIcon name="hand-index" class="w-3 h-3 inline" />
+        <span>Klik gerbang hijau di atas untuk mengirim paket!</span>
       </div>
     {/if}
 
@@ -524,7 +529,11 @@
         ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
         : 'bg-white hover:bg-amber-50 text-slate-800'}"
     >
-      {hintsUsed > 0 ? "[ ✓ Hint Unlocked ]" : "[ ? Hint (-50 XP) ]"}
+      {#if hintsUsed > 0}
+        [ <XpIcon name="check-lg" class="w-2.5 h-2.5 inline" /> Hint Unlocked ]
+      {:else}
+        [ ? Hint (-50 XP) ]
+      {/if}
     </button>
   </div>
 </aside>

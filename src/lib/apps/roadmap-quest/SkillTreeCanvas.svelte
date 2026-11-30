@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { playLockedClickSound } from './retroSound';
+	import XpIcon from "$lib/components/os/XpIcon.svelte";
 	import {
 		getStationStatus,
 		type CareerTrack,
@@ -39,7 +40,7 @@
 	function handleNodeClick(station: StationNode & { status: 'mastered' | 'active' | 'locked' }) {
 		if (station.status === 'locked') {
 			playLockedClickSound();
-			lockedWarning = `🔒 Stasiun #${String(station.order).padStart(2, '0')} (${station.title}) masih terkunci! Selesaikan Stasiun #${String(station.order - 1).padStart(2, '0')} terlebih dahulu.`;
+			lockedWarning = `Stasiun #${String(station.order).padStart(2, '0')} (${station.title}) masih terkunci! Selesaikan Stasiun #${String(station.order - 1).padStart(2, '0')} terlebih dahulu.`;
 			return;
 		}
 		lockedWarning = null;
@@ -79,7 +80,7 @@
 		<div
 			class="mt-2 px-2.5 py-1.5 bg-amber-50 border border-amber-400 text-[11px] text-amber-950 flex items-center justify-between gap-2 shrink-0"
 		>
-			<span>{lockedWarning}</span>
+			<span><XpIcon name="lock-fill" class="w-3 h-3" /> {lockedWarning}</span>
 			<button
 				type="button"
 				onclick={() => (lockedWarning = null)}
@@ -103,7 +104,7 @@
 				>
 					ACT I — Foundation Route (Stations #01 – #05)
 				</span>
-				<span class="text-[10px] font-bold text-amber-800">⚔️ Mid-Boss at #05</span>
+				<span class="text-[10px] font-bold text-amber-800"><XpIcon name="shield-exclamation" class="w-3 h-3" /> Mid-Boss at #05</span>
 			</div>
 
 			<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -128,18 +129,18 @@
 									? 'text-red-700'
 									: 'text-gray-500'}"
 							>
-								{station.isBoss ? '⚔️ ' : ''}{station.codeLabel}
+								{#if station.isBoss}<XpIcon name="shield-exclamation" class="w-2.5 h-2.5" /> {/if}{station.codeLabel}
 							</span>
 
 							{#if station.status === 'active'}
 								<span
 									class="px-1.5 py-0.2 bg-[#F59E0B] text-white text-[9px] font-black uppercase rounded-xs animate-pulse"
 								>
-									🚌 YOU ARE HERE
+									<XpIcon name="bus-front" class="w-2.5 h-2.5" /> YOU ARE HERE
 								</span>
 							{:else if station.status === 'mastered'}
 								<span class="text-[10px] font-bold text-amber-500">
-									{'★'.repeat(station.stars)}{'☆'.repeat(3 - station.stars)}
+									{#each Array(station.stars) as _}<XpIcon name="star-fill" class="w-2.5 h-2.5" />{/each}{#each Array(3 - station.stars) as _}<XpIcon name="star" class="w-2.5 h-2.5" />{/each}
 								</span>
 							{/if}
 						</div>
@@ -151,11 +152,17 @@
 
 						<div class="mt-1.5 text-[9.5px] font-bold">
 							{#if station.status === 'mastered'}
-								<span class="text-[#2E8B57]">[✓ MASTERED]</span>
+								<span class="text-[#2E8B57] flex items-center gap-1">
+									[<XpIcon name="check-lg" class="w-2.5 h-2.5 inline" /> MASTERED]
+								</span>
 							{:else if station.status === 'active'}
-								<span class="text-[#C2410C]">[▶ SOLVE ON RIGHT ➔]</span>
+								<span class="text-[#C2410C] flex items-center gap-1">
+									[<XpIcon name="caret-right-fill" class="w-2.5 h-2.5 inline" /> SOLVE ON RIGHT <XpIcon name="arrow-right" class="w-2.5 h-2.5 inline" />]
+								</span>
 							{:else}
-								<span class="text-gray-500">[🔒 LOCKED — Finish #{String(station.order - 1).padStart(2, '0')}]</span>
+								<span class="text-gray-500 flex items-center gap-1">
+									[<XpIcon name="lock-fill" class="w-2.5 h-2.5 inline" /> LOCKED — Finish #{String(station.order - 1).padStart(2, '0')}]
+								</span>
 							{/if}
 						</div>
 					</button>
@@ -167,9 +174,9 @@
 		<div class="flex items-center justify-center gap-2 py-0.5">
 			<div class="h-0.5 flex-1 bg-dashed border-t-2 border-dashed border-amber-400"></div>
 			<span
-				class="px-2.5 py-0.5 bg-amber-100 border border-amber-500 text-[9.5px] font-extrabold text-amber-900 uppercase"
+				class="px-2.5 py-0.5 bg-amber-100 border border-amber-500 text-[9.5px] font-extrabold text-amber-900 uppercase flex items-center gap-1"
 			>
-				⬇ Bridge to Advanced Mastery ⬇
+				<XpIcon name="arrow-down" class="w-2.5 h-2.5 inline" /> Bridge to Advanced Mastery <XpIcon name="arrow-down" class="w-2.5 h-2.5 inline" />
 			</span>
 			<div class="h-0.5 flex-1 border-t-2 border-dashed border-amber-400"></div>
 		</div>
@@ -182,7 +189,9 @@
 				>
 					ACT II — Production Mastery (Stations #06 – #10)
 				</span>
-				<span class="text-[10px] font-bold text-red-700">🥚 Final Boss at #10</span>
+				<span class="text-[10px] font-bold text-red-700 flex items-center gap-1">
+					<XpIcon name="egg-fill" class="w-3 h-3 inline" /> Final Boss at #10
+				</span>
 			</div>
 
 			<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -203,22 +212,22 @@
 					>
 						<div class="flex items-center justify-between gap-1">
 							<span
-								class="text-[9.5px] font-extrabold {station.isBoss
+								class="text-[9.5px] font-extrabold flex items-center gap-1 {station.isBoss
 									? 'text-red-700'
 									: 'text-gray-500'}"
 							>
-								{station.isBoss ? '🥚 ' : ''}{station.codeLabel}
+								{#if station.isBoss}<XpIcon name="egg-fill" class="w-2.5 h-2.5 inline" /> {/if}{station.codeLabel}
 							</span>
 
 							{#if station.status === 'active'}
 								<span
-									class="px-1.5 py-0.2 bg-[#F59E0B] text-white text-[9px] font-black uppercase rounded-xs animate-pulse"
+									class="px-1.5 py-0.2 bg-[#F59E0B] text-white text-[9px] font-black uppercase rounded-xs animate-pulse flex items-center gap-1"
 								>
-									🚌 YOU ARE HERE
+									<XpIcon name="bus-front" class="w-2.5 h-2.5 inline" /> YOU ARE HERE
 								</span>
 							{:else if station.status === 'mastered'}
-								<span class="text-[10px] font-bold text-amber-500">
-									{'★'.repeat(station.stars)}{'☆'.repeat(3 - station.stars)}
+								<span class="text-[10px] font-bold text-amber-500 flex items-center gap-0.5">
+									{#each Array(station.stars) as _}<XpIcon name="star-fill" class="w-2.5 h-2.5 inline" />{/each}{#each Array(3 - station.stars) as _}<XpIcon name="star" class="w-2.5 h-2.5 inline" />{/each}
 								</span>
 							{/if}
 						</div>
@@ -230,15 +239,25 @@
 
 						<div class="mt-1.5 text-[9.5px] font-bold">
 							{#if station.status === 'mastered'}
-								<span class="text-[#2E8B57]">
-									{station.isBoss ? '[✓ EGG CRACKED]' : '[✓ MASTERED]'}
+								<span class="text-[#2E8B57] flex items-center gap-1">
+									{#if station.isBoss}
+										[<XpIcon name="check-lg" class="w-2.5 h-2.5 inline" /> EGG CRACKED]
+									{:else}
+										[<XpIcon name="check-lg" class="w-2.5 h-2.5 inline" /> MASTERED]
+									{/if}
 								</span>
 							{:else if station.status === 'active'}
-								<span class="text-[#C2410C]">
-									{station.isBoss ? '[🔥 FINAL BOSS READY ➔]' : '[▶ SOLVE ON RIGHT ➔]'}
+								<span class="text-[#C2410C] flex items-center gap-1">
+									{#if station.isBoss}
+										[<XpIcon name="fire" class="w-2.5 h-2.5 inline" /> FINAL BOSS READY <XpIcon name="arrow-right" class="w-2.5 h-2.5 inline" />]
+									{:else}
+										[<XpIcon name="caret-right-fill" class="w-2.5 h-2.5 inline" /> SOLVE ON RIGHT <XpIcon name="arrow-right" class="w-2.5 h-2.5 inline" />]
+									{/if}
 								</span>
 							{:else}
-								<span class="text-gray-500">[🔒 LOCKED — Finish #{String(station.order - 1).padStart(2, '0')}]</span>
+								<span class="text-gray-500 flex items-center gap-1">
+									[<XpIcon name="lock-fill" class="w-2.5 h-2.5 inline" /> LOCKED — Finish #{String(station.order - 1).padStart(2, '0')}]
+								</span>
 							{/if}
 						</div>
 					</button>

@@ -594,7 +594,11 @@
                   ? 'bg-[#388E3C] hover:bg-[#2E7D32] text-white border-green-200 border-b-green-950 border-r-green-950 animate-pulse'
                   : 'bg-gray-300 text-gray-500 border-gray-400 cursor-not-allowed'}"
               >
-                {validation.isSolved ? "✓ Verify & Complete" : "Vault Locked"}
+                {#if validation.isSolved}
+                  <span class="inline-flex items-center gap-1"><XpIcon name="check" size={10} /> Verify & Complete</span>
+                {:else}
+                  Vault Locked
+                {/if}
               </button>
             {/if}
           </div>
@@ -655,7 +659,11 @@
                 ? 'bg-[#388E3C] hover:bg-[#2E7D32] text-white border-green-200 border-b-green-950 border-r-green-950 animate-pulse'
                 : 'bg-gray-300 text-gray-500 border-gray-400 cursor-not-allowed'}"
             >
-              {validation.isSolved ? "✓ Verify & Complete" : "Vault Locked"}
+              {#if validation.isSolved}
+                <span class="inline-flex items-center gap-1"><XpIcon name="check" size={10} /> Verify & Complete</span>
+              {:else}
+                Vault Locked
+              {/if}
             </button>
           </div>
         {/if}

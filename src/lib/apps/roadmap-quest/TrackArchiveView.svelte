@@ -10,6 +10,7 @@
     type RoadmapQuestStats,
     type TrackId,
   } from "./roadmapEngine";
+  import XpIcon from "$lib/components/os/XpIcon.svelte";
 
   interface Props {
     stats: RoadmapQuestStats;
@@ -90,7 +91,7 @@
           <div
             class="w-9 h-9 bg-[#1E293B] border-2 border-gray-500 flex items-center justify-center text-base shrink-0"
           >
-            🧭
+            <XpIcon name="compass" class="w-4 h-4" />
           </div>
           <div class="min-w-0">
             <div class="font-bold text-[#0F2C6B] font-mono truncate">
@@ -115,7 +116,7 @@
           </div>
           <div class="flex justify-between">
             <span class="text-gray-600">Stars Earned:</span>
-            <strong class="text-amber-600">★ {totalStars} / {maxStars}</strong>
+            <strong class="text-amber-600"><XpIcon name="star-fill" class="w-3 h-3" /> {totalStars} / {maxStars}</strong>
           </div>
           <div class="flex justify-between">
             <span class="text-gray-600">Nodes Cleared:</span>
@@ -128,7 +129,7 @@
     <!-- Kotak Pencarian Misi -->
     <div class="bg-[#EBF1FC] border border-white p-2.5 text-[11px] space-y-1.5">
       <label for="station-search" class="font-bold text-[#0F2C6B] block"
-        >🔍 Search Station / Topic:</label
+        ><XpIcon name="search" class="w-3 h-3" /> Search Station / Topic:</label
       >
       <input
         id="station-search"
@@ -176,7 +177,7 @@
       onclick={onOpenHandbook}
       class="mt-auto w-full py-2 px-2.5 bg-[#F5F4EE] hover:bg-white border-2 border-white border-b-gray-500 border-r-gray-500 text-[11px] font-bold text-[#0F2C6B] cursor-pointer shadow-2xs"
     >
-      📘 Open Dev Handbook
+      <XpIcon name="book-fill" class="w-3 h-3" /> Open Dev Handbook
     </button>
   </div>
 
@@ -189,7 +190,7 @@
       class="flex flex-wrap items-center justify-between gap-2 bg-[#F3F1E6] border border-gray-400 px-2.5 py-1.5 text-[11px]"
     >
       <div class="font-mono text-gray-700 truncate">
-        📂 C:\WiraQuest\Career_Roadmaps\{activeTrack.id}\
+        <XpIcon name="folder2-open" class="w-3 h-3" /> C:\WiraQuest\Career_Roadmaps\{activeTrack.id}\
       </div>
       <button
         type="button"
@@ -197,7 +198,7 @@
         onclick={openCurrentActiveStation}
         class="px-3 py-1 bg-[#2E7D32] hover:bg-[#256628] text-white font-bold text-[11px] border-2 border-green-200 border-b-green-950 border-r-green-950 cursor-pointer"
       >
-        🗺️ Open Interactive Skill-Tree Map ➔
+        <XpIcon name="map" class="w-3 h-3" /> Open Interactive Skill-Tree Map <XpIcon name="arrow-right" class="w-3 h-3" />
       </button>
     </div>
 
@@ -281,7 +282,7 @@
                     <span
                       class="text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-400 px-1.5 py-0.5"
                     >
-                      ✓ MASTERED ({"★".repeat(completion.stars)} • {completion.bestScore}
+                      <XpIcon name="check-lg" class="w-3 h-3 inline" /> MASTERED ({#each Array(completion.stars) as _}<XpIcon name="star-fill" class="w-2.5 h-2.5 inline" />{/each} • {completion.bestScore}
                       pts)
                     </span>
                   {:else if status === "active"}
@@ -294,14 +295,14 @@
                     <span
                       class="text-[10px] font-bold bg-gray-200 text-gray-600 border border-gray-300 px-1.5 py-0.5"
                     >
-                      🔒 LOCKED (Selesaikan Stasiun #{station.order - 1})
+                      <XpIcon name="lock-fill" class="w-3 h-3 inline" /> LOCKED (Selesaikan Stasiun #{station.order - 1})
                     </span>
                   {/if}
                 </div>
 
-                <h4 class="font-bold text-sm text-slate-900">
-                  {station.isBoss ? "🥚 " : "🚉 "}
-                  {station.title}
+                <h4 class="font-bold text-sm text-slate-900 flex items-center gap-1.5">
+                  {#if station.isBoss}<XpIcon name="egg-fill" class="w-3.5 h-3.5" />{:else}<XpIcon name="train-front" class="w-3.5 h-3.5" />{/if}
+                  <span>{station.title}</span>
                   <span class="text-xs font-normal text-gray-500"
                     >— {station.category}</span
                   >

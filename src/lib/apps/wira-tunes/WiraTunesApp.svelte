@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import XpIcon from "$lib/components/os/XpIcon.svelte";
   import type { AppComponentProps } from "$lib/types/os";
   import {
     wiraTunesStore,
@@ -269,7 +270,7 @@
           ? 'bg-white text-[#0A246A] border-white shadow-[1px_1px_0_#001B5E]'
           : 'bg-[#1D4ED8] text-white border-blue-300 hover:bg-[#2563EB]'}"
       >
-        🎵 DECK ({wiraTunesStore.playlist.length})
+        <span class="inline-flex items-center gap-1"><XpIcon name="music-note-beamed" size={10} /> DECK ({wiraTunesStore.playlist.length})</span>
       </button>
       <button
         type="button"
@@ -279,7 +280,7 @@
           ? 'bg-[#FFE082] text-[#0A246A] border-[#FFE082] shadow-[1px_1px_0_#001B5E]'
           : 'bg-[#1D4ED8] text-white border-blue-300 hover:bg-[#2563EB]'}"
       >
-        📘 GUIDEBOOK
+        <span class="inline-flex items-center gap-1"><XpIcon name="book" size={10} /> GUIDEBOOK</span>
       </button>
     </div>
   </div>
@@ -295,7 +296,7 @@
         <h2
           class="text-xs font-black text-[#0A246A] uppercase tracking-wider mb-1"
         >
-          🎧 Apa Itu WiraTunes.exe?
+          <span class="inline-flex items-center gap-1"><XpIcon name="headphones" size={12} /> Apa Itu WiraTunes.exe?</span>
         </h2>
         <p class="text-slate-700">
           <strong>WiraTunes.exe</strong> bukan sekadar pemutar lagu biasa! Kamu
@@ -312,7 +313,7 @@
         class="p-3 bg-white border-2 border-[#7F9DB9] shadow-[2px_2px_0_#B8C9E0] space-y-1.5"
       >
         <h3 class="text-xs font-black text-[#0A246A] uppercase tracking-wider">
-          🕹️ Cara Menggunakan & Kontrol Deck
+          <span class="inline-flex items-center gap-1"><XpIcon name="gamepad" size={12} /> Cara Menggunakan & Kontrol Deck</span>
         </h3>
         <ul class="list-disc pl-4 space-y-1 text-slate-700">
           <li>
@@ -330,12 +331,12 @@
             /
             <strong>+15s</strong> untuk mundur atau maju 15 detik, dan klik
             tombol
-            <strong>Speed (1x → 2x)</strong> untuk mempercepat pemutaran podcast
+            <strong>Speed (1x <span class="inline-flex items-center gap-1"><XpIcon name="arrow-right" size={8} /></span> 2x)</strong> untuk mempercepat pemutaran podcast
             atau materi belajar.
           </li>
           <li>
             <strong>Kelola Daftar Lagu:</strong> Klik judul mana pun di daftar
-            untuk langsung memutar, atau tekan tombol <strong>✕</strong> di sebelah
+            untuk langsung memutar, atau tekan tombol <strong><XpIcon name="x" size={10} /></strong> di sebelah
             kanan item untuk menghapusnya.
           </li>
         </ul>
@@ -345,7 +346,7 @@
         class="p-3 bg-[#E8F1FF] border-2 border-[#3B82F6] text-[#0F2442] space-y-1"
       >
         <h3 class="text-xs font-black text-[#0A246A] uppercase tracking-wider">
-          ⚖️ Catatan Hak Cipta & Sumber Audio
+          <span class="inline-flex items-center gap-1"><XpIcon name="scales" size={12} /> Catatan Hak Cipta & Sumber Audio</span>
         </h3>
         <p class="text-[10.5px] text-slate-700">
           Seluruh musik bawaan maupun tautan yang ditambahkan pengguna <strong
@@ -354,7 +355,7 @@
           dan diputar langsung melalui <em>YouTube Iframe Player API</em> resmi.
           Semua hak cipta dan tayangan tetap milik kreator asli di YouTube.
           Gunakan tombol
-          <strong>"Tonton di YouTube ↗"</strong> untuk mengunjungi video sumber
+          <strong>"Tonton di YouTube <XpIcon name="arrow-up-right" size={10} />"</strong> untuk mengunjungi video sumber
           secara langsung.
         </p>
       </div>
@@ -365,7 +366,7 @@
           onclick={() => (activeView = "player")}
           class="px-3 py-1.5 bg-[#245EDC] hover:bg-[#1D4ED8] text-white font-bold text-xs border border-[#0A246A] shadow-[2px_2px_0_#0A246A] cursor-pointer"
         >
-          ← Kembali ke Pemutar Musik
+          <span class="inline-flex items-center gap-1"><XpIcon name="arrow-left" size={10} /></span> Kembali ke Pemutar Musik
         </button>
       </div>
     </div>
@@ -378,7 +379,7 @@
         <!-- Baris Info Judul & Link Sumber Asli -->
         <div class="flex items-center justify-between gap-2 mb-1">
           <div class="text-[11px] font-bold text-[#7DD3FC] truncate">
-            ▶ [{wiraTunesStore.currentIndex + 1}/{wiraTunesStore.playlist
+            <span class="inline-flex items-center gap-1"><XpIcon name="play" size={10} /></span> [{wiraTunesStore.currentIndex + 1}/{wiraTunesStore.playlist
               .length}]
             {activeTrack?.title ?? "Memuat trek..."}
           </div>
@@ -390,7 +391,7 @@
               title="Buka video asli di YouTube"
               class="shrink-0 px-1.5 py-0.5 text-[9px] font-bold bg-[#1E3A8A] hover:bg-[#2563EB] text-[#BAE6FD] border border-[#38BDF8]"
             >
-              Tonton di YouTube ↗
+              Tonton di YouTube <span class="inline-flex items-center gap-1"><XpIcon name="arrow-up-right" size={8} /></span>
             </a>
           {/if}
         </div>
@@ -446,7 +447,7 @@
         title="Trek Sebelumnya"
         class="px-2 py-1 text-xs font-bold bg-white hover:bg-blue-50 text-[#0A246A] border border-[#7F9DB9] shadow-[1px_1px_0_#7F9DB9] active:translate-y-px cursor-pointer"
       >
-        ⏮
+          <span class="inline-flex items-center gap-1"><XpIcon name="skip-backward" size={10} /></span>
       </button>
       <button
         type="button"
@@ -461,7 +462,11 @@
         onclick={handlePlayPause}
         class="px-3 py-1 text-xs font-black bg-[#245EDC] hover:bg-[#1D4ED8] text-white border border-[#0A246A] shadow-[1px_1px_0_#0A246A] active:translate-y-px cursor-pointer"
       >
-        {wiraTunesStore.isPlaying ? "⏸ PAUSE" : "▶ PLAY"}
+        {#if wiraTunesStore.isPlaying}
+          <span class="inline-flex items-center gap-1"><XpIcon name="pause" size={10} /> PAUSE</span>
+        {:else}
+          <span class="inline-flex items-center gap-1"><XpIcon name="play" size={10} /> PLAY</span>
+        {/if}
       </button>
       <button
         type="button"
@@ -477,8 +482,9 @@
         title="Trek Berikutnya"
         class="px-2 py-1 text-xs font-bold bg-white hover:bg-blue-50 text-[#0A246A] border border-[#7F9DB9] shadow-[1px_1px_0_#7F9DB9] active:translate-y-px cursor-pointer"
       >
-        ⏭
+        <span class="inline-flex items-center gap-1"><XpIcon name="skip-forward" size={10} /></span>
       </button>
+
 
       <!-- Tombol Speed (1x -> 1.25x -> 1.5x -> 2x) -->
       <button
@@ -487,7 +493,7 @@
         title="Ubah kecepatan pemutaran"
         class="px-2 py-1 text-[10px] font-black bg-[#FFF8DC] hover:bg-[#FEF08A] text-[#0A246A] border border-[#CA8A04] shadow-[1px_1px_0_#CA8A04] active:translate-y-px cursor-pointer"
       >
-        ⚡ {wiraTunesStore.playbackRate}x
+        <span class="inline-flex items-center gap-1"><XpIcon name="bolt" size={10} /></span> {wiraTunesStore.playbackRate}x
       </button>
 
       <!-- Volume -->
@@ -517,7 +523,7 @@
         onclick={resetDefaultPlaylist}
         class="px-1.5 py-0.5 bg-white hover:bg-blue-50 text-[#0A246A] border border-[#7F9DB9] font-bold cursor-pointer"
       >
-        ↻ Reset Default
+        <span class="inline-flex items-center gap-1"><XpIcon name="arrow-clockwise" size={10} /></span> Reset Default
       </button>
     </div>
 
@@ -537,12 +543,16 @@
             onclick={() => handleSelectTrack(index)}
             class="flex-1 min-w-0 text-left flex items-center gap-1.5 cursor-pointer"
           >
-            <span class="shrink-0 text-[10px] font-black text-[#245EDC]">
-              {index === wiraTunesStore.currentIndex
-                ? wiraTunesStore.isPlaying
-                  ? "🔊"
-                  : "⏸"
-                : `${index + 1}.`}
+            <span class="shrink-0 inline-flex items-center gap-1 text-[10px] font-black text-[#245EDC]">
+              {#if index === wiraTunesStore.currentIndex}
+                {#if wiraTunesStore.isPlaying}
+                  <span class="inline-flex items-center gap-1"><XpIcon name="speaker" size={10} /></span>
+                {:else}
+                  <span class="inline-flex items-center gap-1"><XpIcon name="pause" size={10} /></span>
+                {/if}
+              {:else}
+                {index + 1}.
+              {/if}
             </span>
             <span class="truncate">{track.title}</span>
           </button>
@@ -555,7 +565,7 @@
             title="Lihat video asli di YouTube"
             class="shrink-0 px-1.5 py-0.5 text-[9px] font-bold bg-white hover:bg-blue-100 text-[#245EDC] border border-[#93C5FD]"
           >
-            YT ↗
+            YT <span class="inline-flex items-center gap-1"><XpIcon name="arrow-up-right" size={8} /></span>
           </a>
 
           <!-- Hapus Item -->
@@ -566,7 +576,7 @@
               title="Hapus dari daftar"
               class="shrink-0 px-1.5 py-0.5 text-[10px] font-bold bg-red-50 hover:bg-red-500 text-red-600 hover:text-white border border-red-300 cursor-pointer"
             >
-              ✕
+              <span class="inline-flex items-center gap-1"><XpIcon name="x" size={10} /></span>
             </button>
           {/if}
         </div>
@@ -613,8 +623,8 @@
       <div
         class="flex flex-wrap items-center justify-between gap-1 text-[9.5px] text-slate-600"
       >
-        <span
-          >ℹ️ Audio diputar via YouTube Embed resmi (bukan aset milik WiraXP).</span
+        <span class="inline-flex items-center gap-1"
+          ><XpIcon name="info" size={10} /> Audio diputar via YouTube Embed resmi (bukan aset milik WiraXP).</span
         >
         {#if activeTrack}
           <a
@@ -623,7 +633,7 @@
             rel="noopener noreferrer"
             class="font-bold text-[#1D4ED8] underline hover:text-[#0A246A]"
           >
-            Klik untuk melihat videonya ↗
+            Klik untuk melihat videonya <span class="inline-flex items-center gap-1"><XpIcon name="arrow-up-right" size={8} /></span>
           </a>
         {/if}
       </div>

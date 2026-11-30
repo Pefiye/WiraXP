@@ -2,6 +2,7 @@
   import { windowManager } from "../../stores/windowManager.svelte";
   import { wiraSave } from "../../stores/wiraSave.svelte";
   import { getPlayerName } from "$lib/utils/playerIdentity";
+  import XpIcon from "$lib/components/os/XpIcon.svelte";
   import DevHandbookModal from "./DevHandbookModal.svelte";
   import MiniPuzzlePanel from "./MiniPuzzlePanel.svelte";
   import { playHintSound, playStationMasteredSound } from "./retroSound";
@@ -295,7 +296,7 @@
               <div
                 class="w-9 h-9 bg-[#2C3E50] border-2 border-gray-500 flex items-center justify-center text-base shrink-0"
               >
-                🧑‍💻
+                <XpIcon name="person" size={20} />
               </div>
               <div class="min-w-0">
                 <div class="font-bold text-[#0F2C6B] font-mono truncate">
@@ -320,7 +321,7 @@
               </div>
               <div>
                 Stars: <strong class="text-amber-600"
-                  >★ {totalStars} / {maxStars}</strong
+                  ><XpIcon name="star-fill" size={10} /> {totalStars} / {maxStars}</strong
                 >
               </div>
             </div>
@@ -373,7 +374,7 @@
           onclick={() => (isHandbookOpen = true)}
           class="w-full py-2 px-2.5 bg-[#F5F4EE] hover:bg-white border-2 border-white border-b-gray-500 border-r-gray-500 text-[11px] font-bold text-[#0F2C6B] cursor-pointer shadow-2xs"
         >
-          📘 Open Dev Handbook
+          <span class="inline-flex items-center gap-1"><XpIcon name="book" size={10} /></span> Open Dev Handbook
         </button>
 
         <button
@@ -381,7 +382,7 @@
           onclick={backToArchive}
           class="mt-auto w-full py-1.5 px-2.5 bg-[#ECE9D8] hover:bg-white border-2 border-white border-b-gray-500 border-r-gray-500 text-[11px] font-bold text-black cursor-pointer"
         >
-          📁 Back to Mission List
+          <span class="inline-flex items-center gap-1"><XpIcon name="folder" size={10} /></span> Back to Mission List
         </button>
       </div>
 
@@ -460,7 +461,7 @@
           </button>
         </div>
         <div class="p-4 flex items-start gap-3 text-xs">
-          <span class="text-2xl leading-none">⚠️</span>
+          <XpIcon name="exclamation-triangle" size={24} />
           <p class="leading-relaxed">
             Exit <strong>RoadmapQuest.exe</strong>? Your mastered stations and
             XP are already saved.

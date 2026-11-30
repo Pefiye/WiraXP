@@ -1,5 +1,6 @@
 <script lang="ts">
   import { getPlayerName, toLeaderboardName } from "$lib/utils/playerIdentity";
+  import XpIcon from "$lib/components/os/XpIcon.svelte";
   import {
     getLocalArcadeRecords,
     type ScoreboardRecord,
@@ -173,7 +174,7 @@
       <div
         class="w-9 h-9 bg-amber-400 text-amber-950 border-2 border-white rounded-xs flex items-center justify-center text-lg font-black shadow-sm"
       >
-        🏆
+        <XpIcon name="trophy" size={20} />
       </div>
       <div>
         <h2 class="text-sm font-black tracking-wide leading-tight">
@@ -200,7 +201,11 @@
         disabled={isLoading}
         class="px-2.5 py-1 font-bold bg-[#ECE9D8] text-black hover:bg-white border-2 border-white border-b-gray-600 border-r-gray-600 cursor-pointer disabled:opacity-50"
       >
-        {isLoading ? "⏳ Syncing..." : "🔄 Refresh"}
+        {#if isLoading}
+          <span class="inline-flex items-center gap-1 animate-spin"><XpIcon name="arrow-repeat" size={10} /></span> Syncing...
+        {:else}
+          <span class="inline-flex items-center gap-1"><XpIcon name="arrow-repeat" size={10} /></span> Refresh
+        {/if}
       </button>
     </div>
   </div>
@@ -238,7 +243,7 @@
             ? 'bg-[#0055EA] text-white'
             : 'bg-white text-gray-700 hover:bg-gray-100'}"
         >
-          👑 Total Best Score
+          <span class="inline-flex items-center gap-1"><XpIcon name="trophy" size={10} /></span> Total Best Score
         </button>
         <button
           type="button"
@@ -248,7 +253,7 @@
             ? 'bg-[#0055EA] text-white'
             : 'bg-white text-gray-700 hover:bg-gray-100'}"
         >
-          🕹️ Arcade Run (Per Case)
+          <span class="inline-flex items-center gap-1"><XpIcon name="controller" size={10} /></span> Arcade Run (Per Case)
         </button>
       </div>
 
@@ -285,18 +290,18 @@
           {@const medal =
             idx === 0
               ? {
-                  icon: "🥇",
+                  icon: "trophy-fill",
                   title: "RANK #1 CHAMPION",
                   bg: "bg-amber-50 border-amber-500",
                 }
               : idx === 1
                 ? {
-                    icon: "🥈",
+                    icon: "award-fill",
                     title: "RANK #2 RUNNER-UP",
                     bg: "bg-slate-50 border-slate-400",
                   }
                 : {
-                    icon: "🥉",
+                    icon: "trophy",
                     title: "RANK #3 CONTENDER",
                     bg: "bg-orange-50 border-orange-400",
                   }}
@@ -315,7 +320,7 @@
               </div>
             </div>
             <div class="text-right shrink-0 pl-2">
-              <div class="text-xl leading-none">{medal.icon}</div>
+              <XpIcon name={medal.icon} size={20} />
               <div class="font-mono font-black text-sm text-[#0055EA] mt-1">
                 {player.score.toLocaleString()} pts
               </div>
@@ -364,11 +369,11 @@
               >
                 <td class="py-1.5 px-2.5 text-center font-black">
                   {#if idx === 0}
-                    🥇 #1
+                    <span class="inline-flex items-center gap-1"><XpIcon name="trophy-fill" size={10} /></span> #1
                   {:else if idx === 1}
-                    🥈 #2
+                    <span class="inline-flex items-center gap-1"><XpIcon name="award-fill" size={10} /></span> #2
                   {:else if idx === 2}
-                    🥉 #3
+                    <span class="inline-flex items-center gap-1"><XpIcon name="trophy" size={10} /></span> #3
                   {:else}
                     #{idx + 1}
                   {/if}

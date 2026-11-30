@@ -48,6 +48,8 @@ export interface AppDefinition {
 }
 
 /** Serializable runtime window instance (never holds Component references) */
+export type WindowTransitionState = 'opening' | 'closing' | 'minimizing' | 'restoring' | null;
+
 export interface WindowInstance {
 	id: string;
 	appId: string;
@@ -60,6 +62,7 @@ export interface WindowInstance {
 	isMinimized: boolean;
 	isMaximized: boolean;
 	prevBounds: WindowBounds | null;
+	transitionState?: WindowTransitionState;
 }
 
 /** Extensible user customization bag (future XP themes, wallpaper, settings, etc.) */
