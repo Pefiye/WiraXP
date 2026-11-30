@@ -10,6 +10,8 @@ import type { AppDefinition, DesktopIconPosition, DesktopIconSize } from '$lib/t
 import { computeDefaultIconPositions } from '$lib/utils/geometry';
 import LogicLabApp from './logic-lab/LogicLabApp.svelte';
 import LogicLabMenuBar from './logic-lab/LogicLabMenuBar.svelte';
+import RoadmapQuestApp from './roadmap-quest/RoadmapQuestApp.svelte';
+import RoadmapQuestMenuBar from './roadmap-quest/RoadmapQuestMenuBar.svelte';
 
 const SEEDED_APPS: AppDefinition[] = [
 	{
@@ -128,6 +130,22 @@ const SEEDED_APPS: AppDefinition[] = [
 		defaultHeight: 560,
 		minWidth: 680,
 		minHeight: 460,
+		singleton: true,
+		showOnDesktop: true,
+		showInStartMenu: true
+	},
+	{
+		appId: 'roadmap-quest',
+		title: 'RoadmapQuest.exe - Web Developer Skill Tree Adventure',
+		desktopLabel: 'RoadmapQuest.exe',
+		iconText: 'RMP',
+		iconName: 'compass', // Pastikan static/icons/compass.svg tersedia (atau sesuaikan nama ikon SVG di static/icons/)
+		component: RoadmapQuestApp,
+		menuBarComponent: RoadmapQuestMenuBar,
+		defaultWidth: 960,
+		defaultHeight: 620,
+		minWidth: 740,
+		minHeight: 500,
 		singleton: true,
 		showOnDesktop: true,
 		showInStartMenu: true
