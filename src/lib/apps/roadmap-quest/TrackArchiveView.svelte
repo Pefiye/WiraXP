@@ -91,7 +91,7 @@
           <div
             class="w-9 h-9 bg-[#1E293B] border-2 border-gray-500 flex items-center justify-center text-base shrink-0"
           >
-            <XpIcon name="compass" class="w-4 h-4" />
+            <XpIcon name="person-fill" class="w-4 h-4 text-white" />
           </div>
           <div class="min-w-0">
             <div class="font-bold text-[#0F2C6B] font-mono truncate">
