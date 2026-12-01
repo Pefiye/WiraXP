@@ -42,6 +42,7 @@
 
 <script lang="ts">
   import XpIcon from "$lib/components/os/XpIcon.svelte";
+  import { localeStore } from "$lib/stores/locale.svelte";
   let { windowId = "default" }: { windowId?: string } = $props();
   let openMenu = $state<
     "file" | "edit" | "tracks" | "simulation" | "help" | null
@@ -56,9 +57,9 @@
 <svelte:window onclick={() => (openMenu = null)} />
 
 <div
-  class="relative flex items-center justify-between px-1.5 py-0.5 bg-[#ECE9D8] border-b border-[#ACA899] text-[11px] text-black select-none"
+  class="relative flex flex-wrap items-center justify-between gap-1 px-1.5 py-0.5 bg-[#ECE9D8] border-b border-[#ACA899] text-[11px] text-black select-none"
 >
-  <div class="flex items-center gap-0.5">
+  <div class="flex flex-wrap items-center gap-0.5">
     <!-- File -->
     <div class="relative">
       <button
@@ -72,7 +73,7 @@
           openMenu = openMenu === "file" ? null : "file";
         }}
       >
-        File
+        {localeStore.t.roadmapQuest.menu.file}
       </button>
       {#if openMenu === "file"}
         <div
@@ -83,21 +84,21 @@
             class="w-full text-left px-3 py-1 hover:bg-[#316AC5] hover:text-white cursor-pointer"
             onclick={() => trigger("go-archive")}
           >
-            <span class="inline-flex items-center gap-1"><XpIcon name="folder" size={10} /></span> Back to Roadmap Archive
+            <span class="inline-flex items-center gap-1"><XpIcon name="folder" size={10} /></span> {localeStore.t.roadmapQuest.menu.backToArchive}
           </button>
           <button
             type="button"
             class="w-full text-left px-3 py-1 hover:bg-[#316AC5] hover:text-white cursor-pointer"
             onclick={() => trigger("reset-puzzle")}
           >
-            <span class="inline-flex items-center gap-1"><XpIcon name="arrow-repeat" size={10} /></span> Restart Active Station
+            <span class="inline-flex items-center gap-1"><XpIcon name="arrow-repeat" size={10} /></span> {localeStore.t.roadmapQuest.menu.restartActiveStation}
           </button>
           <button
             type="button"
             class="w-full text-left px-3 py-1 hover:bg-[#316AC5] hover:text-white text-red-700 cursor-pointer"
             onclick={() => trigger("reset-all-progress")}
           >
-            Reset All Track Progress...
+            {localeStore.t.roadmapQuest.menu.resetAllProgress}
           </button>
           <div class="my-1 border-t border-gray-300"></div>
           <button
@@ -105,7 +106,7 @@
             class="w-full text-left px-3 py-1 hover:bg-[#316AC5] hover:text-white cursor-pointer"
             onclick={() => trigger("request-exit")}
           >
-            Exit RoadmapQuest.exe
+            {localeStore.t.roadmapQuest.menu.exitApp}
           </button>
         </div>
       {/if}
@@ -124,7 +125,7 @@
           openMenu = openMenu === "edit" ? null : "edit";
         }}
       >
-        Edit
+        {localeStore.t.roadmapQuest.menu.edit}
       </button>
       {#if openMenu === "edit"}
         <div
@@ -135,7 +136,7 @@
             class="w-full text-left px-3 py-1 hover:bg-[#316AC5] hover:text-white cursor-pointer"
             onclick={() => trigger("reset-puzzle")}
           >
-            Clear Puzzle Slots
+            {localeStore.t.roadmapQuest.menu.clearPuzzleSlots}
           </button>
         </div>
       {/if}
@@ -154,7 +155,7 @@
           openMenu = openMenu === "tracks" ? null : "tracks";
         }}
       >
-        Career Tracks
+        {localeStore.t.roadmapQuest.menu.careerTracks}
       </button>
       {#if openMenu === "tracks"}
         <div
@@ -198,7 +199,7 @@
           openMenu = openMenu === "simulation" ? null : "simulation";
         }}
       >
-        Simulation
+        {localeStore.t.roadmapQuest.menu.simulation}
       </button>
       {#if openMenu === "simulation"}
         <div
@@ -209,14 +210,14 @@
             class="w-full text-left px-3 py-1 hover:bg-[#316AC5] hover:text-white cursor-pointer"
             onclick={() => trigger("use-hint")}
           >
-            <span class="inline-flex items-center gap-1"><XpIcon name="lightbulb" size={10} /></span> Request Hint (-50 XP)
+            <span class="inline-flex items-center gap-1"><XpIcon name="lightbulb" size={10} /></span> {localeStore.t.roadmapQuest.menu.requestHint}
           </button>
           <button
             type="button"
             class="w-full text-left px-3 py-1 hover:bg-[#316AC5] hover:text-white cursor-pointer"
             onclick={() => trigger("reset-puzzle")}
           >
-            <span class="inline-flex items-center gap-1"><XpIcon name="arrow-repeat" size={10} /></span> Reset Timer & Board
+            <span class="inline-flex items-center gap-1"><XpIcon name="arrow-repeat" size={10} /></span> {localeStore.t.roadmapQuest.menu.resetTimerBoard}
           </button>
         </div>
       {/if}
@@ -235,7 +236,7 @@
           openMenu = openMenu === "help" ? null : "help";
         }}
       >
-        Help
+        {localeStore.t.roadmapQuest.menu.help}
       </button>
       {#if openMenu === "help"}
         <div
@@ -246,7 +247,7 @@
             class="w-full text-left px-3 py-1 hover:bg-[#316AC5] hover:text-white cursor-pointer"
             onclick={() => trigger("open-handbook")}
           >
-            <XpIcon name="book-fill" class="w-3 h-3" /> Open Dev Handbook
+            <XpIcon name="book-fill" class="w-3 h-3" /> {localeStore.t.roadmapQuest.menu.openHandbook}
           </button>
         </div>
       {/if}

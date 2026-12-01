@@ -7,10 +7,10 @@
   import MiniPuzzlePanel from "./MiniPuzzlePanel.svelte";
   import { playHintSound, playStationMasteredSound } from "./retroSound";
   import {
-    CAREER_TRACKS,
     calculateStarsAndXp,
     createInitialRoadmapStats,
     getActiveStationForTrack,
+    getCareerTracks,
     getDeveloperRank,
     getMaxPossibleStars,
     getTotalStars,
@@ -55,12 +55,14 @@
 
   // Mulai dari Layar 1: Archive (sama seperti RegexDetective & LogicLab)
   let currentView = $state<"archive" | "playground">("archive");
+  let mobileTab = $state<"map" | "puzzle" | "profile">("puzzle");
 
-  let activeTrack = $derived(getTrackById(stats.activeTrackId));
+  let careerTracks = $derived(getCareerTracks(localeStore.current));
+  let activeTrack = $derived(getTrackById(stats.activeTrackId, localeStore.current));
 
   let selectedStationId = $state<string>(
     getActiveStationForTrack(
-      getTrackById(stats.activeTrackId),
+      getTrackById(stats.activeTrackId, localeStore.current),
       stats.completedStations,
     ).id,
   );
@@ -91,7 +93,7 @@
 
   let totalStars = $derived(getTotalStars(stats.completedStations));
   let maxStars = $derived(getMaxPossibleStars());
-  let rankTitle = $derived(getDeveloperRank(stats.xp, totalStars));
+  let rankTitle = $derived(getDeveloperRank(stats.xp, totalStars, localeStore.current));
 
   let hasNextStation = $derived(
     activeTrack.stations.some((s) => s.order === activeStation.order + 1),
@@ -103,7 +105,7 @@
   }
 
   function selectTrack(trackId: TrackId) {
-    const nextTrack = getTrackById(trackId);
+    const nextTrack = getTrackById(trackId, localeStore.current);
     const nextActiveStation = getActiveStationForTrack(
       nextTrack,
       stats.completedStations,
@@ -125,6 +127,7 @@
     timeRemaining = found.timeLimit;
     hintsUsed = 0;
     solvedModal.isOpen = false;
+    mobileTab = "puzzle";
     currentView = "playground";
   }
 
@@ -263,7 +266,7 @@
 </script>
 
 <div
-  class="relative flex flex-col h-full bg-[#ECE9D8] text-black overflow-hidden"
+  class="@container relative flex flex-col h-full bg-[#ECE9D8] text-black overflow-hidden"
   data-testid="roadmap-quest-app"
   data-app-id={appId}
 >
@@ -278,19 +281,55 @@
       />
     </div>
   {:else}
+    <!-- Compact XP Tab Bar untuk jendela sempit / mobile (< 672px) -->
+    <div
+      class="flex @2xl:hidden items-center gap-1 px-2 pt-1.5 pb-1 bg-[#DFDCD0] border-b border-[#ACA899] text-[11px] font-bold shrink-0 select-none"
+    >
+      <button
+        type="button"
+        onclick={() => (mobileTab = "puzzle")}
+        class="flex-1 py-1 px-2 border-2 flex items-center justify-center gap-1 cursor-pointer truncate {mobileTab === 'puzzle'
+          ? 'bg-white border-[#0055EA] text-[#0055EA]'
+          : 'bg-[#ECE9D8] border-white border-b-gray-500 border-r-gray-500 text-gray-700'}"
+      >
+        <XpIcon name="rocket-fill" size={10} />
+        <span class="truncate">{localeStore.t.roadmapQuest.archive.mobilePuzzleTab}</span>
+      </button>
+      <button
+        type="button"
+        onclick={() => (mobileTab = "map")}
+        class="flex-1 py-1 px-2 border-2 flex items-center justify-center gap-1 cursor-pointer truncate {mobileTab === 'map'
+          ? 'bg-white border-[#0055EA] text-[#0055EA]'
+          : 'bg-[#ECE9D8] border-white border-b-gray-500 border-r-gray-500 text-gray-700'}"
+      >
+        <XpIcon name="map" size={10} />
+        <span class="truncate">{localeStore.t.roadmapQuest.archive.mobileMapTab}</span>
+      </button>
+      <button
+        type="button"
+        onclick={() => (mobileTab = "profile")}
+        class="flex-1 py-1 px-2 border-2 flex items-center justify-center gap-1 cursor-pointer truncate {mobileTab === 'profile'
+          ? 'bg-white border-[#0055EA] text-[#0055EA]'
+          : 'bg-[#ECE9D8] border-white border-b-gray-500 border-r-gray-500 text-gray-700'}"
+      >
+        <XpIcon name="person-fill" size={10} />
+        <span class="truncate">{localeStore.t.roadmapQuest.archive.mobileProfileTab}</span>
+      </button>
+    </div>
+
     <!-- Workspace 3-Kolom Playground -->
     <div
-      class="flex-1 flex flex-col md:flex-row gap-2.5 p-2.5 overflow-y-auto md:overflow-hidden"
+      class="flex-1 flex flex-col @2xl:flex-row gap-2 @4xl:gap-2.5 p-2 @4xl:p-2.5 overflow-hidden"
     >
       <!-- KOLOM KIRI: PLAYER BADGE & CAREER TRACKS -->
       <div
-        class="hidden md:flex w-full md:w-[220px] shrink-0 bg-gradient-to-b from-[#98B4E8] to-[#7C9CE0] border border-[#4A6FB5] p-2.5 flex-col gap-2.5 overflow-y-auto select-none"
+        class="{mobileTab === 'profile' ? 'flex flex-1' : 'hidden'} @2xl:flex @2xl:flex-none w-full @2xl:w-[195px] @4xl:w-[220px] shrink-0 bg-gradient-to-b from-[#98B4E8] to-[#7C9CE0] border border-[#4A6FB5] p-2.5 flex-col gap-2.5 overflow-y-auto select-none"
       >
         <div class="bg-[#EBF1FC] border border-white shadow-2xs">
           <div
             class="px-2.5 py-1 bg-gradient-to-r from-[#5D87D6] to-[#8FB0EC] text-[#0B2358] font-bold text-[11px]"
           >
-            Player Badge
+            {localeStore.t.roadmapQuest.playerBadge}
           </div>
           <div class="p-2.5 text-[11px] space-y-1.5">
             <div class="flex items-center gap-2">
@@ -311,17 +350,17 @@
 
             <div class="pt-1 border-t border-blue-200 space-y-1 text-[11px]">
               <div>
-                Score: <strong class="text-emerald-700 font-mono"
+                {localeStore.t.roadmapQuest.score} <strong class="text-emerald-700 font-mono"
                   >{stats.totalArcadeScore.toLocaleString()} pts</strong
                 >
               </div>
               <div>
-                Total XP: <strong class="text-[#1E3A8A] font-mono"
+                {localeStore.t.roadmapQuest.totalXp} <strong class="text-[#1E3A8A] font-mono"
                   >{stats.xp.toLocaleString()} XP</strong
                 >
               </div>
               <div>
-                Stars: <strong class="text-amber-600"
+                {localeStore.t.roadmapQuest.stars} <strong class="text-amber-600"
                   ><XpIcon name="star-fill" size={10} /> {totalStars} / {maxStars}</strong
                 >
               </div>
@@ -333,10 +372,10 @@
           <div
             class="px-2.5 py-1 bg-gradient-to-r from-[#5D87D6] to-[#8FB0EC] text-[#0B2358] font-bold text-[11px]"
           >
-            Career Tracks
+            {localeStore.t.roadmapQuest.careerTracks}
           </div>
           <div class="p-2 space-y-1.5">
-            {#each CAREER_TRACKS as track (track.id)}
+            {#each careerTracks as track (track.id)}
               {@const isSelected = track.id === stats.activeTrackId}
               <button
                 type="button"
@@ -350,7 +389,7 @@
                   class="flex items-center gap-1.5 text-[11px] font-bold text-slate-900"
                 >
                   <span
-                    class="w-3 h-3 rounded-full border flex items-center justify-center {isSelected
+                    class="w-3 h-3 rounded-full border flex items-center justify-center shrink-0 {isSelected
                       ? 'border-[#0055EA]'
                       : 'border-gray-500'}"
                   >
@@ -359,7 +398,7 @@
                       ></span>
                     {/if}
                   </span>
-                  <span>{track.title}</span>
+                  <span class="truncate">{track.title}</span>
                 </div>
                 <div class="text-[9.5px] text-gray-600 pl-4.5 mt-0.5">
                   {track.subtitle}
@@ -375,7 +414,7 @@
           onclick={() => (isHandbookOpen = true)}
           class="w-full py-2 px-2.5 bg-[#F5F4EE] hover:bg-white border-2 border-white border-b-gray-500 border-r-gray-500 text-[11px] font-bold text-[#0F2C6B] cursor-pointer shadow-2xs"
         >
-          <span class="inline-flex items-center gap-1"><XpIcon name="book" size={10} /></span> Open Dev Handbook
+          <span class="inline-flex items-center gap-1"><XpIcon name="book" size={10} /></span> {localeStore.t.roadmapQuest.openHandbook}
         </button>
 
         <button
@@ -388,7 +427,9 @@
       </div>
 
       <!-- KOLOM TENGAH: SKILL-TREE MAP -->
-      <div class="flex-1 min-w-0 min-h-[340px] md:min-h-0 overflow-hidden">
+      <div
+        class="{mobileTab === 'map' ? 'flex-1' : 'hidden'} @2xl:block @2xl:flex-1 min-w-0 min-h-0 overflow-hidden"
+      >
         <SkillTreeCanvas
           track={activeTrack}
           selectedStationId={activeStation.id}
@@ -399,7 +440,9 @@
       </div>
 
       <!-- KOLOM KANAN: ACTIVE MICRO-PUZZLE -->
-      <div class="w-full md:w-[285px] shrink-0 overflow-hidden">
+      <div
+        class="{mobileTab === 'puzzle' ? 'flex-1' : 'hidden'} @2xl:block @2xl:flex-none w-full @2xl:w-[255px] @4xl:w-[285px] shrink-0 min-h-0 overflow-hidden"
+      >
         <MiniPuzzlePanel
           station={activeStation}
           {timeRemaining}

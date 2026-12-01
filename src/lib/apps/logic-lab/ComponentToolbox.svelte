@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { ComponentType } from "./logicEngine";
+  import { localeStore } from "$lib/stores/locale.svelte";
 
   interface Props {
     mode: "puzzle" | "sandbox";
@@ -10,10 +11,11 @@
   let { mode, onAddComponent, onToggleCollapse }: Props = $props();
   let searchQuery = $state("");
 
+  type CategoryKey = "inputsTiming" | "logicGates" | "outputsSecurity";
+
   interface ToolboxItem {
     type: ComponentType;
-    name: string;
-    category: "INPUTS & TIMING" | "LOGIC GATES" | "OUTPUTS & SECURITY";
+    category: CategoryKey;
     badge: string;
     sandboxOnly?: boolean;
     testId?: string;
@@ -22,86 +24,74 @@
   const ITEMS: ToolboxItem[] = [
     {
       type: "SWITCH",
-      name: "Toggle Switch (0/1)",
-      category: "INPUTS & TIMING",
+      category: "inputsTiming",
       badge: "IN",
       sandboxOnly: true,
       testId: "toolbox-switch",
     },
     {
       type: "CLOCK",
-      name: "Clock Pulse (1Hz)",
-      category: "INPUTS & TIMING",
+      category: "inputsTiming",
       badge: "CLK",
       sandboxOnly: true,
     },
     {
       type: "AND",
-      name: "AND Gate",
-      category: "LOGIC GATES",
+      category: "logicGates",
       badge: "7408",
       testId: "toolbox-and-gate",
     },
     {
       type: "OR",
-      name: "OR Gate",
-      category: "LOGIC GATES",
+      category: "logicGates",
       badge: "7432",
       testId: "toolbox-or-gate",
     },
     {
       type: "NOT",
-      name: "NOT Gate",
-      category: "LOGIC GATES",
+      category: "logicGates",
       badge: "7404",
       testId: "toolbox-not-gate",
     },
     {
       type: "XOR",
-      name: "XOR Gate",
-      category: "LOGIC GATES",
+      category: "logicGates",
       badge: "7486",
       testId: "toolbox-xor-gate",
     },
     {
       type: "NAND",
-      name: "NAND Gate",
-      category: "LOGIC GATES",
+      category: "logicGates",
       badge: "7400",
       testId: "toolbox-nand-gate",
     },
     {
       type: "NOR",
-      name: "NOR Gate",
-      category: "LOGIC GATES",
+      category: "logicGates",
       badge: "7402",
       testId: "toolbox-nor-gate",
     },
     {
       type: "XNOR",
-      name: "XNOR Gate",
-      category: "LOGIC GATES",
+      category: "logicGates",
       badge: "74266",
       testId: "toolbox-xnor-gate",
     },
     {
       type: "BULB",
-      name: "Indicator Bulb",
-      category: "OUTPUTS & SECURITY",
+      category: "outputsSecurity",
       badge: "OUT",
       sandboxOnly: true,
     },
     {
       type: "VAULT",
-      name: "Secret Vault Lock",
-      category: "OUTPUTS & SECURITY",
+      category: "outputsSecurity",
       badge: "EGG",
       sandboxOnly: true,
     },
     {
       type: "DISPLAY_4BIT",
-      name: "4-Bit Output Display",
-      category: "OUTPUTS & SECURITY",
+      category: "outputsSecurity",
       badge: "HEX",
       sandboxOnly: true,
     },
@@ -112,17 +102,18 @@
       if (mode === "puzzle" && item.sandboxOnly) return false;
       if (!searchQuery.trim()) return true;
       const q = searchQuery.toLowerCase();
+      const localizedName = localeStore.t.logicLab.toolbox.items[item.type] ?? item.type;
       return (
-        item.name.toLowerCase().includes(q) ||
+        localizedName.toLowerCase().includes(q) ||
         item.type.toLowerCase().includes(q)
       );
     }),
   );
 
-  const categories: Array<ToolboxItem["category"]> = [
-    "INPUTS & TIMING",
-    "LOGIC GATES",
-    "OUTPUTS & SECURITY",
+  const categories: CategoryKey[] = [
+    "inputsTiming",
+    "logicGates",
+    "outputsSecurity",
   ];
 
   function handleDragStart(e: DragEvent, type: ComponentType) {
@@ -133,7 +124,7 @@
 </script>
 
 <aside
-  class="flex flex-col h-full bg-[#ECE9D8] border-2 border-white border-b-[#808080] border-r-[#808080] overflow-hidden select-none"
+  class="@container flex flex-col h-full bg-[#ECE9D8] border-2 border-white border-b-[#808080] border-r-[#808080] overflow-hidden select-none"
 >
   <!-- Header Task Pane Biru XP -->
   <div
@@ -141,20 +132,20 @@
   >
     <div class="flex items-center gap-1.5 min-w-0">
       <span class="truncate"
-        >{mode === "sandbox" ? "Component Library" : "Logic Gates Toolbox"}</span
+        >{mode === "sandbox" ? localeStore.t.logicLab.componentLibrary : localeStore.t.logicLab.toolboxTitle}</span
       >
     </div>
     <div class="flex items-center gap-1 shrink-0">
       <span class="text-[9.5px] font-mono bg-white/20 px-1.5 rounded-xs">
-        {mode === "sandbox" ? "∞ FREE" : "7 GATES"}
+        {mode === "sandbox" ? localeStore.t.logicLab.toolbox.sandboxBadge : localeStore.t.logicLab.toolbox.gatesBadge}
       </span>
       {#if onToggleCollapse}
         <button
           type="button"
           onclick={onToggleCollapse}
           class="w-4 h-4 text-white hover:text-amber-200 text-xs font-bold flex items-center justify-center cursor-pointer"
-          title="Collapse Toolbox"
-          aria-label="Collapse Toolbox"
+          title={localeStore.t.logicLab.toolbox.collapseTitle}
+          aria-label={localeStore.t.logicLab.toolbox.collapseTitle}
         >
           «
         </button>
@@ -168,7 +159,7 @@
       <input
         type="text"
         bind:value={searchQuery}
-        placeholder="Cari komponen..."
+        placeholder={localeStore.t.logicLab.toolbox.searchPlaceholder}
         class="w-full px-2 py-0.5 text-[11px] bg-white border border-[#7F9DB9] focus:outline-none"
       />
     </div>
@@ -183,9 +174,9 @@
           <div
             class="text-[9px] font-bold tracking-wider text-[#003399] uppercase mb-1 px-0.5"
           >
-            {cat}
+            {localeStore.t.logicLab.toolbox.categories[cat]}
           </div>
-          <div class="space-y-1">
+          <div class="grid grid-cols-1 @[320px]:grid-cols-2 @[500px]:grid-cols-3 gap-1">
             {#each itemsInCat as item (item.type)}
               <button
                 type="button"
@@ -193,12 +184,12 @@
                 data-testid={item.testId}
                 ondragstart={(e) => handleDragStart(e, item.type)}
                 onclick={() => onAddComponent(item.type)}
-                class="w-full flex items-center justify-between px-2 py-1.5 text-left text-[11px] bg-white hover:bg-[#E1ECFF] border border-gray-400 hover:border-[#0055EA] active:translate-y-px transition-colors cursor-grab active:cursor-grabbing group"
+                class="w-full flex items-center justify-between px-2 py-1.5 text-left text-[11px] bg-white hover:bg-[#E1ECFF] border border-gray-400 hover:border-[#0055EA] active:translate-y-px transition-colors cursor-grab active:cursor-grabbing group min-w-0"
               >
                 <span
                   class="font-medium text-slate-900 group-hover:text-[#003399] truncate"
                 >
-                  {item.name}
+                  {localeStore.t.logicLab.toolbox.items[item.type] ?? item.type}
                 </span>
                 <span
                   class="text-[9px] font-mono px-1 py-0.2 bg-[#ECE9D8] border border-gray-400 text-gray-700 shrink-0 ml-1"
@@ -217,7 +208,6 @@
   <div
     class="p-2 bg-[#D4D0C8] border-t border-gray-400 text-[10px] text-gray-700 leading-snug"
   >
-    <strong>Klik</strong> atau <strong>Drag</strong> gerbang logika ke papan sirkuit
-    di tengah.
+    <strong>{localeStore.t.logicLab.toolbox.hintClick}</strong> {localeStore.t.logicLab.toolbox.hintOr} <strong>{localeStore.t.logicLab.toolbox.hintDrag}</strong> {localeStore.t.logicLab.toolbox.hintSuffix}
   </div>
 </aside>

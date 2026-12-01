@@ -74,12 +74,12 @@
 </script>
 
 <div
-  class="flex flex-col h-full bg-[#ECE9D8] overflow-hidden select-none"
+  class="@container flex flex-col h-full bg-[#ECE9D8] overflow-hidden select-none"
   data-testid="experiment-archive-view"
 >
   <!-- Address Bar & Explorer Toolbar Windows XP -->
   <div
-    class="flex flex-wrap items-center gap-2 px-3 py-1.5 bg-[#ECE9D8] border-b border-gray-400 text-[11px]"
+    class="flex flex-wrap items-center gap-1.5 @sm:gap-2 px-2 @sm:px-3 py-1.5 bg-[#ECE9D8] border-b border-gray-400 text-[11px]"
   >
     <!-- Toggle Task Pane (Windows XP Explorer Folders/Tasks button) -->
     <button
@@ -89,13 +89,13 @@
       title={isSidebarCollapsed ? localeStore.t.logicLab.showTaskPane : localeStore.t.logicLab.hideTaskPane}
     >
       <XpIcon name="layout-sidebar" class="inline w-3.5 h-3.5" />
-      <span class="hidden sm:inline">{isSidebarCollapsed ? localeStore.t.logicLab.showTasks : localeStore.t.logicLab.hideTasks}</span>
+      <span class="hidden @sm:inline">{isSidebarCollapsed ? localeStore.t.logicLab.showTasks : localeStore.t.logicLab.hideTasks}</span>
     </button>
 
-    <div class="flex items-center gap-1.5 flex-1 min-w-[180px]">
-      <span class="text-gray-600 font-bold shrink-0">{localeStore.t.logicLab.addressLabel}</span>
+    <div class="flex items-center gap-1.5 flex-1 min-w-[140px]">
+      <span class="text-gray-600 font-bold shrink-0 hidden @sm:inline">{localeStore.t.logicLab.addressLabel}</span>
       <div
-        class="flex-1 px-2.5 py-0.5 bg-white border border-[#7F9DB9] font-mono text-slate-800 truncate"
+        class="flex-1 px-2 py-0.5 bg-white border border-[#7F9DB9] font-mono text-slate-800 truncate"
       >
         C:\WiraLab\Circuit_Blueprints\Experiments\
       </div>
@@ -103,7 +103,7 @@
 
     <!-- Search Engine Kasus -->
     <div
-      class="flex items-center gap-1.5 bg-white border border-[#7F9DB9] px-2.5 py-0.5 w-full sm:w-60 md:w-64"
+      class="flex items-center gap-1.5 bg-white border border-[#7F9DB9] px-2.5 py-0.5 w-full @sm:w-56 @md:w-64"
     >
       <span class="text-gray-500 text-xs"><XpIcon name="search" class="inline w-3 h-3" /></span>
       <input
@@ -128,12 +128,12 @@
 
   <!-- Konten Utama 2 Kolom Responsif -->
   <div
-    class="flex-1 flex flex-col md:flex-row gap-3 p-3 overflow-y-auto md:overflow-hidden min-h-0"
+    class="flex-1 flex flex-col @md:flex-row gap-2.5 @md:gap-3 p-2 @md:p-3 overflow-y-auto @md:overflow-hidden min-h-0"
   >
     <!-- Task Pane Kiri (Windows XP Luna Blue Common Tasks) -->
     {#if !isSidebarCollapsed}
       <div
-        class="w-full md:w-[240px] shrink-0 bg-gradient-to-b from-[#7BA2E7] to-[#6375D6] p-2.5 flex flex-col gap-2.5 md:overflow-y-auto border border-[#003399]"
+        class="w-full @md:w-[220px] @lg:w-[240px] shrink-0 bg-gradient-to-b from-[#7BA2E7] to-[#6375D6] p-2.5 flex flex-col gap-2.5 @md:overflow-y-auto border border-[#003399]"
       >
         <!-- Kartu 1: Lab Technician Profile -->
         <div
@@ -147,7 +147,7 @@
               type="button"
               onclick={() => (isProfileOpen = !isProfileOpen)}
               class="w-4 h-4 text-white hover:text-amber-200 text-[10px] font-bold flex items-center justify-center cursor-pointer"
-              title={isProfileOpen ? "Minimize section" : "Expand section"}
+              title={isProfileOpen ? localeStore.t.logicLab.minimizeSection : localeStore.t.logicLab.expandSection}
             >
               {isProfileOpen ? "▲" : "▼"}
             </button>
@@ -193,7 +193,7 @@
                 class="flex justify-between text-[9.5px] font-mono text-slate-700"
               >
                 <span>{localeStore.t.logicLab.percentComplete(progressPercent)}</span>
-                <span>LEVEL {currentLevelBadge}</span>
+                <span>{localeStore.t.logicLab.levelBadge(currentLevelBadge)}</span>
               </div>
             </div>
           {/if}
@@ -211,7 +211,7 @@
               type="button"
               onclick={() => (isQuickLinksOpen = !isQuickLinksOpen)}
               class="w-4 h-4 text-white hover:text-amber-200 text-[10px] font-bold flex items-center justify-center cursor-pointer"
-              title={isQuickLinksOpen ? "Minimize section" : "Expand section"}
+              title={isQuickLinksOpen ? localeStore.t.logicLab.minimizeSection : localeStore.t.logicLab.expandSection}
             >
               {isQuickLinksOpen ? "▲" : "▼"}
             </button>
@@ -239,16 +239,16 @@
           {/if}
         </div>
 
-        <div class="mt-auto text-[10px] text-white/95 leading-relaxed px-1 hidden md:block">
-          <strong>Info Progres:</strong><br />
-          Lv 1–5: Guided Lab • Lv 6–20: Empty Board • Lv 15 &amp; 20: Boss Stages.
+        <div class="mt-auto text-[10px] text-white/95 leading-relaxed px-1 hidden @md:block">
+          <strong>{localeStore.t.logicLab.progressInfoTitle}</strong><br />
+          {localeStore.t.logicLab.progressInfoBody}
         </div>
       </div>
     {:else}
       <!-- Collapsed Task Pane Bar (Slim XP Bar) -->
       <button
         type="button"
-        class="hidden md:flex flex-col items-center py-2 px-1 bg-gradient-to-b from-[#7BA2E7] to-[#6375D6] border border-[#003399] w-7 shrink-0 cursor-pointer text-left"
+        class="hidden @md:flex flex-col items-center py-2 px-1 bg-gradient-to-b from-[#7BA2E7] to-[#6375D6] border border-[#003399] w-7 shrink-0 cursor-pointer text-left"
         onclick={() => (isSidebarCollapsed = false)}
         title={localeStore.t.logicLab.openTaskPaneTitle}
       >
@@ -256,14 +256,14 @@
           »
         </span>
         <span class="writing-vertical-lr text-white font-bold text-[10px] tracking-wider mt-4 opacity-90">
-          TASK PANE
+          {localeStore.t.logicLab.taskPaneTitle}
         </span>
       </button>
     {/if}
 
     <!-- Area Kanan: Grid Blueprint Eksperimen Responsif -->
     <div
-      class="@container md:flex-1 min-w-0 bg-white border-2 border-gray-500 border-b-white border-r-white p-3 sm:p-4 md:overflow-y-auto"
+      class="@container @md:flex-1 min-w-0 bg-white border-2 border-gray-500 border-b-white border-r-white p-2.5 @sm:p-4 @md:overflow-y-auto"
     >
       <div
         class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-300 pb-2.5 mb-3"

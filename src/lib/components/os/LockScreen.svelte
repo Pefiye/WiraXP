@@ -100,7 +100,7 @@
 						<span
 							class="text-[11px] sm:text-xs tracking-[0.16em] uppercase text-[#cfe0ff] font-medium"
 						>
-							Wldnz
+							Wldnz|Pefiye
 						</span>
 						<div class="flex items-start gap-0.5 mt-0.5">
 							<span class="text-3xl sm:text-4xl font-bold tracking-tight drop-shadow-sm">

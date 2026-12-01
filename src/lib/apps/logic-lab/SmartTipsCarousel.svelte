@@ -1,6 +1,5 @@
 <script lang="ts">
 	import XpIcon from "../../components/os/XpIcon.svelte";
-  import { SMART_TIPS } from "./logicEngine";
   import { localeStore } from "$lib/stores/locale.svelte";
 
   interface Props {
@@ -11,20 +10,22 @@
   let { nodeCount, wireCount }: Props = $props();
   let tipIndex = $state(0);
 
+  const tips = $derived(localeStore.t.logicLab.smartTips);
+
   $effect(() => {
     const timer = setInterval(() => {
-      tipIndex = (tipIndex + 1) % SMART_TIPS.length;
+      tipIndex = (tipIndex + 1) % tips.length;
     }, 30000);
 
     return () => clearInterval(timer);
   });
 
   function prevTip() {
-    tipIndex = (tipIndex - 1 + SMART_TIPS.length) % SMART_TIPS.length;
+    tipIndex = (tipIndex - 1 + tips.length) % tips.length;
   }
 
   function nextTip() {
-    tipIndex = (tipIndex + 1) % SMART_TIPS.length;
+    tipIndex = (tipIndex + 1) % tips.length;
   }
 </script>
 
@@ -36,16 +37,16 @@
       type="button"
       onclick={prevTip}
       class="px-1.5 py-0.2 bg-white border border-gray-400 hover:bg-blue-50 font-mono font-bold cursor-pointer shrink-0"
-      title="Tip Sebelumnya"
+      title={localeStore.t.logicLab.smartTipsPrevTitle}
     >
       &lt;
     </button>
-    <span class="truncate"><XpIcon name="lightbulb" class="inline w-3 h-3" /> {SMART_TIPS[tipIndex]}</span>
+    <span class="truncate"><XpIcon name="lightbulb" class="inline w-3 h-3" /> {tips[tipIndex]}</span>
     <button
       type="button"
       onclick={nextTip}
       class="px-1.5 py-0.2 bg-white border border-gray-400 hover:bg-blue-50 font-mono font-bold cursor-pointer shrink-0"
-      title="Tip Berikutnya"
+      title={localeStore.t.logicLab.smartTipsNextTitle}
     >
       &gt;
     </button>

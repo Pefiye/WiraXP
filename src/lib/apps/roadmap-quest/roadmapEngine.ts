@@ -1,3 +1,6 @@
+import type { Locale } from '$lib/i18n/types';
+import { localizeCareerTracks } from './roadmapEnData';
+
 export type TrackId = 'frontend' | 'backend' | 'devops';
 
 export type PuzzleType = 'pipeline-order' | 'http-gate' | 'flexbox-align';
@@ -1229,8 +1232,13 @@ export const CAREER_TRACKS: CareerTrack[] = [
 	}
 ];
 
-export function getTrackById(trackId: TrackId): CareerTrack {
-	return CAREER_TRACKS.find((t) => t.id === trackId) ?? CAREER_TRACKS[0];
+export function getCareerTracks(locale: Locale = 'en'): CareerTrack[] {
+	return localizeCareerTracks(CAREER_TRACKS, locale);
+}
+
+export function getTrackById(trackId: TrackId, locale: Locale = 'en'): CareerTrack {
+	const tracks = getCareerTracks(locale);
+	return tracks.find((t) => t.id === trackId) ?? tracks[0];
 }
 
 export function getStationStatus(
@@ -1263,13 +1271,17 @@ export function getActiveStationForTrack(
 
 export function validatePipelineOrder(
 	placedCardIds: Array<string | null>,
-	correctOrder: string[]
+	correctOrder: string[],
+	locale: Locale = 'en'
 ): { isValid: boolean; correctCount: number; message: string } {
 	if (placedCardIds.some((id) => !id)) {
 		return {
 			isValid: false,
 			correctCount: placedCardIds.filter((id, idx) => id === correctOrder[idx]).length,
-			message: 'Lengkapi seluruh 3 slot pipeline di atas terlebih dahulu!'
+			message:
+				locale === 'id'
+					? 'Lengkapi seluruh 3 slot pipeline di atas terlebih dahulu!'
+					: 'Fill all 3 pipeline slots above first!'
 		};
 	}
 
@@ -1284,21 +1296,28 @@ export function validatePipelineOrder(
 		return {
 			isValid: true,
 			correctCount,
-			message: 'Pipeline sequence verified! Ready to deploy.'
+			message:
+				locale === 'id'
+					? 'Urutan pipeline terverifikasi! Siap untuk deploy.'
+					: 'Pipeline sequence verified! Ready to deploy.'
 		};
 	}
 
 	return {
 		isValid: false,
 		correctCount,
-		message: `${correctCount}/${correctOrder.length} urutan tepat. Klik "Remove" pada slot yang salah lalu susun ulang!`
+		message:
+			locale === 'id'
+				? `${correctCount}/${correctOrder.length} urutan tepat. Klik "Hapus" pada slot yang salah lalu susun ulang!`
+				: `${correctCount}/${correctOrder.length} in the right order. Click "Remove" on the wrong slot and rearrange!`
 	};
 }
 
 export function validateFlexboxAlignment(
 	currentJustify: string,
 	currentAlign: string,
-	config: FlexboxConfig
+	config: FlexboxConfig,
+	locale: Locale = 'en'
 ): { isValid: boolean; message: string } {
 	const isValid =
 		currentJustify === config.targetJustify && currentAlign === config.targetAlign;
@@ -1306,8 +1325,12 @@ export function validateFlexboxAlignment(
 	return {
 		isValid,
 		message: isValid
-			? 'Target coordinates locked! Container aligned.'
-			: `Peti belum masuk ke TARGET ZONE (Butuh justify: ${config.targetJustify}, align: ${config.targetAlign}).`
+			? locale === 'id'
+				? 'Koordinat target terkunci! Container sejajar.'
+				: 'Target coordinates locked! Container aligned.'
+			: locale === 'id'
+				? `Peti belum masuk ke ZONA TARGET (Butuh justify: ${config.targetJustify}, align: ${config.targetAlign}).`
+				: `Item is not in the TARGET ZONE yet (Need justify: ${config.targetJustify}, align: ${config.targetAlign}).`
 	};
 }
 
@@ -1343,7 +1366,18 @@ export function getMaxPossibleStars(): number {
 	return CAREER_TRACKS.reduce((sum, track) => sum + track.stations.length * 3, 0);
 }
 
-export function getDeveloperRank(totalXp: number, totalStars: number): string {
+export function getDeveloperRank(
+	totalXp: number,
+	totalStars: number,
+	locale: Locale = 'en'
+): string {
+	if (locale === 'id') {
+		if (totalStars >= 75 || totalXp >= 16000) return 'Arsitek Telur Agung';
+		if (totalStars >= 45 || totalXp >= 9000) return 'Principal Systems Engineer';
+		if (totalStars >= 20 || totalXp >= 4000) return 'Senior Stack Builder';
+		if (totalStars >= 6 || totalXp >= 1000) return 'Junior Architect';
+		return 'Petualang Frontend';
+	}
 	if (totalStars >= 75 || totalXp >= 16000) return 'Grand Egg Architect';
 	if (totalStars >= 45 || totalXp >= 9000) return 'Principal Systems Engineer';
 	if (totalStars >= 20 || totalXp >= 4000) return 'Senior Stack Builder';

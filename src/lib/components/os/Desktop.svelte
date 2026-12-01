@@ -250,6 +250,8 @@
 				onToggleMaximize={(id) => windowManager.toggleMaximize(id)}
 				onMove={(id, x, y) => windowManager.updatePosition(id, x, y)}
 				onMoveEnd={(id) => windowManager.commitPosition(id)}
+				onResize={(id, bounds) => windowManager.updateBounds(id, bounds)}
+				onResizeEnd={(id) => windowManager.commitBounds(id)}
 				menuBar={MenuBar ? menuBarSnippet : undefined}
 				statusBar={StatusBar ? statusBarSnippet : undefined}
 				contentClass={appDef.contentClass}

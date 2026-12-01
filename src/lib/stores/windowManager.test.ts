@@ -205,4 +205,28 @@ describe('windowManager store', () => {
 		expect(wm.activeWindowId).toBeNull();
 		expect(wm.topZIndex).toBe(Z_INDEX_BASE);
 	});
+
+	it('updates and commits resized bounds while enforcing minWidth and minHeight', () => {
+		const saveStore = createWiraSaveStore(createMemoryStorage());
+		const wm = createWindowManagerStore(saveStore);
+		wm.setWorkspaceBounds(1280, 680);
+		const id = wm.openWindow(makeApp({ minWidth: 320, minHeight: 220 }));
+
+		wm.updateBounds(id, { x: 150, y: 120, width: 100, height: 80 });
+		expect(wm.windows[0]).toMatchObject({
+			x: 150,
+			y: 120,
+			width: 320,
+			height: 220
+		});
+
+		wm.updateBounds(id, { x: 150, y: 120, width: 640, height: 480 });
+		wm.commitBounds(id);
+		expect(saveStore.getAppWindowBounds('empty')).toEqual({
+			x: 150,
+			y: 120,
+			width: 640,
+			height: 480
+		});
+	});
 });

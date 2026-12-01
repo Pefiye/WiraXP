@@ -145,10 +145,10 @@
               <span
                 class="inline-block px-1.5 py-0.2 text-[9px] sm:text-[9.5px] font-black border {engineerRank.color}"
               >
-                RANK {engineerRank.grade} • {engineerRank.label}
+                {localeStore.t.logicLab.vaultSolved.rankPrefix} {engineerRank.grade} • {engineerRank.label}
               </span>
               <div class="font-bold text-xs sm:text-sm text-slate-900 leading-snug break-words">
-                {experiment.title}
+                {localeStore.t.logicLab.experiments[experiment.id]?.title ?? experiment.title}
               </div>
               <div class="text-[10.5px] sm:text-[11px] text-emerald-700 font-mono">
                 {localeStore.t.logicLab.vaultSolved.timeWires(elapsedSeconds, wireCount, experiment.parWires)}

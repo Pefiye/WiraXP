@@ -5,7 +5,12 @@
 	import { animationStore } from '$lib/stores/animation.svelte';
 	import { localeStore } from '$lib/stores/locale.svelte';
 	import { windowManager } from '$lib/stores/windowManager.svelte';
-	import type { WindowInstance } from '$lib/types/os';
+	import {
+		DEFAULT_MIN_WINDOW_HEIGHT,
+		DEFAULT_MIN_WINDOW_WIDTH
+	} from '$lib/constants/desktop';
+	import { computeResizedWindowBounds } from '$lib/utils/geometry';
+	import type { ResizeDirection, WindowBounds, WindowInstance } from '$lib/types/os';
 
 	interface Props {
 		windowState: WindowInstance;
@@ -18,6 +23,8 @@
 		onToggleMaximize: (id: string) => void;
 		onMove: (id: string, x: number, y: number) => void;
 		onMoveEnd: (id: string) => void;
+		onResize?: (id: string, bounds: WindowBounds) => void;
+		onResizeEnd?: (id: string) => void;
 		/** Required main app body snippet */
 		children: Snippet;
 		/** Optional custom menu bar snippet (e.g., File / Edit / Help) */
@@ -41,6 +48,8 @@
 		onToggleMaximize,
 		onMove,
 		onMoveEnd,
+		onResize,
+		onResizeEnd,
 		children,
 		menuBar,
 		statusBar,
@@ -112,6 +121,76 @@
 	function handleTitleBarDoubleClick(e: MouseEvent) {
 		if ((e.target as HTMLElement | null)?.closest('button')) return;
 		onToggleMaximize(windowState.id);
+	}
+
+	const RESIZE_HANDLES: ReadonlyArray<{ dir: ResizeDirection; className: string }> = [
+		{ dir: 'n', className: 'top-0 left-[8px] right-[8px] h-[4px] cursor-ns-resize z-20' },
+		{ dir: 's', className: 'bottom-0 left-[8px] right-[8px] h-[5px] cursor-ns-resize z-20' },
+		{ dir: 'w', className: 'left-0 top-[8px] bottom-[8px] w-[5px] cursor-ew-resize z-20' },
+		{ dir: 'e', className: 'right-0 top-[8px] bottom-[8px] w-[5px] cursor-ew-resize z-20' },
+		{ dir: 'nw', className: 'top-0 left-0 w-[8px] h-[8px] cursor-nwse-resize z-30' },
+		{ dir: 'ne', className: 'top-0 right-0 w-[8px] h-[8px] cursor-nesw-resize z-30' },
+		{ dir: 'sw', className: 'bottom-0 left-0 w-[10px] h-[10px] cursor-nesw-resize z-30' },
+		{ dir: 'se', className: 'bottom-0 right-0 w-[10px] h-[10px] cursor-nwse-resize z-30' }
+	];
+
+	let activeResizeDir: ResizeDirection | null = null;
+	let resizePointerId: number | null = null;
+	let resizeStartPointerX = 0;
+	let resizeStartPointerY = 0;
+	let resizeStartBounds: WindowBounds | null = null;
+
+	function handleResizePointerDown(dir: ResizeDirection, e: PointerEvent) {
+		if (e.button !== 0 || isFull) return;
+		e.stopPropagation();
+
+		activeResizeDir = dir;
+		resizePointerId = e.pointerId;
+		resizeStartPointerX = e.clientX;
+		resizeStartPointerY = e.clientY;
+		resizeStartBounds = {
+			x: windowState.x,
+			y: windowState.y,
+			width: windowState.width,
+			height: windowState.height
+		};
+
+		(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+	}
+
+	function handleResizePointerMove(e: PointerEvent) {
+		if (!activeResizeDir || !resizeStartBounds || e.pointerId !== resizePointerId) return;
+
+		const deltaX = e.clientX - resizeStartPointerX;
+		const deltaY = e.clientY - resizeStartPointerY;
+		const minWidth = windowState.minWidth ?? app?.minWidth ?? DEFAULT_MIN_WINDOW_WIDTH;
+		const minHeight = windowState.minHeight ?? app?.minHeight ?? DEFAULT_MIN_WINDOW_HEIGHT;
+
+		const nextBounds = computeResizedWindowBounds(
+			resizeStartBounds,
+			activeResizeDir,
+			deltaX,
+			deltaY,
+			minWidth,
+			minHeight,
+			windowManager.workspaceBounds
+		);
+
+		onResize?.(windowState.id, nextBounds);
+	}
+
+	function handleResizePointerEnd(e: PointerEvent) {
+		if (!activeResizeDir || e.pointerId !== resizePointerId) return;
+
+		const target = e.currentTarget as HTMLElement;
+		if (target.hasPointerCapture(e.pointerId)) {
+			target.releasePointerCapture(e.pointerId);
+		}
+
+		activeResizeDir = null;
+		resizePointerId = null;
+		resizeStartBounds = null;
+		onResizeEnd?.(windowState.id);
 	}
 </script>
 
@@ -237,5 +316,19 @@
 		>
 			{@render statusBar()}
 		</div>
+	{/if}
+
+	{#if !isFull}
+		{#each RESIZE_HANDLES as handle (handle.dir)}
+			<div
+				role="presentation"
+				data-testid="window-resize-{handle.dir}-{windowState.id}"
+				class="absolute select-none touch-none {handle.className}"
+				onpointerdown={(e) => handleResizePointerDown(handle.dir, e)}
+				onpointermove={handleResizePointerMove}
+				onpointerup={handleResizePointerEnd}
+				onpointercancel={handleResizePointerEnd}
+			></div>
+		{/each}
 	{/if}
 </div>

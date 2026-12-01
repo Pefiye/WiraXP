@@ -35,11 +35,16 @@
       let matchesSearch = true;
       const q = searchQuery.trim().toLowerCase();
       if (q) {
+        const localizedCase = localeStore.t.regexDetective.cases[c.id];
+        const localizedTitle = (localizedCase?.title ?? c.title).toLowerCase();
+        const localizedDifficulty = (
+          localeStore.t.regexDetective.difficulty[c.difficulty] ?? c.difficulty
+        ).toLowerCase();
         matchesSearch =
-          c.title.toLowerCase().includes(q) ||
+          localizedTitle.includes(q) ||
           c.codeName.toLowerCase().includes(q) ||
           c.fileName.toLowerCase().includes(q) ||
-          c.difficulty.toLowerCase().includes(q);
+          localizedDifficulty.includes(q);
       }
 
       return matchesTab && matchesSearch;
@@ -62,7 +67,7 @@
       <div class="flex items-center justify-between gap-2 @2xl:block">
         <div class="flex items-center gap-1.5 min-w-0 @2xl:block">
           <h3
-            class="font-bold text-[#0055EA] text-xs uppercase @2xl:mb-2 @2xl:border-b @2xl:border-gray-300 @2xl:pb-1 shrink-0"
+            class="font-bold text-[#0055EA] text-xs uppercase @2xl:mb-2 @2xl:border-b @2xl:border-gray-300 @2xl:pb-1 truncate"
           >
             {stats.callSign}
           </h3>
@@ -74,7 +79,7 @@
 
       <div class="hidden @2xl:block text-xs text-gray-800 space-y-1">
         <p class="text-gray-600">{localeStore.t.regexDetective.detectiveOnDuty}</p>
-        <p class="font-bold text-black text-sm font-mono">{stats.callSign}</p>
+        <p class="font-bold text-black text-sm font-mono truncate">{stats.callSign}</p>
         <div class="pt-1"></div>
         <p class="text-gray-600">{localeStore.t.regexDetective.totalScore}:</p>
         <p class="font-bold text-green-700 font-mono">
@@ -106,7 +111,7 @@
       </div>
 
       <!-- Filter Status Kasus + Handbook Button on mobile -->
-      <div class="border border-gray-300 bg-[#FAFAFA] p-1.5 @2xl:p-2 text-xs flex items-center justify-between gap-2 @2xl:block @2xl:space-y-1">
+      <div class="border border-gray-300 bg-[#FAFAFA] p-1.5 @2xl:p-2 text-xs flex flex-wrap items-center justify-between gap-2 @2xl:block @2xl:space-y-1">
         <div class="hidden @2xl:block font-bold text-gray-700">{localeStore.t.regexDetective.filterStatusLabel}</div>
         <div class="flex flex-wrap @2xl:flex-col gap-x-2.5 gap-y-1">
           <label class="flex items-center gap-1 cursor-pointer">
@@ -176,25 +181,25 @@
 
     {#if filteredCases.length === 0}
       <div
-        class="flex-1 flex flex-col items-center justify-center text-gray-500 text-sm italic py-6"
+        class="flex-1 flex flex-col items-center justify-center text-gray-500 text-sm italic py-6 text-center px-2"
       >
         <span class="text-3xl mb-2"><XpIcon name="folder2-open" class="inline w-3 h-3" /></span>
         <p>{localeStore.t.regexDetective.noEvidenceFound(searchQuery)}</p>
       </div>
     {:else}
-      <div class="grid grid-cols-1 gap-2">
+      <div class="grid grid-cols-1 @4xl:grid-cols-2 gap-2">
         {#each filteredCases as caseItem (caseItem.id)}
           {@const status = getCaseStatus(caseItem)}
           {@const bestScore = stats.bestScoresByCase[caseItem.id] ?? 0}
           {@const localizedCase = localeStore.t.regexDetective.cases[caseItem.id]}
 
           <div
-            class="border border-gray-300 p-2.5 @md:p-3 hover:bg-blue-50/60 transition-colors flex flex-col gap-1.5 min-w-0"
+            class="border border-gray-300 p-2.5 @md:p-3 hover:bg-blue-50/60 transition-colors flex flex-col justify-between gap-1.5 min-w-0"
           >
             <div class="flex flex-wrap justify-between items-start gap-1.5">
               <div class="min-w-0 flex-1">
                 <p class="text-[11px] font-bold text-gray-500 uppercase">
-                  {caseItem.codeName} — {caseItem.difficulty} ({#each Array(caseItem.stars) as _}<XpIcon name="star-fill" class="inline w-2.5 h-2.5" />{/each}{#each Array(5 - caseItem.stars) as _}<XpIcon name="star" class="inline w-2.5 h-2.5" />{/each})
+                  {caseItem.codeName} — {localeStore.t.regexDetective.difficulty[caseItem.difficulty] ?? caseItem.difficulty} ({#each Array(caseItem.stars) as _}<XpIcon name="star-fill" class="inline w-2.5 h-2.5" />{/each}{#each Array(5 - caseItem.stars) as _}<XpIcon name="star" class="inline w-2.5 h-2.5" />{/each})
                 </p>
                 <h4 class="font-bold text-sm text-black">{localizedCase ? localizedCase.title : caseItem.title}</h4>
                 <p class="text-[11px] font-mono text-gray-500 truncate">

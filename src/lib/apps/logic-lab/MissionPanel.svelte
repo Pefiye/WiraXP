@@ -60,8 +60,8 @@
           type="button"
           onclick={onToggleCollapse}
           class="w-4 h-4 text-white hover:text-amber-200 text-xs font-bold flex items-center justify-center cursor-pointer"
-          title="Collapse Mission Briefing"
-          aria-label="Collapse Mission Briefing"
+          title={localeStore.t.logicLab.mission.collapseTitle}
+          aria-label={localeStore.t.logicLab.mission.collapseTitle}
         >
           »
         </button>
@@ -113,8 +113,8 @@
       <div
         class="flex items-center justify-between text-[9.5px] font-bold text-slate-700 uppercase mb-1.5 min-w-[200px]"
       >
-        <span>{experiment.primaryGate} GATE • {localeStore.t.logicLab.truthTable}</span>
-        <span class="text-[9px] text-slate-500">Live Check</span>
+        <span>{experiment.primaryGate} {localeStore.t.logicLab.mission.gateSuffix} • {localeStore.t.logicLab.truthTable}</span>
+        <span class="text-[9px] text-slate-500">{localeStore.t.logicLab.mission.liveCheck}</span>
       </div>
 
       <table class="w-full border-collapse text-center font-mono text-[10.5px]">
@@ -167,7 +167,7 @@
       >
         <span>{#if validation.hasRequiredGatesInPath}<XpIcon name="check" class="inline w-3 h-3" />{:else}<XpIcon name="circle" class="inline w-3 h-3" />{/if}</span>
         <span
-          >Gerbang {experiment.requiredGates.join(" + ")} terpasang di jalur</span
+          >{localeStore.t.logicLab.mission.checklistGatePath(experiment.requiredGates.join(" + "))}</span
         >
       </div>
       <div
@@ -176,7 +176,7 @@
           : 'text-slate-500'}"
       >
         <span>{#if validation.allTruthTablePassed}<XpIcon name="check" class="inline w-3 h-3" />{:else}<XpIcon name="circle" class="inline w-3 h-3" />{/if}</span>
-        <span>Seluruh logika Truth Table terverifikasi</span>
+        <span>{localeStore.t.logicLab.mission.checklistTruthTable}</span>
       </div>
       <div
         class="flex items-center gap-1.5 {validation.vaultUnlocked
@@ -184,7 +184,7 @@
           : 'text-slate-500'}"
       >
         <span>{#if validation.vaultUnlocked}<XpIcon name="check" class="inline w-3 h-3" />{:else}<XpIcon name="circle" class="inline w-3 h-3" />{/if}</span>
-        <span>Indicator Bulb & Secret Vault terbuka (1)</span>
+        <span>{localeStore.t.logicLab.mission.checklistVaultUnlocked}</span>
       </div>
     </div>
 
@@ -196,9 +196,9 @@
         class="w-full py-1 px-2 text-[10.5px] font-bold bg-[#ECE9D8] hover:bg-amber-100 border border-gray-400 text-slate-800 cursor-pointer"
       >
         {#if showHint}
-          <XpIcon name="eye-slash" class="inline w-3 h-3" /> Sembunyikan Petunjuk
+          <XpIcon name="eye-slash" class="inline w-3 h-3" /> {localeStore.t.logicLab.mission.hideHint}
         {:else}
-          <XpIcon name="lightbulb" class="inline w-3 h-3" /> Tampilkan Petunjuk Rangkaian
+          <XpIcon name="lightbulb" class="inline w-3 h-3" /> {localeStore.t.logicLab.mission.showHint}
         {/if}
       </button>
 
@@ -206,7 +206,7 @@
         <div
           class="mt-1.5 p-2 bg-amber-50 border border-amber-300 text-[10.5px] text-amber-950 leading-relaxed"
         >
-          {experiment.hint}
+          {localizedExp ? localizedExp.hint : experiment.hint}
         </div>
       {/if}
     </div>
@@ -224,9 +224,9 @@
         : 'bg-gray-300 text-gray-500 border-gray-200 border-b-gray-400 border-r-gray-400 cursor-not-allowed'}"
     >
       {#if validation.isSolved}
-        [ <XpIcon name="check" class="inline w-3 h-3" /> VERIFY & COMPLETE LEVEL ]
+        [ <XpIcon name="check" class="inline w-3 h-3" /> {localeStore.t.logicLab.mission.verifyCompleteBtn} ]
       {:else}
-        <XpIcon name="lock-fill" class="inline w-3 h-3" /> Rangkai Sirkuit untuk Membuka
+        <XpIcon name="lock-fill" class="inline w-3 h-3" /> {localeStore.t.logicLab.mission.wireToUnlockBtn}
       {/if}
     </button>
   </div>

@@ -1,4 +1,6 @@
 import {
+	DEFAULT_MIN_WINDOW_HEIGHT,
+	DEFAULT_MIN_WINDOW_WIDTH,
 	WINDOW_BASE_X,
 	WINDOW_BASE_Y,
 	WINDOW_CASCADE_STEP,
@@ -8,7 +10,7 @@ import {
 } from '$lib/constants/desktop';
 import { wiraSave, type WiraSaveStore } from '$lib/stores/wiraSave.svelte';
 import { animationStore } from './animation.svelte';
-import type { AppDefinition, WindowInstance, WorkspaceBounds } from '$lib/types/os';
+import type { AppDefinition, WindowBounds, WindowInstance, WorkspaceBounds } from '$lib/types/os';
 
 export const WINDOW_OPEN_DURATION_MS = 160;
 export const WINDOW_CLOSE_DURATION_MS = 130;
@@ -135,6 +137,8 @@ export class WindowManagerStore {
 			y: clamped.y,
 			width,
 			height,
+			minWidth: appConfig.minWidth ?? DEFAULT_MIN_WINDOW_WIDTH,
+			minHeight: appConfig.minHeight ?? DEFAULT_MIN_WINDOW_HEIGHT,
 			zIndex,
 			isMinimized: false,
 			isMaximized: false,
@@ -267,7 +271,27 @@ export class WindowManagerStore {
 		win.y = clamped.y;
 	}
 
+	updateBounds(id: string, bounds: WindowBounds): void {
+		const win = this.windows.find((w) => w.id === id);
+		if (!win || win.isMaximized) return;
+
+		const minWidth = win.minWidth ?? DEFAULT_MIN_WINDOW_WIDTH;
+		const minHeight = win.minHeight ?? DEFAULT_MIN_WINDOW_HEIGHT;
+		const width = Math.max(minWidth, bounds.width);
+		const height = Math.max(minHeight, bounds.height);
+		const clamped = clampWindowPosition(bounds.x, bounds.y, width, height, this.workspaceBounds);
+
+		win.x = clamped.x;
+		win.y = clamped.y;
+		win.width = width;
+		win.height = height;
+	}
+
 	commitPosition(id: string): void {
+		this.commitBounds(id);
+	}
+
+	commitBounds(id: string): void {
 		const win = this.windows.find((w) => w.id === id);
 		if (!win || win.isMaximized) return;
 

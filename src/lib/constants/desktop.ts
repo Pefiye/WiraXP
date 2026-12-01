@@ -9,6 +9,8 @@ export const DEFAULT_USER_NAME = 'User';
 export const TASKBAR_HEIGHT = 40;
 export const TITLEBAR_HEIGHT = 32;
 export const MIN_VISIBLE_WINDOW_X = 100;
+export const DEFAULT_MIN_WINDOW_WIDTH = 240;
+export const DEFAULT_MIN_WINDOW_HEIGHT = 160;
 
 export const WINDOW_BASE_X = 80;
 export const WINDOW_BASE_Y = 48;

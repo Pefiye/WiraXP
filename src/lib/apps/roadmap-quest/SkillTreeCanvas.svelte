@@ -54,12 +54,12 @@
 </script>
 
 <section
-	class="flex flex-col h-full bg-white border-2 border-[#808080] border-b-white border-r-white p-3 overflow-hidden select-none"
+	class="@container flex flex-col h-full bg-white border-2 border-[#808080] border-b-white border-r-white p-2.5 @sm:p-3 overflow-hidden select-none"
 	data-testid="skill-tree-canvas"
 >
 	<!-- Header Track + Tombol Kembali ke Archive -->
 	<div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-gray-200 shrink-0">
-		<div class="flex items-center gap-2 min-w-0">
+		<div class="flex items-center gap-2 min-w-0 flex-1">
 			<button
 				type="button"
 				data-testid="back-to-archive-btn"
@@ -98,28 +98,28 @@
 
 	<!-- Kanvas Peta Jalur 10 Stasiun (Scrollable) -->
 	<div
-		class="flex-1 my-2 overflow-y-auto rounded-xs bg-[#FAF9F5] border border-gray-200 p-3 space-y-4"
+		class="flex-1 my-2 overflow-y-auto rounded-xs bg-[#FAF9F5] border border-gray-200 p-2.5 @sm:p-3 space-y-4"
 		style="background-image: radial-gradient(#E2E0D8 1px, transparent 1px); background-size: 14px 14px;"
 	>
 		<!-- ACT I: STATIONS #01 - #05 (MID-BOSS) -->
 		<div class="space-y-2">
-			<div class="flex items-center justify-between">
+			<div class="flex flex-wrap items-center justify-between gap-1.5">
 				<span
 					class="px-2 py-0.5 bg-[#EBF1FC] border border-[#93B4F5] text-[10px] font-extrabold text-[#0F2C6B] uppercase tracking-wider"
 				>
-					ACT I — Foundation Route (Stations #01 – #05)
+					{localeStore.t.roadmapQuest.skillTree.actOneTitle}
 				</span>
-				<span class="text-[10px] font-bold text-amber-800"><XpIcon name="shield-exclamation" class="w-3 h-3" /> Mid-Boss at #05</span>
+				<span class="text-[10px] font-bold text-amber-800"><XpIcon name="shield-exclamation" class="w-3 h-3" /> {localeStore.t.roadmapQuest.skillTree.midBossAt}</span>
 			</div>
 
-			<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+			<div class="grid grid-cols-1 @sm:grid-cols-2 gap-2.5">
 				{#each actOneStations as station (station.id)}
 					<button
 						type="button"
 						data-testid={`station-node-${station.order}`}
 						onclick={() => handleNodeClick(station)}
 						class="relative text-left p-2.5 border-2 transition-all cursor-pointer {station.isBoss
-							? 'sm:col-span-2'
+							? '@sm:col-span-2'
 							: ''} {station.isSelected ? 'ring-2 ring-[#0055EA]' : ''} {station.status === 'locked'
 							? 'bg-gray-100/90 border-gray-300 opacity-75'
 							: station.status === 'mastered'
@@ -141,7 +141,7 @@
 								<span
 									class="px-1.5 py-0.2 bg-[#F59E0B] text-white text-[9px] font-black uppercase rounded-xs animate-pulse"
 								>
-									<XpIcon name="bus-front" class="w-2.5 h-2.5" /> YOU ARE HERE
+									<XpIcon name="bus-front" class="w-2.5 h-2.5" /> {localeStore.t.roadmapQuest.skillTree.youAreHere}
 								</span>
 							{:else if station.status === 'mastered'}
 								<span class="text-[10px] font-bold text-amber-500">
@@ -158,15 +158,15 @@
 						<div class="mt-1.5 text-[9.5px] font-bold">
 							{#if station.status === 'mastered'}
 								<span class="text-[#2E8B57] flex items-center gap-1">
-									[<XpIcon name="check-lg" class="w-2.5 h-2.5 inline" /> MASTERED]
+									[<XpIcon name="check-lg" class="w-2.5 h-2.5 inline" /> {localeStore.t.roadmapQuest.masteredBadge}]
 								</span>
 							{:else if station.status === 'active'}
 								<span class="text-[#C2410C] flex items-center gap-1">
-									[<XpIcon name="caret-right-fill" class="w-2.5 h-2.5 inline" /> SOLVE ON RIGHT <XpIcon name="arrow-right" class="w-2.5 h-2.5 inline" />]
+									[<XpIcon name="caret-right-fill" class="w-2.5 h-2.5 inline" /> {localeStore.t.roadmapQuest.solveOnRight} <XpIcon name="arrow-right" class="w-2.5 h-2.5 inline" />]
 								</span>
 							{:else}
 								<span class="text-gray-500 flex items-center gap-1">
-									[<XpIcon name="lock-fill" class="w-2.5 h-2.5 inline" /> LOCKED — Finish #{String(station.order - 1).padStart(2, '0')}]
+									[<XpIcon name="lock-fill" class="w-2.5 h-2.5 inline" /> {localeStore.t.roadmapQuest.lockedFinishPrev(station.order - 1)}]
 								</span>
 							{/if}
 						</div>
@@ -179,34 +179,34 @@
 		<div class="flex items-center justify-center gap-2 py-0.5">
 			<div class="h-0.5 flex-1 bg-dashed border-t-2 border-dashed border-amber-400"></div>
 			<span
-				class="px-2.5 py-0.5 bg-amber-100 border border-amber-500 text-[9.5px] font-extrabold text-amber-900 uppercase flex items-center gap-1"
+				class="px-2.5 py-0.5 bg-amber-100 border border-amber-500 text-[9.5px] font-extrabold text-amber-900 uppercase flex items-center gap-1 text-center"
 			>
-				<XpIcon name="arrow-down" class="w-2.5 h-2.5 inline" /> Bridge to Advanced Mastery <XpIcon name="arrow-down" class="w-2.5 h-2.5 inline" />
+				<XpIcon name="arrow-down" class="w-2.5 h-2.5 inline shrink-0" /> {localeStore.t.roadmapQuest.skillTree.bridgeToAdvanced} <XpIcon name="arrow-down" class="w-2.5 h-2.5 inline shrink-0" />
 			</span>
 			<div class="h-0.5 flex-1 border-t-2 border-dashed border-amber-400"></div>
 		</div>
 
 		<!-- ACT II: STATIONS #06 - #10 (FINAL BOSS) -->
 		<div class="space-y-2">
-			<div class="flex items-center justify-between">
+			<div class="flex flex-wrap items-center justify-between gap-1.5">
 				<span
 					class="px-2 py-0.5 bg-[#EBF1FC] border border-[#93B4F5] text-[10px] font-extrabold text-[#0F2C6B] uppercase tracking-wider"
 				>
-					ACT II — Production Mastery (Stations #06 – #10)
+					{localeStore.t.roadmapQuest.skillTree.actTwoTitle}
 				</span>
 				<span class="text-[10px] font-bold text-red-700 flex items-center gap-1">
-					<XpIcon name="egg-fill" class="w-3 h-3 inline" /> Final Boss at #10
+					<XpIcon name="egg-fill" class="w-3 h-3 inline" /> {localeStore.t.roadmapQuest.skillTree.finalBossAt}
 				</span>
 			</div>
 
-			<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+			<div class="grid grid-cols-1 @sm:grid-cols-2 gap-2.5">
 				{#each actTwoStations as station (station.id)}
 					<button
 						type="button"
 						data-testid={`station-node-${station.order}`}
 						onclick={() => handleNodeClick(station)}
 						class="relative text-left p-2.5 border-2 transition-all cursor-pointer {station.isBoss
-							? 'sm:col-span-2'
+							? '@sm:col-span-2'
 							: ''} {station.isSelected ? 'ring-2 ring-[#0055EA]' : ''} {station.status === 'locked'
 							? 'bg-gray-100/90 border-gray-300 opacity-75'
 							: station.status === 'mastered'
@@ -228,7 +228,7 @@
 								<span
 									class="px-1.5 py-0.2 bg-[#F59E0B] text-white text-[9px] font-black uppercase rounded-xs animate-pulse flex items-center gap-1"
 								>
-									<XpIcon name="bus-front" class="w-2.5 h-2.5 inline" /> YOU ARE HERE
+									<XpIcon name="bus-front" class="w-2.5 h-2.5 inline" /> {localeStore.t.roadmapQuest.skillTree.youAreHere}
 								</span>
 							{:else if station.status === 'mastered'}
 								<span class="text-[10px] font-bold text-amber-500 flex items-center gap-0.5">
@@ -273,9 +273,9 @@
 
 	<!-- Legend Status -->
 	<div
-		class="flex items-center justify-between px-2.5 py-1.5 bg-[#F5F4EE] border border-gray-300 text-[10.5px] text-gray-700 shrink-0"
+		class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-2.5 py-1.5 bg-[#F5F4EE] border border-gray-300 text-[10.5px] text-gray-700 shrink-0"
 	>
-		<div class="flex items-center gap-3">
+		<div class="flex flex-wrap items-center gap-x-3 gap-y-1">
 			<span class="flex items-center gap-1.5">
 				<span class="w-2 h-2 rounded-full bg-[#2E8B57]"></span> {localeStore.t.roadmapQuest.mastered}
 			</span>

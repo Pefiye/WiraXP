@@ -393,12 +393,25 @@ function findTargetSpans(logText: string, expectedMatches: string[]): TextSpan[]
   return spans.sort((a, b) => a.start - b.start);
 }
 
+export interface HighlightTooltips {
+  partialMatch: string;
+  falseLead: string;
+  targetClue: string;
+}
+
+const DEFAULT_TOOLTIPS: HighlightTooltips = {
+  partialMatch: 'Partial target match — complete the pattern!',
+  falseLead: 'False Lead / Trap!',
+  targetClue: 'Target clue to capture'
+};
+
 function renderHighlightedDocument(
   logText: string,
   targetSpans: TextSpan[],
   userSpans: TextSpan[],
   expectedMatches: string[],
-  showTargetHints: boolean
+  showTargetHints: boolean,
+  tooltips: HighlightTooltips = DEFAULT_TOOLTIPS
 ): string {
   const boundaries = new Set<number>([0, logText.length]);
   if (showTargetHints) {
@@ -444,12 +457,12 @@ function renderHighlightedDocument(
       if (isExactExpected) {
         html += `<mark class="bg-yellow-300 text-black font-bold px-0.5 rounded-xs shadow-xs">${escapedSlice}</mark>`;
       } else if (isPartialOfTarget) {
-        html += `<mark class="bg-amber-200 text-black font-semibold border-b-2 border-amber-600 px-0.5 rounded-xs" title="Sebagian target cocok — lengkapi polanya!">${escapedSlice}</mark>`;
+        html += `<mark class="bg-amber-200 text-black font-semibold border-b-2 border-amber-600 px-0.5 rounded-xs" title="${escapeHtml(tooltips.partialMatch)}">${escapedSlice}</mark>`;
       } else {
-        html += `<mark class="bg-red-500 text-white font-bold px-0.5 rounded-xs animate-pulse" title="False Lead / Jebakan!">${escapedSlice}</mark>`;
+        html += `<mark class="bg-red-500 text-white font-bold px-0.5 rounded-xs animate-pulse" title="${escapeHtml(tooltips.falseLead)}">${escapedSlice}</mark>`;
       }
     } else if (showTargetHints && coveringTarget) {
-      html += `<mark class="bg-sky-400/15 text-slate-900 border-b border-dashed border-sky-600/75 px-0.5 rounded-xs" title="Target clue yang harus ditangkap">${escapedSlice}</mark>`;
+      html += `<mark class="bg-sky-400/15 text-slate-900 border-b border-dashed border-sky-600/75 px-0.5 rounded-xs" title="${escapeHtml(tooltips.targetClue)}">${escapedSlice}</mark>`;
     } else {
       html += escapedSlice;
     }
@@ -461,7 +474,8 @@ function renderHighlightedDocument(
 export function evaluateRegex(
   inputPattern: string,
   caseData: CaseData,
-  showTargetHints = true
+  showTargetHints = true,
+  tooltips: HighlightTooltips = DEFAULT_TOOLTIPS
 ): RegexEvaluationResult {
   const expectedCount = caseData.expectedMatches.length;
   const targetSpans = findTargetSpans(caseData.logText, caseData.expectedMatches);
@@ -480,7 +494,8 @@ export function evaluateRegex(
         targetSpans,
         [],
         caseData.expectedMatches,
-        showTargetHints
+        showTargetHints,
+        tooltips
       )
     };
   }
@@ -502,7 +517,8 @@ export function evaluateRegex(
         targetSpans,
         [],
         caseData.expectedMatches,
-        showTargetHints
+        showTargetHints,
+        tooltips
       )
     };
   }
@@ -531,7 +547,8 @@ export function evaluateRegex(
     targetSpans,
     userSpans,
     caseData.expectedMatches,
-    showTargetHints
+    showTargetHints,
+    tooltips
   );
 
   const hasFalseLeads = matchedTexts.some((item) => !caseData.expectedMatches.includes(item));

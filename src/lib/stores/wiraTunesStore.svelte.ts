@@ -1,4 +1,5 @@
 import { wiraSave } from './wiraSave.svelte';
+import { localeStore } from './locale.svelte';
 
 export interface WiraTrack {
 	id: string;
@@ -106,13 +107,13 @@ export async function addYouTubeTrack(
 ): Promise<{ ok: boolean; message: string }> {
 	const videoId = extractYouTubeId(url);
 	if (!videoId) {
-		return { ok: false, message: 'Link YouTube tidak valid. Tempel URL video YouTube yang benar.' };
+		return { ok: false, message: localeStore.t.wiraTunes.invalidUrl };
 	}
 
 	const existingIndex = wiraTunesStore.playlist.findIndex((t) => t.id === videoId);
 	if (existingIndex !== -1) {
 		wiraTunesStore.currentIndex = existingIndex;
-		return { ok: true, message: 'Lagu sudah ada di daftar, langsung diputar!' };
+		return { ok: true, message: localeStore.t.wiraTunes.alreadyInPlaylist };
 	}
 
 	const resolvedTitle =
@@ -122,7 +123,7 @@ export async function addYouTubeTrack(
 	wiraTunesStore.currentIndex = 0;
 	persistPlaylist();
 
-	return { ok: true, message: `Ditambahkan: ${resolvedTitle}` };
+	return { ok: true, message: localeStore.t.wiraTunes.addedTrack(resolvedTitle) };
 }
 
 export function updateTrackTitle(index: number, newTitle: string) {

@@ -52,6 +52,8 @@ export interface AppDefinition {
 /** Serializable runtime window instance (never holds Component references) */
 export type WindowTransitionState = 'opening' | 'closing' | 'minimizing' | 'restoring' | null;
 
+export type ResizeDirection = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw';
+
 export interface WindowInstance {
 	id: string;
 	appId: string;
@@ -60,6 +62,8 @@ export interface WindowInstance {
 	y: number;
 	width: number;
 	height: number;
+	minWidth?: number;
+	minHeight?: number;
 	zIndex: number;
 	isMinimized: boolean;
 	isMaximized: boolean;

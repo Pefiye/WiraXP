@@ -129,10 +129,10 @@
       >
         <XpIcon name="award" size={10} />
         {isFinalBoss
-          ? "FINAL EGG CRACKED!"
+          ? localeStore.t.roadmapQuest.stationSolved.bannerFinalBoss
           : isMidBoss
-            ? "ACT I MID-BOSS CLEARED!"
-            : "MISSION COMPLETED"}
+            ? localeStore.t.roadmapQuest.stationSolved.bannerMidBoss
+            : localeStore.t.roadmapQuest.stationSolved.bannerCompleted}
         <XpIcon name="award" size={10} />
       </div>
 
@@ -147,11 +147,11 @@
                 : 'border-emerald-700 text-emerald-700 bg-emerald-50/90'}"
           >
             {#if isFinalBoss}
-              <XpIcon name="egg-fill" class="w-3.5 h-3.5" /> EGG CRACKED
+              <XpIcon name="egg-fill" class="w-3.5 h-3.5" /> {localeStore.t.roadmapQuest.stationSolved.stampFinalBoss}
             {:else if isMidBoss}
-              <XpIcon name="shield-exclamation" class="w-3.5 h-3.5" /> MID-BOSS CLEARED
+              <XpIcon name="shield-exclamation" class="w-3.5 h-3.5" /> {localeStore.t.roadmapQuest.stationSolved.stampMidBoss}
             {:else}
-              <XpIcon name="check-lg" class="w-3.5 h-3.5" /> STATION MASTERED
+              <XpIcon name="check-lg" class="w-3.5 h-3.5" /> {localeStore.t.roadmapQuest.stationSolved.stampMastered}
             {/if}
           </div>
         </div>
@@ -163,10 +163,10 @@
           <h3 class="text-base font-bold text-slate-900">{station.title}</h3>
           <p class="text-xs text-gray-600 mt-0.5">
             {isFinalBoss
-              ? "Luar biasa! Seluruh 10 stasiun di jalur ini berhasil ditaklukkan!"
+              ? localeStore.t.roadmapQuest.stationSolved.descFinalBoss
               : isMidBoss
-                ? "Babak I tuntas! Gerbang menuju Stasiun #06–#10 telah terbuka."
-                : "Simulasi terverifikasi! Stasiun berikutnya telah terbuka."}
+                ? localeStore.t.roadmapQuest.stationSolved.descMidBoss
+                : localeStore.t.roadmapQuest.stationSolved.descMastered}
           </p>
         </div>
 
@@ -185,14 +185,14 @@
                   ? 'bg-emerald-100 border-emerald-600 text-emerald-900'
                   : 'bg-blue-100 border-blue-600 text-blue-900'}"
             >
-              {rank} RANK
+              {localeStore.t.roadmapQuest.stationSolved.rankLabel(rank)}
             </span>
           </div>
 
           <div
             class="border-t border-gray-200 pt-1.5 flex justify-between text-xs px-2"
           >
-            <span class="text-gray-600">Arcade Score:</span>
+            <span class="text-gray-600">{localeStore.t.roadmapQuest.stationSolved.arcadeScore}</span>
             <strong class="font-mono text-sm text-emerald-700">
               +{displayedScore.toLocaleString()} pts
             </strong>

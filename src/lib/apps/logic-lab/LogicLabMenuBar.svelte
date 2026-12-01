@@ -41,6 +41,8 @@
 
 <script lang="ts">
   import XpIcon from "../../components/os/XpIcon.svelte";
+  import { localeStore } from "$lib/stores/locale.svelte";
+  import { EXPERIMENTS } from "./logicEngine";
   let { windowId }: { windowId: string } = $props();
   let openMenu = $state<
     "file" | "edit" | "circuit" | "simulation" | "help" | null
@@ -62,7 +64,7 @@
 </script>
 
 <div
-  class="relative flex items-center px-1 bg-[#ECE9D8] border-b border-gray-300 text-xs text-black select-none"
+  class="relative flex flex-wrap items-center px-1 bg-[#ECE9D8] border-b border-gray-300 text-xs text-black select-none"
   onmouseleave={() => (openMenu = null)}
   role="menubar"
   tabindex="-1"
@@ -74,7 +76,7 @@
       class="px-2 py-1 hover:bg-[#0055EA] hover:text-white cursor-default focus:outline-none"
       onclick={() => toggleMenu("file")}
     >
-      File
+      {localeStore.t.logicLab.menu.file}
     </button>
     {#if openMenu === "file"}
       <div
@@ -85,14 +87,14 @@
           class="w-full text-left px-3 py-1 hover:bg-[#0055EA] hover:text-white"
           onclick={() => trigger("open-sandbox")}
         >
-          New Sandbox Circuit
+          {localeStore.t.logicLab.menu.newSandbox}
         </button>
         <button
           type="button"
           class="w-full text-left px-3 py-1 hover:bg-[#0055EA] hover:text-white"
           onclick={() => trigger("open-archive")}
         >
-          Open Experiment Archive...
+          {localeStore.t.logicLab.menu.openArchive}
         </button>
         <div class="my-1 border-t border-gray-300"></div>
         <button
@@ -100,7 +102,7 @@
           class="w-full text-left px-3 py-1 hover:bg-[#0055EA] hover:text-white"
           onclick={() => trigger("request-exit")}
         >
-          Exit to WiraXP Desktop
+          {localeStore.t.logicLab.menu.exitDesktop}
         </button>
       </div>
     {/if}
@@ -113,7 +115,7 @@
       class="px-2 py-1 hover:bg-[#0055EA] hover:text-white cursor-default focus:outline-none"
       onclick={() => toggleMenu("edit")}
     >
-      Edit
+      {localeStore.t.logicLab.menu.edit}
     </button>
     {#if openMenu === "edit"}
       <div
@@ -127,7 +129,7 @@
             : 'hover:bg-[#0055EA] hover:text-white'}"
           onclick={() => trigger("reset-wires", isArchive)}
         >
-          Reset All Wires
+          {localeStore.t.logicLab.menu.resetWires}
         </button>
         <button
           type="button"
@@ -137,7 +139,7 @@
             : 'hover:bg-[#0055EA] hover:text-white'}"
           onclick={() => trigger("reset-experiment", isArchive)}
         >
-          Reset Board Layout
+          {localeStore.t.logicLab.menu.resetBoard}
         </button>
       </div>
     {/if}
@@ -150,7 +152,7 @@
       class="px-2 py-1 hover:bg-[#0055EA] hover:text-white cursor-default focus:outline-none"
       onclick={() => toggleMenu("circuit")}
     >
-      Circuit
+      {localeStore.t.logicLab.menu.circuit}
     </button>
     {#if openMenu === "circuit"}
       <div
@@ -161,14 +163,14 @@
           class="w-full text-left px-3 py-1 hover:bg-[#0055EA] hover:text-white"
           onclick={() => trigger("open-archive")}
         >
-          Puzzle Experiments (5)
+          {localeStore.t.logicLab.menu.puzzleExperiments(EXPERIMENTS.length)}
         </button>
         <button
           type="button"
           class="w-full text-left px-3 py-1 hover:bg-[#0055EA] hover:text-white"
           onclick={() => trigger("open-sandbox")}
         >
-          Freeplay Sandbox Lab
+          {localeStore.t.logicLab.menu.freeplaySandbox}
         </button>
       </div>
     {/if}
@@ -181,7 +183,7 @@
       class="px-2 py-1 hover:bg-[#0055EA] hover:text-white cursor-default focus:outline-none"
       onclick={() => toggleMenu("simulation")}
     >
-      Simulation
+      {localeStore.t.logicLab.menu.simulation}
     </button>
     {#if openMenu === "simulation"}
       <div
@@ -195,7 +197,7 @@
             : 'hover:bg-[#0055EA] hover:text-white'}"
           onclick={() => trigger("run-sim", isArchive)}
         >
-          <XpIcon name="play-fill" class="inline w-3 h-3" /> Run Simulation
+          <XpIcon name="play-fill" class="inline w-3 h-3" /> {localeStore.t.logicLab.menu.runSim}
         </button>
         <button
           type="button"
@@ -205,7 +207,7 @@
             : 'hover:bg-[#0055EA] hover:text-white'}"
           onclick={() => trigger("pause-sim", isArchive)}
         >
-          <XpIcon name="pause-fill" class="inline w-3 h-3" /> Pause Simulation
+          <XpIcon name="pause-fill" class="inline w-3 h-3" /> {localeStore.t.logicLab.menu.pauseSim}
         </button>
       </div>
     {/if}
@@ -218,7 +220,7 @@
       class="px-2 py-1 hover:bg-[#0055EA] hover:text-white cursor-default focus:outline-none"
       onclick={() => toggleMenu("help")}
     >
-      Help
+      {localeStore.t.logicLab.menu.help}
     </button>
     {#if openMenu === "help"}
       <div
@@ -229,7 +231,7 @@
           class="w-full text-left px-3 py-1 hover:bg-[#0055EA] hover:text-white"
           onclick={() => trigger("open-handbook")}
         >
-          Logic Gates 101 Handbook
+          {localeStore.t.logicLab.menu.handbook}
         </button>
       </div>
     {/if}

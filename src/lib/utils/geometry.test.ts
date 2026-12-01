@@ -12,7 +12,8 @@ import {
 	clampContextMenuPosition,
 	clampIconPosition,
 	clampWindowPosition,
-	computeDefaultIconPositions
+	computeDefaultIconPositions,
+	computeResizedWindowBounds
 } from './geometry';
 
 describe('clampWindowPosition', () => {
@@ -91,6 +92,43 @@ describe('computeDefaultIconPositions', () => {
 			a: { x: ICON_START_X, y: ICON_START_Y },
 			b: { x: ICON_START_X, y: ICON_START_Y + ICON_STEP_Y },
 			c: { x: ICON_START_X + ICON_WIDTH + 16, y: ICON_START_Y }
+		});
+	});
+});
+
+describe('computeResizedWindowBounds', () => {
+	const workspace = { width: 1280, height: 680 };
+	const start = { x: 100, y: 80, width: 400, height: 300 };
+
+	it('resizes from se corner and clamps to workspace bounds', () => {
+		expect(computeResizedWindowBounds(start, 'se', 150, 100, 240, 160, workspace)).toEqual({
+			x: 100,
+			y: 80,
+			width: 550,
+			height: 400
+		});
+
+		expect(computeResizedWindowBounds(start, 'se', 2000, 2000, 240, 160, workspace)).toEqual({
+			x: 100,
+			y: 80,
+			width: 1180,
+			height: 600
+		});
+	});
+
+	it('anchors opposite edges when resizing from nw and enforces minWidth/minHeight', () => {
+		expect(computeResizedWindowBounds(start, 'nw', 300, 300, 240, 160, workspace)).toEqual({
+			x: 260,
+			y: 220,
+			width: 240,
+			height: 160
+		});
+
+		expect(computeResizedWindowBounds(start, 'nw', -500, -500, 240, 160, workspace)).toEqual({
+			x: 0,
+			y: 0,
+			width: 500,
+			height: 380
 		});
 	});
 });

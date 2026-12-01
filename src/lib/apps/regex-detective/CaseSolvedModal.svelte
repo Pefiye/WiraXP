@@ -105,7 +105,7 @@
 
 {#if isOpen}
   <div
-    class="absolute inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-hidden"
+    class="absolute inset-0 z-50 flex items-center justify-center bg-black/50 p-2 @sm:p-4 overflow-hidden"
     data-testid="case-solved-modal"
   >
     <!-- Partikel Konfeti Retro -->
@@ -119,16 +119,16 @@
     </div>
 
     <div
-      class="relative w-full max-w-[490px] bg-[#ECE9D8] border-2 border-[#0055EA] shadow-2xl text-black modal-entrance"
+      class="relative w-full max-w-[490px] max-h-full flex flex-col bg-[#ECE9D8] border-2 border-[#0055EA] shadow-2xl text-black modal-entrance overflow-hidden"
     >
       <!-- Title Bar XP -->
       <div
-        class="flex items-center justify-between px-3 py-1.5 bg-gradient-to-r from-[#0055EA] to-[#3E80ED] text-white text-xs font-bold"
+        class="flex items-center justify-between gap-2 px-3 py-1.5 bg-gradient-to-r from-[#0055EA] to-[#3E80ED] text-white text-xs font-bold shrink-0"
       >
-        <span><XpIcon name="trophy" class="inline w-3 h-3" /> {localeStore.t.regexDetective.caseSolved.title}</span>
+        <span class="truncate"><XpIcon name="trophy" class="inline w-3 h-3" /> {localeStore.t.regexDetective.caseSolved.title}</span>
         <button
           type="button"
-          class="w-5 h-5 flex items-center justify-center bg-red-600 hover:bg-red-500 border border-white text-white font-bold leading-none"
+          class="w-5 h-5 shrink-0 flex items-center justify-center bg-red-600 hover:bg-red-500 border border-white text-white font-bold leading-none"
           onclick={() => {
             commitCallSign();
             onBackToArchive();
@@ -138,36 +138,36 @@
         </button>
       </div>
 
-      <div class="p-4 space-y-3">
+      <div class="p-3 @sm:p-4 space-y-2.5 @sm:space-y-3 overflow-y-auto flex-1 min-h-0">
         <!-- Banner Stempel CASE CRACKED + Rank Badge -->
         <div
-          class="relative flex items-center justify-between bg-gradient-to-r from-white to-amber-50 border-2 border-gray-400 p-3 overflow-hidden"
+          class="relative flex flex-col @sm:flex-row items-start @sm:items-center justify-between gap-2 bg-gradient-to-r from-white to-amber-50 border-2 border-gray-400 p-2.5 @sm:p-3 overflow-hidden"
         >
-          <div class="space-y-1">
-            <div class="flex items-center gap-1.5">
+          <div class="space-y-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
               <span
                 class="px-1.5 py-0.5 text-[10px] font-black border {detectiveRank.color}"
               >
-                RANK {detectiveRank.grade} • {detectiveRank.label}
+                {localeStore.t.regexDetective.caseSolved.rankPrefix} {detectiveRank.grade} • {detectiveRank.label}
               </span>
               {#if streak > 1}
                 <span
                   class="px-1.5 py-0.5 text-[10px] font-bold bg-orange-100 text-orange-800 border border-orange-400"
                 >
                   <XpIcon name="fire" class="inline w-3 h-3" />
-                  {streak}x STREAK!
+                  {localeStore.t.regexDetective.caseSolved.streakBadge(streak)}
                 </span>
               {/if}
             </div>
             <p class="text-xs font-bold text-gray-600">{caseData.codeName}</p>
-            <h3 class="text-base font-bold text-black">{localizedCase ? localizedCase.title : caseData.title}</h3>
+            <h3 class="text-sm @sm:text-base font-bold text-black">{localizedCase ? localizedCase.title : caseData.title}</h3>
             <p class="text-xs text-green-700 font-semibold">
               {localeStore.t.regexDetective.caseSolved.allEvidenceClean}
             </p>
           </div>
 
           <div
-            class="stamp-slam shrink-0 border-4 border-red-600 bg-white/90 text-red-600 font-black text-sm px-2.5 py-1.5 tracking-wider uppercase shadow-md"
+            class="stamp-slam shrink-0 self-end @sm:self-center border-4 border-red-600 bg-white/90 text-red-600 font-black text-xs @sm:text-sm px-2 @sm:px-2.5 py-1 @sm:py-1.5 tracking-wider uppercase shadow-md"
           >
             {localeStore.t.regexDetective.caseSolved.caseCracked}
           </div>
@@ -218,7 +218,7 @@
         </div>
 
         <!-- Tombol Navigasi -->
-        <div class="flex items-center justify-between pt-2 gap-2">
+        <div class="flex flex-wrap items-center justify-between pt-2 gap-2">
           <button
             type="button"
             class="px-3 py-2 text-xs font-bold border-2 border-white border-b-gray-500 border-r-gray-500 bg-[#ECE9D8] hover:bg-gray-200 cursor-pointer"
@@ -233,7 +233,7 @@
           {#if hasNextCase}
             <button
               type="button"
-              class="flex-1 py-2 px-4 text-xs font-black text-white bg-[#388E3C] hover:bg-[#2E7D32] border-2 border-green-200 border-b-green-950 border-r-green-950 shadow-md cursor-pointer animate-pulse hover:animate-none"
+              class="flex-1 min-w-[140px] py-2 px-4 text-xs font-black text-white bg-[#388E3C] hover:bg-[#2E7D32] border-2 border-green-200 border-b-green-950 border-r-green-950 shadow-md cursor-pointer animate-pulse hover:animate-none"
               onclick={() => {
                 commitCallSign();
                 onNextCase();
@@ -245,7 +245,7 @@
           {:else}
             <button
               type="button"
-              class="flex-1 py-2 px-4 text-xs font-black text-white bg-[#0055EA] hover:bg-[#0044BD] border-2 border-blue-200 border-b-blue-950 border-r-blue-950 shadow-md cursor-pointer"
+              class="flex-1 min-w-[140px] py-2 px-4 text-xs font-black text-white bg-[#0055EA] hover:bg-[#0044BD] border-2 border-blue-200 border-b-blue-950 border-r-blue-950 shadow-md cursor-pointer"
               onclick={() => {
                 commitCallSign();
                 onBackToArchive();

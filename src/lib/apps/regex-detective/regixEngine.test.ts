@@ -41,4 +41,16 @@ describe('regexEngine', () => {
     expect(calculateArcadeScore(84, 1, 1000)).toBe(682);
     expect(calculateArcadeScore(9999, 10, 1000)).toBe(100);
   });
+
+  it('uses provided localized tooltips in highlighted HTML', () => {
+    const case1 = REGEX_CASES[0];
+    const result = evaluateRegex('EGG-99', case1, true, {
+      partialMatch: 'Partial custom',
+      falseLead: 'Trap custom',
+      targetClue: 'Target custom'
+    });
+
+    expect(result.formattedHtml).toContain('title="Trap custom"');
+    expect(result.formattedHtml).toContain('title="Target custom"');
+  });
 });

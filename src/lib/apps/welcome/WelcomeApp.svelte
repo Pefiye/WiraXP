@@ -327,39 +327,39 @@
 </script>
 
 <div
-  class="flex flex-col h-full bg-[#ECE9D8] text-neutral-900 select-none relative"
+  class="@container flex flex-col h-full bg-[#ECE9D8] text-neutral-900 select-none relative"
 >
   <!-- Classic Windows XP Wizard Top Banner -->
   <div
-    class="relative flex items-center justify-between px-5 py-3.5 text-white shrink-0 border-b-2 border-[#002266] shadow-sm"
+    class="relative flex items-center justify-between gap-3 px-3 py-2.5 @md:px-5 @md:py-3.5 text-white shrink-0 border-b-2 border-[#002266] shadow-sm"
     style="background: linear-gradient(135deg, #003399 0%, #1c5ed6 55%, #4a90f2 100%);"
   >
-    <div class="flex flex-col gap-0.5 z-10">
-      <div class="flex items-center gap-2">
-        <span class="text-lg font-bold tracking-tight drop-shadow-sm">
+    <div class="flex flex-col gap-0.5 z-10 min-w-0">
+      <div class="flex items-center gap-x-2 gap-y-1 flex-wrap">
+        <span class="text-base @md:text-lg font-bold tracking-tight drop-shadow-sm">
           Welcome to Wira<span class="text-[#ff9933] italic">XP</span>
         </span>
         <span
-          class="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-white/15 border border-white/25"
+          class="hidden @sm:inline text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-white/15 border border-white/25"
         >
           Professional Edition
         </span>
       </div>
-      <p class="text-xs text-blue-100">
+      <p class="text-[11px] @md:text-xs text-blue-100">
         {localeStore.t.welcome.bannerSubtitle}
       </p>
     </div>
 
     <div
-      class="w-11 h-11 rounded-lg bg-white/15 border border-white/30 flex items-center justify-center shadow-inner shrink-0"
+      class="hidden @xs:flex w-9 h-9 @md:w-11 @md:h-11 rounded-lg bg-white/15 border border-white/30 items-center justify-center shadow-inner shrink-0"
     >
-      <XpIcon name="pc-display" class="w-6 h-6 text-white" />
+      <XpIcon name="pc-display" class="w-5 h-5 @md:w-6 @md:h-6 text-white" />
     </div>
   </div>
 
   <!-- XP Property-Sheet Style Tabs -->
   <div
-    class="flex flex-wrap items-end gap-1 px-3.5 pt-2.5 bg-[#ECE9D8] border-b border-[#919B9C] shrink-0"
+    class="flex flex-wrap items-end gap-1 px-2 @md:px-3.5 pt-2.5 bg-[#ECE9D8] border-b border-[#919B9C] shrink-0 [&>button]:whitespace-nowrap [&>button]:px-2 @md:[&>button]:px-3.5"
   >
     <button
       type="button"
@@ -404,7 +404,7 @@
   </div>
 
   <!-- Tab Content Area: Beri padding lega dan isolasi scrollbar -->
-  <div class="flex-1 overflow-y-auto p-4 bg-[#F7F6F0]">
+  <div class="flex-1 overflow-y-auto p-2.5 @md:p-4 bg-[#F7F6F0]">
     {#if activeTab === "tour"}
       <div class="flex flex-col gap-3.5">
         <!-- Banner Intro Bergaya Windows XP Help & Support -->
@@ -428,7 +428,7 @@
         </div>
 
         <!-- Eye-Catching Retro Feature Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div class="grid grid-cols-1 @lg:grid-cols-2 gap-2.5">
           {#each tourFeatures as feature}
             <div
               class="flex flex-col justify-between p-3 rounded bg-white border border-[#D4D0C8] hover:border-[#7DA2CE] transition-all shadow-2xs hover:shadow-sm group"
@@ -483,7 +483,7 @@
 
         <!-- Banner Cepat Mulai Game Utama -->
         <div
-          class="flex items-center justify-between p-3 rounded bg-[#FFFBEA] border border-[#F2DE8B] shadow-2xs"
+          class="flex flex-wrap items-center justify-between gap-2 p-3 rounded bg-[#FFFBEA] border border-[#F2DE8B] shadow-2xs"
         >
           <div class="flex items-center gap-2">
             <XpIcon name="lightning-charge-fill" class="w-4 h-4 text-amber-600" />
@@ -505,7 +505,7 @@
       <div class="flex flex-col gap-3">
         <!-- Header Toolbar Programs: Info Total App (Kiri) & Switch Layout (Kanan) -->
         <div
-          class="flex items-center justify-between px-3 py-2 bg-white border border-[#D4D0C8] rounded shadow-2xs"
+          class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-white border border-[#D4D0C8] rounded shadow-2xs"
         >
           <div class="flex items-center gap-2">
             <span
@@ -535,7 +535,7 @@
                   : 'text-neutral-700 hover:bg-white/50'}"
               >
                 <XpIcon name="grid-fill" class="w-3 h-3" />
-                <span class="hidden sm:inline">{localeStore.t.welcome.grid}</span>
+                <span class="hidden @sm:inline">{localeStore.t.welcome.grid}</span>
               </button>
               <button
                 type="button"
@@ -547,7 +547,7 @@
                   : 'text-neutral-700 hover:bg-white/50'}"
               >
                 <XpIcon name="list-ul" class="w-3.5 h-3.5" />
-                <span class="hidden sm:inline">{localeStore.t.welcome.list}</span>
+                <span class="hidden @sm:inline">{localeStore.t.welcome.list}</span>
               </button>
             </div>
           </div>
@@ -556,7 +556,7 @@
         <!-- Render List Aplikasi: Grid atau List Vertikal dengan Gap Rapi -->
         <div
           class={programsLayout === "grid"
-            ? "grid grid-cols-1 sm:grid-cols-2 gap-2.5"
+            ? "grid grid-cols-1 @lg:grid-cols-2 @4xl:grid-cols-3 gap-2.5"
             : "flex flex-col gap-2"}
         >
           {#each launchableApps as app}
@@ -564,9 +564,9 @@
             <div
               class="flex {programsLayout === 'grid'
                 ? 'flex-col justify-between h-full'
-                : 'items-center justify-between'} p-3 rounded bg-white border border-[#D4D0C8] hover:border-[#7DA2CE] transition-all shadow-2xs hover:shadow-xs group gap-3"
+                : 'flex-wrap items-center justify-between'} p-3 rounded bg-white border border-[#D4D0C8] hover:border-[#7DA2CE] transition-all shadow-2xs hover:shadow-xs group gap-3"
             >
-              <div class="flex items-start gap-3 min-w-0">
+              <div class="flex items-start gap-3 min-w-0 flex-1 basis-56">
                 <div
                   class="w-10 h-10 rounded bg-[#F1EFE8] border border-[#D4D0C8] group-hover:border-[#7DA2CE] flex items-center justify-center shrink-0 shadow-2xs transition-colors"
                 >
@@ -615,7 +615,7 @@
     {:else if activeTab === "specs"}
       <div class="flex flex-col gap-3 text-xs">
         <div
-          class="flex items-center gap-4 p-3.5 rounded bg-white border border-[#D4D0C8] shadow-2xs"
+          class="flex items-center gap-3 @md:gap-4 p-3 @md:p-3.5 rounded bg-white border border-[#D4D0C8] shadow-2xs"
         >
           <div
             class="w-12 h-12 rounded-lg bg-gradient-to-br from-[#226be3] to-[#003ddc] flex items-center justify-center text-white shadow shrink-0"
@@ -636,7 +636,7 @@
         </div>
 
         <div
-          class="grid grid-cols-2 gap-2.5 p-3.5 rounded bg-white border border-[#D4D0C8] shadow-2xs"
+          class="grid grid-cols-1 @sm:grid-cols-[auto_1fr] gap-x-4 gap-y-1 @sm:gap-y-2.5 p-3 @md:p-3.5 rounded bg-white break-words border border-[#D4D0C8] shadow-2xs"
         >
           <div class="text-neutral-500">{localeStore.t.welcome.shellEngine}</div>
           <div class="font-medium text-neutral-900">
@@ -657,7 +657,7 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-2 pt-1">
+        <div class="flex flex-wrap items-center gap-2 pt-1">
           <button
             type="button"
             onclick={() => launchApp("settings")}
@@ -679,7 +679,7 @@
     {:else if activeTab === "credits"}
       <div class="flex flex-col gap-3">
         <div
-          class="flex items-center justify-between pb-1 border-b border-[#D4D0C8]"
+          class="flex flex-wrap items-center justify-between gap-2 pb-1 border-b border-[#D4D0C8]"
         >
           <div>
             <h2 class="text-[13px] font-bold text-[#003c74]">
@@ -737,7 +737,7 @@
                 kalian memahami hal-hal basic seputar informatika. Terima kasih!""
               </span>
             </div>
-            <div class="flex gap-2 pt-1">
+            <div class="flex flex-wrap gap-x-3 gap-y-1 pt-1">
               <a
                 href="https://github.com/wldnz"
                 target="_blank"
@@ -785,7 +785,7 @@
                 - "The purpose of WiraXP is to help people get the general idea of what programming is with fun and interactive programs."
               </span>
             </div>
-            <div class="flex gap-2 pt-1">
+            <div class="flex flex-wrap gap-x-3 gap-y-1 pt-1">
               <a
                 href="https://github.com/pefiye"
                 target="_blank"
@@ -827,7 +827,7 @@
 
   <!-- Classic XP Wizard Footer -->
   <div
-    class="flex items-center justify-between px-4 py-2.5 bg-[#ECE9D8] border-t border-[#ACA899] shrink-0 shadow-xs"
+    class="flex flex-wrap items-center justify-between gap-2 px-3 @md:px-4 py-2.5 bg-[#ECE9D8] border-t border-[#ACA899] shrink-0 shadow-xs"
   >
     <label
       class="flex items-center gap-2 text-xs text-neutral-800 cursor-pointer"

@@ -51,7 +51,6 @@
     type: "error" | "warning" | "info";
     text: string;
   } | null>(null);
-  let mobileTab = $state<"evidence" | "mission">("evidence");
   let inputElement: HTMLInputElement | undefined = $state();
 
   let isShaking = $state(false);
@@ -61,8 +60,11 @@
   let shakeTimeout: ReturnType<typeof setTimeout> | undefined;
   let stampTimeout: ReturnType<typeof setTimeout> | undefined;
 
+  let localizedCase = $derived(localeStore.t.regexDetective.cases[caseData.id]);
+  let localizedHints = $derived(localizedCase?.hints ?? caseData.hints);
+
   let evaluation = $derived(
-    evaluateRegex(inputPattern, caseData, showTargetRadar),
+    evaluateRegex(inputPattern, caseData, showTargetRadar, localeStore.t.regexDetective.tooltips),
   );
   let liveScore = $derived(
     calculateArcadeScore(elapsedSeconds, hintsUsed, caseData.basePoints),
@@ -75,7 +77,6 @@
     hintsUsed = 0;
     feedbackBanner = null;
     failStampOverlay = null;
-    mobileTab = "evidence";
   });
 
   $effect(() => {
@@ -131,7 +132,7 @@
   }
 
   function revealNextHint() {
-    if (hintsUsed >= caseData.hints.length) {
+    if (hintsUsed >= localizedHints.length) {
       feedbackBanner = {
         type: "info",
         text: localeStore.t.regexDetective.failure.allHintsUsed,
@@ -236,13 +237,13 @@
         <span class="hidden @sm:inline">{localeStore.t.regexDetective.evidenceLocker}</span>
         <span class="@sm:hidden">{localeStore.t.regexDetective.backToArchive}</span>
       </button>
-      <span class="font-bold text-[#0055EA] truncate" title="{caseData.codeName}: {caseData.title}"
-        >{caseData.codeName}: {localeStore.t.regexDetective.cases[caseData.id]?.title ?? caseData.title}</span
+      <span class="font-bold text-[#0055EA] truncate" title="{caseData.codeName}: {localizedCase?.title ?? caseData.title}"
+        >{caseData.codeName}: {localizedCase?.title ?? caseData.title}</span
       >
       <span
         class="hidden @lg:inline-block shrink-0 px-1.5 py-0.5 text-[10px] font-bold bg-blue-100 text-blue-900 border border-blue-300"
       >
-        {caseData.difficulty}
+        {localeStore.t.regexDetective.difficulty[caseData.difficulty] ?? caseData.difficulty}
       </span>
     </div>
 
@@ -268,46 +269,18 @@
     </div>
   </div>
 
-  <!-- Tab Switcher Khusus Window Sempit (< 672px) -->
-  <div
-    class="flex @2xl:hidden border-b border-gray-400 bg-[#D4D0C8] px-2 pt-1 gap-1 text-xs shrink-0"
-  >
-    <button
-      type="button"
-      class="px-3 py-1 font-bold border border-b-0 rounded-t cursor-pointer {mobileTab ===
-      'evidence'
-        ? 'bg-white text-[#0055EA]'
-        : 'bg-[#ECE9D8] text-gray-700'}"
-      onclick={() => (mobileTab = "evidence")}
-    >
-      <XpIcon name="file-earmark" class="inline w-3 h-3" /> Evidence Log ({evaluation.matchCount}/{evaluation.expectedCount})
-    </button>
-    <button
-      type="button"
-      class="px-3 py-1 font-bold border border-b-0 rounded-t cursor-pointer {mobileTab ===
-      'mission'
-        ? 'bg-white text-[#0055EA]'
-        : 'bg-[#ECE9D8] text-gray-700'}"
-      onclick={() => (mobileTab = "mission")}
-    >
-      <XpIcon name="bullseye" class="inline w-3 h-3" /> Mission & Cracker
-    </button>
-  </div>
-
-  <!-- Area Kerja Utama 2-Panel -->
-  <div class="flex-1 flex flex-col @2xl:flex-row gap-2 p-2 overflow-hidden min-h-0">
+  <!-- Area Kerja Utama 2-Panel (Vertical split on narrow, Side-by-side on @2xl+) -->
+  <div class="flex-1 flex flex-col @2xl:flex-row gap-1.5 @md:gap-2 p-1.5 @md:p-2 overflow-hidden min-h-0">
     <!-- PANEL KIRI (58%): Viewer Dokumen Bukti -->
     <div
-      class="{mobileTab === 'evidence'
-        ? 'flex'
-        : 'hidden'} @2xl:flex @2xl:w-[58%] flex-1 @2xl:flex-initial flex-col min-h-0 bg-white border-2 {isShaking
+      class="flex h-[38%] min-h-[110px] @md:h-[42%] @2xl:h-auto @2xl:w-[58%] @2xl:flex-initial flex-col bg-white border-2 {isShaking
         ? 'border-red-500'
-        : 'border-gray-500 border-b-white border-r-white'} overflow-hidden transition-colors"
+        : 'border-gray-500 border-b-white border-r-white'} overflow-hidden transition-colors shrink-0 @2xl:shrink"
     >
       <div
-        class="flex items-center justify-between gap-2 px-3 py-1.5 bg-[#0055EA] text-white text-xs font-bold shrink-0"
+        class="flex items-center justify-between gap-2 px-2 @md:px-3 py-1 @md:py-1.5 bg-[#0055EA] text-white text-xs font-bold shrink-0"
       >
-        <span class="truncate">CONFIDENTIAL — {caseData.fileName}</span>
+        <span class="truncate">{localeStore.t.regexDetective.confidentialPrefix} — {caseData.fileName}</span>
         <button
           type="button"
           class="shrink-0 px-2 py-0.5 text-[10px] font-bold rounded-xs border {showTargetRadar
@@ -316,12 +289,12 @@
           onclick={onToggleTargetRadar}
           title={localeStore.t.regexDetective.radarLabel}
         >
-          <XpIcon name="eye" class="inline w-3 h-3" /> {localeStore.t.regexDetective.radar} {showTargetRadar ? "ON" : "OFF"}
+          <XpIcon name="eye" class="inline w-3 h-3" /> {localeStore.t.regexDetective.radar} {showTargetRadar ? localeStore.t.regexDetective.radarOn : localeStore.t.regexDetective.radarOff}
         </button>
       </div>
 
       <div
-        class="flex-1 p-3 @md:p-4 overflow-y-auto font-mono text-xs @md:text-sm leading-relaxed select-text bg-[#FAFAFA]"
+        class="flex-1 p-2 @md:p-4 overflow-y-auto font-mono text-xs @md:text-sm leading-relaxed select-text bg-[#FAFAFA]"
       >
         <pre
           class="whitespace-pre-wrap break-words font-mono"
@@ -329,9 +302,9 @@
       </div>
 
       <div
-        class="px-3 py-1.5 bg-[#ECE9D8] border-t border-gray-300 text-[11px] text-gray-700 flex flex-wrap items-center justify-between gap-2 shrink-0"
+        class="px-2 @md:px-3 py-1 @md:py-1.5 bg-[#ECE9D8] border-t border-gray-300 text-[10px] @md:text-[11px] text-gray-700 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 shrink-0"
       >
-        <div class="flex flex-wrap items-center gap-2.5">
+        <div class="flex flex-wrap items-center gap-2 @md:gap-2.5">
           <span>
             <span
               class="inline-block w-2.5 h-2.5 bg-sky-400/20 border-b border-dashed border-sky-600 align-middle"
@@ -349,7 +322,7 @@
           </span>
         </div>
         <span>
-          Status:
+          {localeStore.t.regexDetective.statusLabel}
           {#if !evaluation.isValidRegex}
             <strong class="text-red-600">{localeStore.t.regexDetective.syntaxError}</strong>
           {:else if evaluation.hasFalseLeads}
@@ -365,9 +338,7 @@
 
     <!-- PANEL KANAN (42%): Misi, Timer, Input Box, Tombol Aksi -->
     <div
-      class="{mobileTab === 'mission'
-        ? 'flex'
-        : 'hidden'} @2xl:flex @2xl:w-[42%] flex-1 @2xl:flex-initial flex-col gap-2 overflow-y-auto min-h-0"
+      class="flex @2xl:w-[42%] flex-1 @2xl:flex-initial flex-col gap-1.5 @md:gap-2 overflow-y-auto min-h-0"
     >
       <div class="bg-white border border-gray-400 p-2.5 @md:p-3 flex flex-col gap-2 shrink-0">
         <div
@@ -376,13 +347,13 @@
           {localeStore.t.regexDetective.missionStatus}
         </div>
 
-        <p class="text-xs text-gray-800 leading-relaxed">{localeStore.t.regexDetective.cases[caseData.id]?.briefing ?? caseData.briefing}</p>
+        <p class="text-xs text-gray-800 leading-relaxed">{localizedCase?.briefing ?? caseData.briefing}</p>
 
         <div
           class="bg-blue-50 border border-blue-200 p-2 text-xs text-blue-950"
         >
           <strong>{localeStore.t.regexDetective.clue}</strong>
-          {caseData.clueHintText}
+          {localizedCase?.clueHintText ?? caseData.clueHintText}
         </div>
 
         <div class="grid grid-cols-3 gap-1.5 text-center text-xs pt-0.5">
@@ -471,18 +442,18 @@
             class="bg-yellow-50 border border-yellow-300 p-2 text-xs space-y-1"
           >
             <div class="font-bold text-yellow-900">
-              <XpIcon name="lightbulb-fill" class="inline w-3 h-3" /> {localeStore.t.regexDetective.hintsTitle} ({hintsUsed}/{caseData.hints.length}):
+              <XpIcon name="lightbulb-fill" class="inline w-3 h-3" /> {localeStore.t.regexDetective.hintsTitle} ({hintsUsed}/{localizedHints.length}):
             </div>
-            {#each caseData.hints.slice(0, hintsUsed) as hint, idx}
+            {#each localizedHints.slice(0, hintsUsed) as hint, idx}
               <p class="text-yellow-950">{idx + 1}. {hint}</p>
             {/each}
           </div>
         {/if}
 
-        <div class="flex flex-wrap gap-2 mt-auto pt-2">
+        <div class="flex flex-wrap gap-1.5 @md:gap-2 mt-auto pt-1.5 @md:pt-2">
           <button
             type="button"
-            class="flex-1 py-2 px-3 text-xs font-bold text-white bg-[#388E3C] hover:bg-[#2E7D32] border-2 border-green-200 border-b-green-900 border-r-green-900 active:border-t-green-900 active:border-l-green-900 cursor-pointer"
+            class="flex-1 min-w-[120px] py-1.5 @md:py-2 px-3 text-xs font-bold text-white bg-[#388E3C] hover:bg-[#2E7D32] border-2 border-green-200 border-b-green-900 border-r-green-900 active:border-t-green-900 active:border-l-green-900 cursor-pointer"
             onclick={handleTestMatch}
             data-testid="test-match-btn"
           >
@@ -491,9 +462,9 @@
 
           <button
             type="button"
-            class="py-2 px-3 text-xs font-bold border-2 border-white border-b-gray-500 border-r-gray-500 bg-[#ECE9D8] hover:bg-gray-200 disabled:opacity-50 cursor-pointer"
+            class="py-1.5 @md:py-2 px-3 text-xs font-bold border-2 border-white border-b-gray-500 border-r-gray-500 bg-[#ECE9D8] hover:bg-gray-200 disabled:opacity-50 cursor-pointer"
             onclick={revealNextHint}
-            disabled={hintsUsed >= caseData.hints.length}
+            disabled={hintsUsed >= localizedHints.length}
             data-testid="hint-btn"
           >
             <XpIcon name="lightbulb-fill" class="inline w-3 h-3" /> {localeStore.t.regexDetective.hintBtn}
@@ -506,21 +477,22 @@
   <!-- BAR BAWAH: Tray Balok Helper Token -->
   {#if showCheatsheet}
     <div
-      class="px-2.5 py-1.5 bg-[#D4D0C8] border-t border-gray-400 flex items-center gap-2 text-xs shrink-0 overflow-x-auto"
+      class="px-2 @md:px-2.5 py-1 @md:py-1.5 bg-[#D4D0C8] border-t border-gray-400 flex items-center gap-1.5 @md:gap-2 text-xs shrink-0"
     >
       <span class="font-bold text-gray-800 shrink-0 hidden @lg:inline"
         >{localeStore.t.regexDetective.toolPalette}</span
       >
-      <div class="flex items-center gap-1.5 shrink-0">
+      <div class="flex flex-wrap items-center gap-1 @md:gap-1.5">
         {#each REGEX_HELPER_TOKENS as item}
+          {@const localizedToken = localeStore.t.regexDetective.helperTokens[item.token]}
           <button
             type="button"
-            title={item.desc}
-            class="px-2 py-0.5 font-mono text-xs font-bold bg-[#ECE9D8] hover:bg-blue-50 border-2 border-white border-b-gray-500 border-r-gray-500 active:border-t-gray-500 active:border-l-gray-500 cursor-pointer shrink-0"
+            title={localizedToken?.desc ?? item.desc}
+            class="px-1.5 @md:px-2 py-0.5 font-mono text-[11px] @md:text-xs font-bold bg-[#ECE9D8] hover:bg-blue-50 border-2 border-white border-b-gray-500 border-r-gray-500 active:border-t-gray-500 active:border-l-gray-500 cursor-pointer"
             onclick={() => insertToken(item.token)}
             data-testid={`token-chip-${item.token}`}
           >
-            {item.label}
+            {localizedToken?.label ?? item.label}
           </button>
         {/each}
       </div>

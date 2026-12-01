@@ -33,6 +33,7 @@ export interface ConveyorToken {
 	label: string;
 	kind: TokenKind;
 	category: string;
+	templateIndex?: number;
 	lane: number;
 	/** Horizontal progress along the belt: 0 (left spawn) -> 100 (AI Core hopper) */
 	xPct: number;
@@ -259,7 +260,8 @@ export function spawnToken(
 ): ConveyorToken {
 	const isToxic = rng() < 0.45;
 	const pool = isToxic ? mission.toxicTokens : mission.cleanTokens;
-	const template = pool[Math.floor(rng() * pool.length) % pool.length];
+	const templateIndex = Math.floor(rng() * pool.length) % pool.length;
+	const template = pool[templateIndex];
 	const safeLanes = Math.max(1, Math.min(MAX_LANE_COUNT, activeLanes));
 	const lane = Math.floor(rng() * safeLanes) % safeLanes;
 	const speedVariance = 0.9 + rng() * 0.25;
@@ -269,6 +271,7 @@ export function spawnToken(
 		label: template.label,
 		kind: template.kind,
 		category: template.category,
+		templateIndex,
 		lane,
 		xPct: 0,
 		speedPctPerSec: mission.tokenSpeedPctPerSec * speedMultiplier * speedVariance

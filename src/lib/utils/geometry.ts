@@ -5,7 +5,13 @@ import {
 	MIN_VISIBLE_WINDOW_X,
 	TITLEBAR_HEIGHT
 } from '$lib/constants/desktop';
-import type { DesktopIconPosition, DesktopIconSize, WorkspaceBounds } from '$lib/types/os';
+import type {
+	DesktopIconPosition,
+	DesktopIconSize,
+	ResizeDirection,
+	WindowBounds,
+	WorkspaceBounds
+} from '$lib/types/os';
 
 /**
  * Clamps a window's top-left coordinates so its title bar stays reachable
@@ -28,6 +34,55 @@ export function clampWindowPosition(
 	const clampedY = Math.min(Math.max(y, minY), maxY);
 
 	return { x: clampedX, y: clampedY };
+}
+
+/**
+ * Computes new window bounds during an 8-way resize drag, enforcing minimum
+ * dimensions and keeping resized edges within the workspace.
+ */
+export function computeResizedWindowBounds(
+	startBounds: WindowBounds,
+	direction: ResizeDirection,
+	deltaX: number,
+	deltaY: number,
+	minWidth: number,
+	minHeight: number,
+	workspace: WorkspaceBounds
+): WindowBounds {
+	const safeMinWidth = Math.min(Math.max(1, minWidth), Math.max(1, workspace.width));
+	const safeMinHeight = Math.min(Math.max(1, minHeight), Math.max(1, workspace.height));
+
+	let x = startBounds.x;
+	let y = startBounds.y;
+	let width = startBounds.width;
+	let height = startBounds.height;
+
+	if (direction.includes('e')) {
+		const maxWidth = Math.max(safeMinWidth, workspace.width - startBounds.x);
+		width = Math.min(Math.max(safeMinWidth, startBounds.width + deltaX), maxWidth);
+	}
+
+	if (direction.includes('s')) {
+		const maxHeight = Math.max(safeMinHeight, workspace.height - startBounds.y);
+		height = Math.min(Math.max(safeMinHeight, startBounds.height + deltaY), maxHeight);
+	}
+
+	if (direction.includes('w')) {
+		const right = startBounds.x + startBounds.width;
+		const minX = Math.min(0, startBounds.x);
+		const maxX = right - safeMinWidth;
+		x = Math.min(Math.max(minX, startBounds.x + deltaX), maxX);
+		width = right - x;
+	}
+
+	if (direction.includes('n')) {
+		const bottom = startBounds.y + startBounds.height;
+		const maxY = bottom - safeMinHeight;
+		y = Math.min(Math.max(0, startBounds.y + deltaY), maxY);
+		height = bottom - y;
+	}
+
+	return { x, y, width, height };
 }
 
 /**

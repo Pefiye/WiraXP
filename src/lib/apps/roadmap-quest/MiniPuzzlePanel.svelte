@@ -141,7 +141,11 @@
       feedbackBanner = null;
       const nextRouted = routedCount + 1;
       routedCount = nextRouted;
-      lastGateFeedback = `Paket #${currentScenarioIdx + 1} (${current.endpoint}) berhasil lewat gerbang ${code}!`;
+      lastGateFeedback = localeStore.t.roadmapQuest.puzzle.packetPassedGate(
+        currentScenarioIdx + 1,
+        current.endpoint,
+        code,
+      );
 
       if (nextRouted >= scenarios.length) {
         onCompleteStation();
@@ -150,7 +154,7 @@
       }
     } else {
       triggerShakeError(
-        `Gerbang ${code} salah untuk "${current.prompt}". Coba pilih gerbang status lain!`,
+        localeStore.t.roadmapQuest.puzzle.wrongGateError(code, current.prompt),
       );
     }
   }
@@ -160,6 +164,7 @@
       const result = validatePipelineOrder(
         placedSlots,
         station.correctOrder ?? [],
+        localeStore.current,
       );
       if (result.isValid) {
         onCompleteStation();
@@ -174,6 +179,7 @@
         flexJustify,
         flexAlign,
         station.flexboxConfig,
+        localeStore.current,
       );
       if (result.isValid) {
         onCompleteStation();
@@ -283,17 +289,17 @@
                     placedSlots = next;
                   }}
                 >
-                  Remove
+                  {localeStore.t.roadmapQuest.puzzle.remove}
                 </button>
               {/if}
             </div>
 
             {#if assignedId}
               <div
-                class="px-2 py-1.5 bg-[#DCFCE7] border border-[#166534] font-mono text-[11px] font-bold text-[#14532D] flex items-center justify-between"
+                class="px-2 py-1.5 bg-[#DCFCE7] border border-[#166534] font-mono text-[11px] font-bold text-[#14532D] flex items-center justify-between gap-2"
               >
-                <span>[ {getCardLabel(assignedId)} ]</span>
-                <span><XpIcon name="check" size={9} /></span>
+                <span class="break-words min-w-0">[ {getCardLabel(assignedId)} ]</span>
+                <span class="shrink-0"><XpIcon name="check" size={9} /></span>
               </div>
             {:else}
               <div class="py-0.5 text-[10px] text-gray-400 italic">
@@ -308,7 +314,7 @@
         <div
           class="text-[9.5px] font-extrabold tracking-wider text-gray-600 uppercase"
         >
-          KLIK KARTU DI BAWAH UNTUK MEMASUKKAN:
+          {localeStore.t.roadmapQuest.puzzle.clickCardToInsert}
         </div>
         {#each station.pipelineCards as card (card.id)}
           {@const isPlaced = placedSlots.includes(card.id)}
@@ -320,13 +326,13 @@
               e.dataTransfer?.setData("text/plain", card.id);
             }}
             onclick={() => handleCardClick(card.id)}
-            class="w-full text-left px-2.5 py-2 font-mono text-[11px] border flex items-center justify-between transition-all cursor-pointer {isPlaced
+            class="w-full text-left px-2.5 py-2 font-mono text-[11px] border flex items-center justify-between gap-2 transition-all cursor-pointer {isPlaced
               ? 'bg-gray-200 border-gray-300 text-gray-500'
               : 'bg-[#1A2E1D] hover:bg-[#243E28] border-[#0F1F12] text-[#A7F3D0] shadow-2xs'}"
           >
-            <span>⋮⋮ [ {card.label} ]</span>
-            <span class="text-[9px] font-sans font-bold uppercase">
-              {isPlaced ? "TERPASANG" : "+ PILIH"}
+            <span class="break-words min-w-0">⋮⋮ [ {card.label} ]</span>
+            <span class="text-[9px] font-sans font-bold uppercase shrink-0">
+              {isPlaced ? localeStore.t.roadmapQuest.puzzle.placed : localeStore.t.roadmapQuest.puzzle.selectPlus}
             </span>
           </button>
         {/each}
@@ -352,8 +358,10 @@
               class="flex items-center justify-between text-[9.5px] font-mono text-amber-300"
             >
               <span
-                >PAKET #{currentScenarioIdx + 1} DARI {station.httpScenarios
-                  .length}</span
+                >{localeStore.t.roadmapQuest.puzzle.packetOf(
+                  currentScenarioIdx + 1,
+                  station.httpScenarios.length,
+                )}</span
               >
               <span>{activeScenario.endpoint}</span>
             </div>
@@ -377,7 +385,7 @@
         <div
           class="text-[9.5px] font-extrabold tracking-wider text-gray-600 uppercase"
         >
-          PILIH GERBANG RESPONS YANG TEPAT:
+          {localeStore.t.roadmapQuest.puzzle.chooseRightGate}
         </div>
         <div class="space-y-1.5">
           {#each station.httpGates as gate (gate.code)}
@@ -393,7 +401,7 @@
                   {gate.desc}
                 </div>
               </div>
-              <span class="font-bold text-xs shrink-0 inline-flex items-center gap-1">PILIH <XpIcon name="arrow-right-short" size={9} /></span>
+              <span class="font-bold text-xs shrink-0 inline-flex items-center gap-1">{localeStore.t.roadmapQuest.puzzle.selectGate} <XpIcon name="arrow-right-short" size={9} /></span>
             </button>
           {/each}
         </div>
@@ -415,7 +423,7 @@
             <div
               class="px-2 py-1 border-2 border-dashed border-amber-400 text-[9px] font-mono text-amber-300 bg-amber-400/10"
             >
-              TARGET ZONE
+              {localeStore.t.roadmapQuest.puzzle.targetZone}
             </div>
           </div>
 
@@ -431,7 +439,7 @@
 
         <div class="space-y-1.5 bg-white border border-gray-300 p-2">
           <div class="text-[10px] font-mono font-bold text-slate-700">
-            1. justify-content (Horizontal):
+            {localeStore.t.roadmapQuest.puzzle.justifyHorizontal}
           </div>
           <div class="grid grid-cols-3 gap-1">
             {#each ["flex-start", "center", "flex-end"] as val}

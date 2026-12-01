@@ -4,6 +4,7 @@
   import { windowManager } from "../../stores/windowManager.svelte";
   import { wiraSave } from "../../stores/wiraSave.svelte";
   import { getPlayerName } from "$lib/utils/playerIdentity";
+  import { localeStore } from "$lib/stores/locale.svelte";
   import BreadboardCanvas from "./BreadboardCanvas.svelte";
   import ComponentToolbox from "./ComponentToolbox.svelte";
   import ExperimentArchiveView from "./ExperimentArchiveView.svelte";
@@ -462,7 +463,7 @@
 <svelte:window onkeydown={handleAppKeyDown} />
 
 <div
-  class="relative flex flex-col h-full bg-[#ECE9D8] text-black overflow-hidden"
+  class="@container relative flex flex-col h-full bg-[#ECE9D8] text-black overflow-hidden"
   data-testid="logic-lab-app"
   data-app-id={appId}
 >
@@ -485,7 +486,7 @@
 
   <!-- Area Konten Utama -->
   {#if viewMode === "archive"}
-    <div class="flex-1 overflow-hidden">
+    <div class="flex-1 overflow-hidden min-h-0">
       <ExperimentArchiveView
         experiments={EXPERIMENTS}
         {stats}
@@ -496,12 +497,12 @@
     </div>
   {:else}
     <div
-      class="flex-1 flex flex-col md:flex-row gap-2.5 p-2.5 overflow-y-auto md:overflow-hidden min-h-0"
+      class="flex-1 flex flex-col @md:flex-row gap-2 @md:gap-2.5 p-2 @md:p-2.5 overflow-y-auto @md:overflow-hidden min-h-0"
     >
       <!-- Panel Kiri: Toolbox Komponen (Collapsible) -->
       {#if !isToolboxCollapsed}
         <div
-          class="w-full md:w-[190px] shrink-0 max-h-[165px] md:max-h-none overflow-y-auto md:overflow-hidden"
+          class="w-full @md:w-[190px] @xl:w-[210px] shrink-0 max-h-[175px] @md:max-h-none overflow-y-auto @md:overflow-hidden"
         >
           <ComponentToolbox
             mode={viewMode}
@@ -517,8 +518,8 @@
         <button
           type="button"
           onclick={() => (isToolboxCollapsed = false)}
-          class="hidden md:flex flex-col items-center py-2 px-1 bg-[#ECE9D8] border-2 border-white border-b-gray-600 border-r-gray-600 hover:bg-white/80 active:bg-[#D4D0C8] w-7 shrink-0 cursor-pointer shadow-2xs"
-          title="Expand Component Toolbox"
+          class="hidden @md:flex flex-col items-center py-2 px-1 bg-[#ECE9D8] border-2 border-white border-b-gray-600 border-r-gray-600 hover:bg-white/80 active:bg-[#D4D0C8] w-7 shrink-0 cursor-pointer shadow-2xs"
+          title={localeStore.t.logicLab.toolbox.expandTitle}
         >
           <span class="text-[#0055EA] font-bold text-xs" aria-hidden="true"
             >»</span
@@ -526,16 +527,16 @@
           <span
             class="writing-vertical-lr text-[#003399] font-bold text-[10px] tracking-wider mt-4"
           >
-            TOOLBOX
+            {localeStore.t.logicLab.toolbox.collapsedLabel}
           </span>
         </button>
         <button
           type="button"
           onclick={() => (isToolboxCollapsed = false)}
-          class="md:hidden shrink-0 flex items-center justify-between px-2.5 py-1.5 bg-gradient-to-r from-[#0055EA] to-[#3E80ED] text-white text-[11px] font-bold cursor-pointer"
+          class="@md:hidden shrink-0 flex items-center justify-between px-2.5 py-1.5 bg-gradient-to-r from-[#0055EA] to-[#3E80ED] text-white text-[11px] font-bold cursor-pointer"
         >
-          <span>+ Add Logic Gates (Toolbox)</span>
-          <span>▼ Expand</span>
+          <span>{localeStore.t.logicLab.toolbox.mobileExpandLabel}</span>
+          <span>{localeStore.t.logicLab.toolbox.expandBtn}</span>
         </button>
       {/if}
 
@@ -543,7 +544,7 @@
       <div
         class={isBoardFullscreen
           ? "fixed inset-0 z-40 flex flex-col bg-[#ECE9D8] p-1"
-          : "flex-1 min-w-0 min-h-[240px] md:min-h-0 overflow-hidden"}
+          : "flex-1 flex flex-col min-w-0 min-h-[260px] @md:min-h-0 overflow-hidden"}
       >
         <div class="flex-1 min-h-0 overflow-hidden">
           <BreadboardCanvas
@@ -582,7 +583,7 @@
               }}
               class="px-2.5 py-1 bg-gradient-to-r from-[#0055EA] to-[#3E80ED] text-white text-[11px] font-bold cursor-pointer"
             >
-              + Add Gates
+              {localeStore.t.logicLab.mission.addGatesBtn}
             </button>
 
             {#if viewMode === "puzzle"}
@@ -595,9 +596,9 @@
                   : 'bg-gray-300 text-gray-500 border-gray-400 cursor-not-allowed'}"
               >
                 {#if validation.isSolved}
-                  <span class="inline-flex items-center gap-1"><XpIcon name="check" size={10} /> Verify & Complete</span>
+                  <span class="inline-flex items-center gap-1"><XpIcon name="check" size={10} /> {localeStore.t.logicLab.mission.verifyShortBtn}</span>
                 {:else}
-                  Vault Locked
+                  {localeStore.t.logicLab.mission.vaultLockedBtn}
                 {/if}
               </button>
             {/if}
@@ -609,7 +610,7 @@
       {#if viewMode === "puzzle"}
         {#if !isMissionCollapsed}
           <div
-            class="w-full md:w-[260px] shrink-0 max-h-[200px] md:max-h-none overflow-y-auto md:overflow-hidden"
+            class="w-full @md:w-[250px] @lg:w-[270px] shrink-0 max-h-[220px] @md:max-h-none overflow-y-auto @md:overflow-hidden"
           >
             <MissionPanel
               experiment={activeExperiment}
@@ -624,8 +625,8 @@
           <button
             type="button"
             onclick={() => (isMissionCollapsed = false)}
-            class="hidden md:flex flex-col items-center py-2 px-1 bg-[#ECE9D8] border-2 border-white border-b-gray-600 border-r-gray-600 hover:bg-white/80 active:bg-[#D4D0C8] w-7 shrink-0 cursor-pointer shadow-2xs"
-            title="Expand Mission Briefing"
+            class="hidden @md:flex flex-col items-center py-2 px-1 bg-[#ECE9D8] border-2 border-white border-b-gray-600 border-r-gray-600 hover:bg-white/80 active:bg-[#D4D0C8] w-7 shrink-0 cursor-pointer shadow-2xs"
+            title={localeStore.t.logicLab.mission.expandTitle}
           >
             <span class="text-[#0055EA] font-bold text-xs" aria-hidden="true"
               >«</span
@@ -633,21 +634,21 @@
             <span
               class="writing-vertical-lr text-[#003399] font-bold text-[10px] tracking-wider mt-4"
             >
-              MISSION
+              {localeStore.t.logicLab.mission.collapsedLabel}
             </span>
           </button>
 
           <!-- Mobile Collapsed Mission Bar + Always-Visible Verify & Complete Button -->
           <div
-            class="md:hidden shrink-0 flex items-center gap-1.5 bg-[#ECE9D8] border border-gray-400 p-1"
+            class="@md:hidden shrink-0 flex items-center gap-1.5 bg-[#ECE9D8] border border-gray-400 p-1"
           >
             <button
               type="button"
               onclick={() => (isMissionCollapsed = false)}
               class="flex-1 flex items-center justify-between px-2.5 py-1.5 bg-gradient-to-r from-[#0055EA] to-[#3E80ED] text-white text-[11px] font-bold cursor-pointer"
             >
-              <span>Mission Briefing</span>
-              <span>▲ Expand</span>
+              <span>{localeStore.t.logicLab.mission.mobileTitle}</span>
+              <span>{localeStore.t.logicLab.mission.expandBtn}</span>
             </button>
 
             <button
@@ -660,9 +661,9 @@
                 : 'bg-gray-300 text-gray-500 border-gray-400 cursor-not-allowed'}"
             >
               {#if validation.isSolved}
-                <span class="inline-flex items-center gap-1"><XpIcon name="check" size={10} /> Verify & Complete</span>
+                <span class="inline-flex items-center gap-1"><XpIcon name="check" size={10} /> {localeStore.t.logicLab.mission.verifyShortBtn}</span>
               {:else}
-                Vault Locked
+                {localeStore.t.logicLab.mission.vaultLockedBtn}
               {/if}
             </button>
           </div>
@@ -706,7 +707,7 @@
         <div
           class="flex items-center justify-between px-3 py-1 bg-gradient-to-r from-[#0055EA] to-[#3E80ED] text-white text-xs font-bold"
         >
-          <span>Exit LogicLab.exe</span>
+          <span>{localeStore.t.logicLab.exitModal.title}</span>
           <button
             type="button"
             onclick={() => (showExitConfirm = false)}
@@ -720,8 +721,7 @@
             <XpIcon name="exclamation-triangle" class="inline w-6 h-6" />
           </div>
           <p class="leading-relaxed">
-            Are you sure you want to exit <strong>LogicLab.exe</strong>? Any
-            unsaved wire connections will be lost.
+            {localeStore.t.logicLab.exitModal.bodyPrefix}<strong>LogicLab.exe</strong>{localeStore.t.logicLab.exitModal.bodySuffix}
           </p>
         </div>
         <div class="flex justify-center gap-2 pb-3">
@@ -730,14 +730,14 @@
             onclick={() => windowManager.closeWindow(windowId)}
             class="px-4 py-1 text-xs font-bold bg-[#ECE9D8] hover:bg-gray-200 border-2 border-[#0055EA] cursor-pointer"
           >
-            Yes, Exit
+            {localeStore.t.logicLab.exitModal.confirmBtn}
           </button>
           <button
             type="button"
             onclick={() => (showExitConfirm = false)}
             class="px-4 py-1 text-xs font-bold bg-[#ECE9D8] hover:bg-gray-200 border-2 border-white border-b-gray-600 border-r-gray-600 cursor-pointer"
           >
-            Cancel
+            {localeStore.t.logicLab.cancelBtn}
           </button>
         </div>
       </div>

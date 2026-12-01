@@ -1,5 +1,6 @@
 <script lang="ts">
 	import XpIcon from "../../components/os/XpIcon.svelte";
+  import { localeStore } from "$lib/stores/locale.svelte";
   import type {
     Bit,
     CircuitEvaluationResult,
@@ -470,17 +471,17 @@ function handleInputPinInteract(
 </script>
 
 <div
-  class="flex flex-col h-full bg-[#ECE9D8] border-2 border-white border-b-[#808080] border-r-[#808080] overflow-hidden select-none"
+  class="@container flex flex-col h-full bg-[#ECE9D8] border-2 border-white border-b-[#808080] border-r-[#808080] overflow-hidden select-none"
 >
   <!-- Header Papan Breadboard + Kontrol Zoom In/Out -->
   <div
-    class="flex items-center justify-between gap-2 px-2.5 py-1 bg-[#D4D0C8] border-b border-[#808080] text-[11px]"
+    class="flex flex-wrap items-center justify-between gap-1.5 @sm:gap-2 px-2 @sm:px-2.5 py-1 bg-[#D4D0C8] border-b border-[#808080] text-[11px]"
   >
-    <div class="flex items-center gap-2 min-w-0">
+    <div class="flex items-center gap-1.5 @sm:gap-2 min-w-0">
       <span class="font-bold text-[#003399] truncate">
-        {mode === "sandbox" ? "Sandbox Breadboard" : "Circuit Breadboard"}
+        {mode === "sandbox" ? localeStore.t.logicLab.canvas.sandboxBreadboard : localeStore.t.logicLab.canvas.circuitBreadboard}
       </span>
-      <span class="text-gray-600 font-mono truncate hidden sm:inline"
+      <span class="text-gray-600 font-mono truncate hidden @sm:inline"
         >({fileName})</span
       >
     </div>
@@ -490,12 +491,12 @@ function handleInputPinInteract(
         <span
           class="px-2 py-0.5 bg-amber-200 border border-amber-500 text-amber-950 font-bold text-[10px] animate-pulse"
         >
-          Klik pin INPUT tujuan (ESC batal)
+          {localeStore.t.logicLab.canvas.pendingWireHint}
         </span>
       {/if}
 
       <span
-        class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-xs font-bold text-[10px] border {isRunning
+        class="hidden @sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-xs font-bold text-[10px] border {isRunning
           ? 'bg-emerald-950 text-[#00FF66] border-emerald-600'
           : 'bg-amber-950 text-amber-300 border-amber-600'}"
       >
@@ -504,20 +505,20 @@ function handleInputPinInteract(
             ? 'bg-[#00FF66] animate-ping'
             : 'bg-amber-400'}"
         ></span>
-        {isRunning ? "LIVE" : "PAUSED"}
+        {isRunning ? localeStore.t.logicLab.canvas.liveStatus : localeStore.t.logicLab.canvas.pausedStatus}
       </span>
 
       <!-- Kontrol Zoom In / Zoom Out -->
       <div
         class="flex items-center bg-white border border-gray-500 text-[10.5px] font-mono shadow-2xs"
-        title="Zoom In / Out (atau gunakan Ctrl + Scroll)"
+        title={localeStore.t.logicLab.canvas.zoomTitle}
       >
         <button
           type="button"
           data-testid="zoom-out-btn"
           class="px-2 py-0.5 hover:bg-blue-100 font-bold cursor-pointer border-r border-gray-300"
           onclick={() => adjustZoom(-0.1)}
-          title="Zoom Out (-)"
+          title={localeStore.t.logicLab.canvas.zoomOutTitle}
         >
           −
         </button>
@@ -526,7 +527,7 @@ function handleInputPinInteract(
           data-testid="zoom-reset-btn"
           class="px-2 py-0.5 hover:bg-blue-50 font-bold cursor-pointer min-w-[44px] text-center"
           onclick={() => (zoom = 1)}
-          title="Reset Zoom ke 100%"
+          title={localeStore.t.logicLab.canvas.zoomResetTitle}
         >
           {Math.round(zoom * 100)}%
         </button>
@@ -535,7 +536,7 @@ function handleInputPinInteract(
           data-testid="zoom-in-btn"
           class="px-2 py-0.5 hover:bg-blue-100 font-bold cursor-pointer border-l border-gray-300"
           onclick={() => adjustZoom(0.1)}
-          title="Zoom In (+)"
+          title={localeStore.t.logicLab.canvas.zoomInTitle}
         >
           +
         </button>
@@ -549,12 +550,12 @@ function handleInputPinInteract(
           class="px-2 py-0.5 font-bold text-[10.5px] border-2 cursor-pointer shadow-2xs {isBoardFullscreen
             ? 'bg-[#0055EA] text-white border-[#003399]'
             : 'bg-[#ECE9D8] hover:bg-white text-[#003399] border-white border-b-gray-600 border-r-gray-600'}"
-          title={isBoardFullscreen ? "Keluar dari Fullscreen Board" : "Perbesar Board Canvas"}
+          title={isBoardFullscreen ? localeStore.t.logicLab.canvas.exitFullscreenTitle : localeStore.t.logicLab.canvas.enterFullscreenTitle}
         >
           {#if isBoardFullscreen}
-            <span class="inline-flex items-center gap-1"><XpIcon name="x" size={10} /> Exit Full</span>
+            <span class="inline-flex items-center gap-1"><XpIcon name="x" size={10} /> {localeStore.t.logicLab.canvas.exitFullBtn}</span>
           {:else}
-            <span class="inline-flex items-center gap-1"><XpIcon name="fullscreen" size={10} /> Full</span>
+            <span class="inline-flex items-center gap-1"><XpIcon name="fullscreen" size={10} /> {localeStore.t.logicLab.canvas.fullBtn}</span>
           {/if}
         </button>
       {/if}
@@ -566,7 +567,7 @@ function handleInputPinInteract(
   <div
     bind:this={canvasEl}
     role="application"
-    aria-label="Logic Circuit Breadboard"
+    aria-label={localeStore.t.logicLab.canvas.ariaLabel}
     data-testid="breadboard-canvas"
     data-canvas-bg="true"
     class="relative flex-1 overflow-auto touch-none bg-[#F8FAFC] {panningCanvas
@@ -633,7 +634,7 @@ function handleInputPinInteract(
               onDeleteWire(wire.id);
             }}
           >
-            <title>Klik untuk memutus kabel ini</title>
+            <title>{localeStore.t.logicLab.canvas.disconnectWireTitle}</title>
           </path>
 
           <path
@@ -724,7 +725,7 @@ function handleInputPinInteract(
                 e.stopPropagation();
                 onDeleteNode(node.id);
               }}
-              title="Hapus Komponen"
+              title={localeStore.t.logicLab.canvas.deleteComponentTitle}
             >
               ×
             </button>
@@ -982,9 +983,9 @@ function handleInputPinInteract(
                   : 'text-slate-600'}"
               >
                 {#if isUnlocked}
-                  <XpIcon name="unlock-fill" class="inline w-3 h-3" /> VAULT CRACKED
+                  <XpIcon name="unlock-fill" class="inline w-3 h-3" /> {localeStore.t.logicLab.canvas.vaultCracked}
                 {:else}
-                  <XpIcon name="lock-fill" class="inline w-3 h-3" /> LOCKED (0)
+                  <XpIcon name="lock-fill" class="inline w-3 h-3" /> {localeStore.t.logicLab.canvas.vaultLocked}
                 {/if}
               </span>
             </div>
@@ -1039,7 +1040,7 @@ function handleInputPinInteract(
               type="button"
               data-pin="true"
               data-no-drag="true"
-              aria-label="Input Pin {pinIdx + 1} pada {node.label}"
+              aria-label={localeStore.t.logicLab.canvas.inputPinAria(pinIdx + 1, node.label)}
               class="absolute -left-3.5 sm:-left-2.5 w-6 h-6 sm:w-4 sm:h-4 rounded-full border-2 flex items-center justify-center text-[9px] sm:text-[8px] font-mono font-bold transition-transform hover:scale-125 cursor-pointer {pendingWire
                 ? 'bg-amber-300 border-amber-700 text-black animate-bounce'
                 : pinVal === 1
@@ -1048,7 +1049,7 @@ function handleInputPinInteract(
               style="top: {pinPos.y - node.y - 11}px;"
               onclick={(e) => handleInputPinInteract(e, node, pinIdx)}
               onpointerup={(e) => handleInputPinInteract(e, node, pinIdx)}
-              title="Pin Input {pinIdx + 1} (Nilai: {pinVal})"
+              title={localeStore.t.logicLab.canvas.inputPinTitle(pinIdx + 1, pinVal)}
             >
               {pinVal}
             </button>
@@ -1064,7 +1065,7 @@ function handleInputPinInteract(
               type="button"
               data-pin="true"
               data-no-drag="true"
-              aria-label="Output Pin pada {node.label}"
+              aria-label={localeStore.t.logicLab.canvas.outputPinAria(node.label)}
               class="absolute -right-3.5 sm:-right-2.5 w-6 h-6 sm:w-4 sm:h-4 rounded-full border-2 flex items-center justify-center text-[9px] sm:text-[8px] font-mono font-bold transition-transform hover:scale-125 cursor-pointer {isSourcePending
                 ? 'bg-[#0055EA] border-white text-white scale-125'
                 : outputVal === 1
@@ -1073,7 +1074,7 @@ function handleInputPinInteract(
               style="top: {pinPos.y - node.y - 11}px;"
               onpointerdown={(e) => handleOutputPinInteract(e, node, pinIdx)}
               onclick={(e) => handleOutputPinInteract(e, node, pinIdx)}
-              title="Pin Output (Klik ke pin input tujuan)"
+              title={localeStore.t.logicLab.canvas.outputPinTitle}
             >
               {outputVal}
             </button>
@@ -1084,23 +1085,21 @@ function handleInputPinInteract(
       <!-- Mini Oscilloscope untuk Sandbox Mode -->
       {#if mode === "sandbox"}
         <div
-          class="absolute bottom-3 right-3 z-20 w-56 bg-[#0F172A]/95 text-slate-100 border border-slate-600 rounded-xs p-2 shadow-lg pointer-events-none"
+          class="absolute bottom-2 right-2 @sm:bottom-3 @sm:right-3 z-20 w-44 @sm:w-56 bg-[#0F172A]/95 text-slate-100 border border-slate-600 rounded-xs p-1.5 @sm:p-2 shadow-lg pointer-events-none"
         >
           <div
-            class="flex items-center justify-between text-[9px] font-mono border-b border-slate-700 pb-1 mb-1"
+            class="flex items-center justify-between text-[8.5px] @sm:text-[9px] font-mono border-b border-slate-700 pb-1 mb-1"
           >
-            <span class="text-[#00FF66] font-bold">● CIRCUIT OSCILLOSCOPE</span>
-            <span>{evaluation.activeNets} nets</span>
+            <span class="text-[#00FF66] font-bold truncate">{localeStore.t.logicLab.canvas.oscilloscopeTitle}</span>
+            <span class="shrink-0 ml-1">{localeStore.t.logicLab.canvas.activeNets(evaluation.activeNets)}</span>
           </div>
 
           <div class="space-y-1">
             <div class="flex items-center gap-1.5">
-              <span class="text-[8.5px] font-mono text-amber-300 w-7">CLK</span>
+              <span class="text-[8px] @sm:text-[8.5px] font-mono text-amber-300 w-6 @sm:w-7 shrink-0">CLK</span>
               <svg
-                width="165"
-                height="24"
                 viewBox="0 0 180 24"
-                class="bg-black/80 border border-slate-800"
+                class="w-full h-5 @sm:h-6 bg-black/80 border border-slate-800"
               >
                 <polyline
                   fill="none"
@@ -1111,12 +1110,10 @@ function handleInputPinInteract(
               </svg>
             </div>
             <div class="flex items-center gap-1.5">
-              <span class="text-[8.5px] font-mono text-[#00FF66] w-7">OUT</span>
+              <span class="text-[8px] @sm:text-[8.5px] font-mono text-[#00FF66] w-6 @sm:w-7 shrink-0">OUT</span>
               <svg
-                width="165"
-                height="24"
                 viewBox="0 0 180 24"
-                class="bg-black/80 border border-slate-800"
+                class="w-full h-5 @sm:h-6 bg-black/80 border border-slate-800"
               >
                 <polyline
                   fill="none"
@@ -1134,15 +1131,15 @@ function handleInputPinInteract(
 
   <!-- Footer Info Kanvas -->
   <div
-    class="flex items-center justify-between px-2.5 py-0.5 bg-[#ECE9D8] border-t border-gray-400 text-[10px] text-gray-700 font-mono"
+    class="flex items-center justify-between px-2 @sm:px-2.5 py-0.5 bg-[#ECE9D8] border-t border-gray-400 text-[10px] text-gray-700 font-mono"
   >
     <span>
       HIGH: <strong class="text-emerald-700">{evaluation.highWireCount}</strong>
       | LOW:
-      <strong>{evaluation.lowWireCount}</strong> | Kabel: {wires.length}
+      <strong>{evaluation.lowWireCount}</strong> | {localeStore.t.logicLab.canvas.wiresFooter(wires.length)}
     </span>
-    <span class="hidden sm:inline"
-      >Ctrl+Scroll untuk Zoom • Drag area kosong untuk geser</span
+    <span class="hidden @sm:inline"
+      >{localeStore.t.logicLab.canvas.panZoomFooter}</span
     >
   </div>
 </div>

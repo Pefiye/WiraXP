@@ -1,7 +1,7 @@
 <script lang="ts">
   import {
-    CAREER_TRACKS,
     getActiveStationForTrack,
+    getCareerTracks,
     getDeveloperRank,
     getMaxPossibleStars,
     getStationStatus,
@@ -32,12 +32,13 @@
   let searchQuery = $state("");
   let filterStatus = $state<"all" | "mastered" | "locked">("all");
 
+  let careerTracks = $derived(getCareerTracks(localeStore.current));
   let totalStars = $derived(getTotalStars(stats.completedStations));
   let maxStars = $derived(getMaxPossibleStars());
-  let rankTitle = $derived(getDeveloperRank(stats.xp, totalStars));
+  let rankTitle = $derived(getDeveloperRank(stats.xp, totalStars, localeStore.current));
   let masteredCount = $derived(Object.keys(stats.completedStations).length);
   let totalStationsAllTracks = $derived(
-    CAREER_TRACKS.reduce((sum, t) => sum + t.stations.length, 0),
+    careerTracks.reduce((sum, t) => sum + t.stations.length, 0),
   );
 
   let filteredStations = $derived(
@@ -74,25 +75,25 @@
 </script>
 
 <div
-  class="flex flex-col md:flex-row h-full bg-[#ECE9D8] p-2 gap-2 overflow-y-auto md:overflow-hidden select-none"
+  class="@container flex flex-col @2xl:flex-row h-full bg-[#ECE9D8] p-2 gap-2 overflow-y-auto @2xl:overflow-hidden select-none"
   data-testid="track-archive-view"
 >
   <!-- Mobile Profile Toggle Bar -->
   <button
     type="button"
     onclick={() => (showMobileProfile = !showMobileProfile)}
-    class="flex md:hidden items-center justify-between w-full bg-gradient-to-r from-[#5D87D6] to-[#8FB0EC] border border-[#4A6FB5] px-2.5 py-1.5 text-[11px] font-bold text-[#0B2358] shrink-0 cursor-pointer"
+    class="flex @2xl:hidden items-center justify-between w-full bg-gradient-to-r from-[#5D87D6] to-[#8FB0EC] border border-[#4A6FB5] px-2.5 py-1.5 text-[11px] font-bold text-[#0B2358] shrink-0 cursor-pointer"
   >
     <span class="inline-flex items-center gap-1.5">
       <XpIcon name="person-fill" class="w-3.5 h-3.5" />
       {localeStore.t.roadmapQuest.explorerProfile}
     </span>
-    <span>{showMobileProfile ? '▲ Hide Profile' : '▼ Profile & Filter'}</span>
+    <span>{showMobileProfile ? localeStore.t.roadmapQuest.archive.hideProfile : localeStore.t.roadmapQuest.archive.profileAndFilter}</span>
   </button>
 
   <!-- KOLOM KIRI: Profil Explorer & Filter (Gaya Windows XP Explorer) -->
   <div
-    class="{showMobileProfile ? 'flex' : 'hidden'} md:flex w-full md:w-[255px] shrink-0 bg-gradient-to-b from-[#98B4E8] to-[#7C9CE0] border border-[#4A6FB5] p-2.5 flex-col gap-2.5 md:overflow-y-auto"
+    class="{showMobileProfile ? 'flex' : 'hidden'} @2xl:flex w-full @2xl:w-[235px] @4xl:w-[255px] shrink-0 bg-gradient-to-b from-[#98B4E8] to-[#7C9CE0] border border-[#4A6FB5] p-2.5 flex-col gap-2.5 @2xl:overflow-y-auto"
   >
     <!-- Kartu Profil Adventurer -->
     <div class="bg-[#EBF1FC] border border-white shadow-2xs">
@@ -198,28 +199,28 @@
 
   <!-- KOLOM KANAN: Pemilihan Career Track & Daftar Stasiun -->
   <div
-    class="flex-1 bg-white border-2 border-[#808080] border-b-white border-r-white p-3.5 overflow-y-auto flex flex-col gap-3"
+    class="flex-1 min-w-0 bg-white border-2 border-[#808080] border-b-white border-r-white p-2.5 @sm:p-3.5 overflow-y-auto flex flex-col gap-3"
   >
     <!-- Address Bar XP -->
     <div
       class="flex flex-wrap items-center justify-between gap-2 bg-[#F3F1E6] border border-gray-400 px-2.5 py-1.5 text-[11px]"
     >
-      <div class="font-mono text-gray-700 truncate">
+      <div class="font-mono text-gray-700 truncate min-w-0 flex-1">
         <XpIcon name="folder2-open" class="w-3 h-3" /> C:\WiraQuest\Career_Roadmaps\{activeTrack.id}\
       </div>
       <button
         type="button"
         data-testid="enter-skill-tree-btn"
         onclick={openCurrentActiveStation}
-        class="px-3 py-1 bg-[#2E7D32] hover:bg-[#256628] text-white font-bold text-[11px] border-2 border-green-200 border-b-green-950 border-r-green-950 cursor-pointer"
+        class="px-3 py-1 bg-[#2E7D32] hover:bg-[#256628] text-white font-bold text-[11px] border-2 border-green-200 border-b-green-950 border-r-green-950 cursor-pointer shrink-0"
       >
         <XpIcon name="map" class="w-3 h-3" /> {localeStore.t.roadmapQuest.openSkillTree} <XpIcon name="arrow-right" class="w-3 h-3" />
       </button>
     </div>
 
     <!-- Tab Pemilihan 3 Career Tracks -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-      {#each CAREER_TRACKS as track (track.id)}
+    <div class="grid grid-cols-1 @lg:grid-cols-3 gap-2">
+      {#each careerTracks as track (track.id)}
         {@const isSelected = track.id === activeTrack.id}
         {@const trackMastered = track.stations.filter(
           (s) => stats.completedStations[s.id],
@@ -248,19 +249,19 @@
     <!-- Daftar Kartu Stasiun / Misi -->
     <div class="space-y-2.5 flex-1">
       <div
-        class="flex items-center justify-between border-b border-gray-200 pb-1"
+        class="flex flex-wrap items-center justify-between gap-1 border-b border-gray-200 pb-1"
       >
         <h3 class="text-xs font-bold uppercase tracking-wide text-gray-700">
-          Daftar Stasiun & Tantangan ({activeTrack.title})
+          {localeStore.t.roadmapQuest.archive.stationsAndChallenges(activeTrack.title)}
         </h3>
         <span class="text-[10.5px] text-gray-500"
-          >Pilih stasiun untuk masuk ke Playground</span
+          >{localeStore.t.roadmapQuest.archive.selectStationPrompt}</span
         >
       </div>
 
       {#if filteredStations.length === 0}
         <div class="py-10 text-center text-gray-500 text-xs italic">
-          Tidak ada stasiun yang cocok dengan filter "{searchQuery}".
+          {localeStore.t.roadmapQuest.archive.noMatchFilter(searchQuery)}
         </div>
       {:else}
         <div class="grid grid-cols-1 gap-2.5">

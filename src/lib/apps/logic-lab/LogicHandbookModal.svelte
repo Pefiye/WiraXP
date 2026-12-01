@@ -1,6 +1,7 @@
 <script lang="ts">
 	import XpIcon from "../../components/os/XpIcon.svelte";
   import { GATE_HANDBOOK } from "./logicEngine";
+  import { localeStore } from "$lib/stores/locale.svelte";
 
   interface Props {
     isOpen: boolean;
@@ -22,12 +23,12 @@
       <div
         class="flex items-center justify-between px-3 py-1.5 bg-gradient-to-r from-[#0055EA] to-[#3E80ED] text-white text-xs font-bold shrink-0"
       >
-        <span><XpIcon name="lightbulb" class="inline w-3 h-3" /> Logic Gates 101 Handbook — WiraLab Reference</span>
+        <span><XpIcon name="lightbulb" class="inline w-3 h-3" /> {localeStore.t.logicLab.handbook.modalTitle}</span>
         <button
           type="button"
           onclick={onClose}
           class="w-5 h-5 bg-red-600 hover:bg-red-500 border border-white text-white font-bold leading-none flex items-center justify-center cursor-pointer"
-          aria-label="Close Handbook"
+          aria-label={localeStore.t.logicLab.closeHandbook}
         >
           ×
         </button>
@@ -37,28 +38,25 @@
         <div
           class="p-2.5 bg-blue-50 border border-blue-300 text-blue-950 leading-relaxed"
         >
-          <strong>Cara Menyambung Kabel:</strong> Klik lingkaran pin
-          <strong>Output</strong>
-          (di sisi kanan sakelar/gerbang), lalu klik lingkaran pin
-          <strong>Input</strong> (di sisi kiri gerbang/lampu/brankas). Klik pada
-          kabel kapan saja untuk memutusnya.
+          <strong>{localeStore.t.logicLab.handbook.wiringTitle}</strong> {localeStore.t.logicLab.handbook.wiringInstructions}
         </div>
 
         <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 0.625rem;">
           {#each GATE_HANDBOOK as gate (gate.type)}
+            {@const localizedGate = localeStore.t.logicLab.handbook.gates[gate.type]}
             <div
               class="bg-white border border-gray-400 p-2.5 flex flex-col justify-between gap-1.5"
             >
               <div>
                 <div class="flex items-center justify-between">
-                  <span class="font-bold text-[#003399]">{gate.name}</span>
+                  <span class="font-bold text-[#003399]">{localizedGate?.name ?? gate.name}</span>
                   <span
                     class="text-[10px] font-mono bg-[#ECE9D8] px-1 border border-gray-400"
                   >
                     {gate.icCode}
                   </span>
                 </div>
-                <p class="text-[11px] text-gray-700 mt-0.5">{gate.summary}</p>
+                <p class="text-[11px] text-gray-700 mt-0.5">{localizedGate?.summary ?? gate.summary}</p>
               </div>
 
               <div
@@ -111,7 +109,7 @@
           onclick={onClose}
           class="px-4 py-1 text-xs font-bold bg-[#ECE9D8] hover:bg-gray-200 border-2 border-white border-b-gray-600 border-r-gray-600 cursor-pointer"
         >
-          Tutup Handbook
+          {localeStore.t.logicLab.closeHandbook}
         </button>
       </div>
     </div>

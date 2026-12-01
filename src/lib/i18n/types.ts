@@ -179,6 +179,34 @@ export interface TranslationSchema {
 		bossBonus: string;
 		finalScore: string;
 		nextBtn: string;
+		skipBtn: string;
+		bossThresholdTitle: (threshold: number) => string;
+		laneLabel: (lane: number) => string;
+		lanesSpeedLabel: (lanes: number, speed: string) => string;
+		quarantineZone: string;
+		dmgPopup: string;
+		purgedPopup: string;
+		goodLostPopup: string;
+		difficulty: {
+			Standard: string;
+			Elevated: string;
+			Critical: string;
+		};
+		failureReasons: {
+			Overfitting: string;
+			Underfitting: string;
+		};
+		missions: Record<
+			'spam-detector' | 'cyber-guard' | 'medical-ai',
+			{
+				name: string;
+				subtitle: string;
+				bossName: string;
+				cleanTokens: { label: string; category: string }[];
+				toxicTokens: { label: string; category: string }[];
+				bossPrompts: { prompt: string; expectedAction: string }[];
+			}
+		>;
 	};
 	codeTyper: {
 		gameMenu: string;
@@ -260,7 +288,7 @@ export interface TranslationSchema {
 		};
 		componentsCount: (n: number) => string;
 		wiresCount: (n: number) => string;
-		experiments: Record<number, { title: string; objective: string }>;
+		experiments: Record<number, { title: string; objective: string; hint: string }>;
 		showTaskPane: string;
 		hideTaskPane: string;
 		showTasks: string;
@@ -288,6 +316,11 @@ export interface TranslationSchema {
 		quickLinksTitle: string;
 		launchSandbox: string;
 		gatesHandbook: string;
+		minimizeSection: string;
+		expandSection: string;
+		levelBadge: (lvl: string | number) => string;
+		progressInfoTitle: string;
+		progressInfoBody: string;
 		toolbar: {
 			archive: string;
 			puzzleMode: string;
@@ -296,13 +329,114 @@ export interface TranslationSchema {
 			pause: string;
 			resetWires: string;
 			clear: string;
+			voltageLabel: string;
 			voltageActive: string;
 			voltageStandby: string;
 			handbookTooltip: string;
 		};
+		menu: {
+			file: string;
+			newSandbox: string;
+			openArchive: string;
+			exitDesktop: string;
+			edit: string;
+			resetWires: string;
+			resetBoard: string;
+			circuit: string;
+			puzzleExperiments: (count: number) => string;
+			freeplaySandbox: string;
+			simulation: string;
+			runSim: string;
+			pauseSim: string;
+			help: string;
+			handbook: string;
+		};
+		toolbox: {
+			sandboxBadge: string;
+			gatesBadge: string;
+			collapseTitle: string;
+			expandTitle: string;
+			collapsedLabel: string;
+			mobileExpandLabel: string;
+			expandBtn: string;
+			searchPlaceholder: string;
+			categories: {
+				inputsTiming: string;
+				logicGates: string;
+				outputsSecurity: string;
+			};
+			items: Record<string, string>;
+			hintClick: string;
+			hintOr: string;
+			hintDrag: string;
+			hintSuffix: string;
+		};
+		handbook: {
+			modalTitle: string;
+			wiringTitle: string;
+			wiringInstructions: string;
+			gates: Record<string, { name: string; summary: string }>;
+		};
+		smartTips: string[];
+		smartTipsPrevTitle: string;
+		smartTipsNextTitle: string;
+		mission: {
+			collapseTitle: string;
+			expandTitle: string;
+			collapsedLabel: string;
+			mobileTitle: string;
+			expandBtn: string;
+			gateSuffix: string;
+			liveCheck: string;
+			checklistGatePath: (gates: string) => string;
+			checklistTruthTable: string;
+			checklistVaultUnlocked: string;
+			hideHint: string;
+			showHint: string;
+			verifyCompleteBtn: string;
+			wireToUnlockBtn: string;
+			addGatesBtn: string;
+			verifyShortBtn: string;
+			vaultLockedBtn: string;
+		};
+		canvas: {
+			sandboxBreadboard: string;
+			circuitBreadboard: string;
+			pendingWireHint: string;
+			liveStatus: string;
+			pausedStatus: string;
+			zoomTitle: string;
+			zoomOutTitle: string;
+			zoomResetTitle: string;
+			zoomInTitle: string;
+			exitFullscreenTitle: string;
+			enterFullscreenTitle: string;
+			exitFullBtn: string;
+			fullBtn: string;
+			ariaLabel: string;
+			disconnectWireTitle: string;
+			deleteComponentTitle: string;
+			vaultCracked: string;
+			vaultLocked: string;
+			inputPinAria: (idx: number, label: string) => string;
+			inputPinTitle: (idx: number, val: number) => string;
+			outputPinAria: (label: string) => string;
+			outputPinTitle: string;
+			oscilloscopeTitle: string;
+			activeNets: (n: number) => string;
+			wiresFooter: (n: number) => string;
+			panZoomFooter: string;
+		};
+		exitModal: {
+			title: string;
+			bodyPrefix: string;
+			bodySuffix: string;
+			confirmBtn: string;
+		};
 		vaultSolved: {
 			title: string;
 			ribbon: string;
+			rankPrefix: string;
 			circuitVerified: string;
 			basePoints: string;
 			wireBonus: string;
@@ -373,7 +507,28 @@ export interface TranslationSchema {
 			allHintsUsed: string;
 		};
 		matchesFound: (n: number, expected: number) => string;
-		cases: Record<number, { title: string; briefing: string }>;
+		cases: Record<
+			number,
+			{
+				title: string;
+				briefing: string;
+				clueHintText: string;
+				hints: string[];
+			}
+		>;
+		difficulty: Record<'Tutorial' | 'Easy' | 'Medium' | 'Hard' | 'BOSS' | 'S-BOSS', string>;
+		evidenceLogTab: (matched: number, expected: number) => string;
+		missionCrackerTab: string;
+		confidentialPrefix: string;
+		radarOn: string;
+		radarOff: string;
+		statusLabel: string;
+		helperTokens: Record<string, { label: string; desc: string }>;
+		tooltips: {
+			partialMatch: string;
+			falseLead: string;
+			targetClue: string;
+		};
 		detectiveOnDuty: string;
 		casesCleared: string;
 		searchEvidenceLabel: string;
@@ -391,6 +546,8 @@ export interface TranslationSchema {
 		openInvestigate: string;
 		caseSolved: {
 			title: string;
+			rankPrefix: string;
+			streakBadge: (n: number) => string;
 			allEvidenceClean: string;
 			caseCracked: string;
 			basePoints: string;
@@ -404,6 +561,56 @@ export interface TranslationSchema {
 			masterSleuth: string;
 			seniorDetective: string;
 			fieldAgent: string;
+		};
+		handbook: {
+			title: string;
+			tabHowTo: string;
+			tabCheatsheet: string;
+			tabScoring: string;
+			quickGuideTitle: string;
+			quickGuideSubtitle: string;
+			steps: {
+				s1: string;
+				s2: string;
+				s3Before: string;
+				s3Mark: string;
+				s3After: string;
+				s4Before: string;
+				s4Button: string;
+				s4After: string;
+			};
+			tipLabel: string;
+			tipBody: {
+				part1: string;
+				part2: string;
+				part3: string;
+			};
+			cheatTitle: string;
+			cheatSubtitle: string;
+			colToken: string;
+			colMeaning: string;
+			tokens: {
+				d: string;
+				w: string;
+				n: string;
+				plus: string;
+				upper: string;
+				dot: string;
+			};
+			exampleLabel: string;
+			exampleNote: string;
+			scoringTitle: string;
+			scoringIntro: string;
+			scoringFormula: string;
+			scoringOutro: {
+				before: string;
+				profile: string;
+				mid: string;
+				min: string;
+				after: string;
+			};
+			footerBrand: string;
+			understoodBtn: string;
 		};
 	};
 	scoreboard: {
@@ -481,20 +688,138 @@ export interface TranslationSchema {
 			midBossDefeated: string;
 			stationMastered: string;
 			devXp: string;
+			bannerFinalBoss: string;
+			bannerMidBoss: string;
+			bannerCompleted: string;
+			stampFinalBoss: string;
+			stampMidBoss: string;
+			stampMastered: string;
+			descFinalBoss: string;
+			descMidBoss: string;
+			descMastered: string;
+			rankLabel: (rank: string) => string;
+			arcadeScore: string;
+		};
+		menu: {
+			file: string;
+			backToArchive: string;
+			restartActiveStation: string;
+			resetAllProgress: string;
+			exitApp: string;
+			edit: string;
+			clearPuzzleSlots: string;
+			careerTracks: string;
+			simulation: string;
+			requestHint: string;
+			resetTimerBoard: string;
+			help: string;
+			openHandbook: string;
+		};
+		handbook: {
+			title: string;
+			close: string;
+			tabs: {
+				http: string;
+				git: string;
+				flexbox: string;
+				backend: string;
+			};
+			httpTitle: string;
+			httpDesc200: string;
+			httpDesc301: string;
+			httpDesc400: string;
+			httpDesc401: string;
+			httpDesc404: string;
+			httpDesc500: string;
+			gitTitle: string;
+			gitSemanticHtml: string;
+			gitFlow: string;
+			gitAsyncFetch: string;
+			gitDeploy: string;
+			flexboxTitle: string;
+			flexboxIntroPrefix: string;
+			flexboxIntroSuffix: string;
+			flexboxJustifyDesc: string;
+			flexboxAlignDesc: string;
+			backendTitle: string;
+			backendSql: string;
+			backendRedis: string;
+			backendDocker: string;
+			backendCloud: string;
+		};
+		skillTree: {
+			actOneTitle: string;
+			midBossAt: string;
+			youAreHere: string;
+			bridgeToAdvanced: string;
+			actTwoTitle: string;
+			finalBossAt: string;
+		};
+		archive: {
+			hideProfile: string;
+			profileAndFilter: string;
+			stationsAndChallenges: (trackTitle: string) => string;
+			selectStationPrompt: string;
+			noMatchFilter: (query: string) => string;
+			mobileMapTab: string;
+			mobilePuzzleTab: string;
+			mobileProfileTab: string;
+		};
+		puzzle: {
+			remove: string;
+			clickCardToInsert: string;
+			placed: string;
+			selectPlus: string;
+			packetOf: (current: number, total: number) => string;
+			chooseRightGate: string;
+			selectGate: string;
+			targetZone: string;
+			justifyHorizontal: string;
+			packetPassedGate: (idx: number, endpoint: string, code: string) => string;
+			wrongGateError: (code: string, prompt: string) => string;
 		};
 	};
 	wiraTunes: {
+		subtitle: string;
+		deckTab: (count: number) => string;
 		guidebook: string;
 		backToPlayer: string;
 		watchOnYouTube: string;
 		prevTrack: string;
 		nextTrack: string;
+		rewind15s: string;
+		forward15s: string;
 		play: string;
 		pause: string;
+		cycleSpeedTitle: string;
+		seekAriaLabel: string;
+		volShort: string;
+		volumeAriaLabel: string;
 		loadingTrack: string;
+		playlistCount: (count: number) => string;
+		resetDefault: string;
+		watchOriginalTitle: string;
+		removeTrackTitle: string;
+		urlPlaceholder: string;
+		customTitlePlaceholder: string;
+		addButton: string;
+		adding: string;
+		embedDisclaimer: string;
+		clickToWatchVideo: string;
+		invalidUrl: string;
+		alreadyInPlaylist: string;
+		addedTrack: (title: string) => string;
+		whatIsTitle: string;
 		audioOnlyDesc: string;
 		deckControlsTitle: string;
+		guideControlAddLabel: string;
+		guideControlAddDesc: string;
+		guideControlNavLabel: string;
+		guideControlNavDesc: string;
+		guideControlPlaylistLabel: string;
+		guideControlPlaylistDesc: string;
 		copyrightTitle: string;
 		copyrightDesc: string;
+		copyrightWatchHint: string;
 	};
 }

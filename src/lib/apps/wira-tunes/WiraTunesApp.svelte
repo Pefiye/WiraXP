@@ -237,7 +237,7 @@
 <div
   data-app-id={appId}
   data-testid="wira-tunes-app"
-  class="relative flex flex-col h-full min-h-0 bg-[#ECE9D8] text-[#0F2442] font-mono select-none overflow-hidden"
+  class="@container relative flex flex-col h-full min-h-0 bg-[#ECE9D8] text-[#0F2442] font-mono select-none overflow-hidden"
 >
   <!-- Kontainer Tersembunyi untuk Iframe YouTube -->
   <div
@@ -247,41 +247,41 @@
 
   <!-- Top Retro XP Menu Bar -->
   <div
-    class="shrink-0 px-2.5 py-1.5 bg-gradient-to-r from-[#0A246A] via-[#245EDC] to-[#3B82F6] text-white flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#003399]"
+    class="shrink-0 px-2.5 py-1.5 bg-gradient-to-r from-[#0A246A] via-[#245EDC] to-[#3B82F6] text-white flex flex-wrap items-center justify-between gap-1.5 border-b-2 border-[#003399]"
   >
-    <div class="flex items-center gap-2">
+    <div class="flex items-center gap-2 min-w-0">
       <span
-        class="px-1.5 py-0.5 bg-[#FFD54F] text-[#0A246A] font-black text-[10px] border border-[#0A246A] shadow-[1px_1px_0_#000]"
+        class="shrink-0 px-1.5 py-0.5 bg-[#FFD54F] text-[#0A246A] font-black text-[10px] border border-[#0A246A] shadow-[1px_1px_0_#000]"
       >
         WIRATUNES XP
       </span>
       <span
-        class="text-[11px] font-bold tracking-wide text-blue-100 hidden sm:inline"
+        class="text-[11px] font-bold tracking-wide text-blue-100 truncate hidden @md:inline"
       >
-        Retro Audio & Background Deck
+        {localeStore.t.wiraTunes.subtitle}
       </span>
     </div>
 
-    <div class="flex items-center gap-1.5">
+    <div class="flex items-center gap-1.5 shrink-0">
       <button
         type="button"
         onclick={() => (activeView = "player")}
-        class="px-2 py-0.5 text-[10px] font-bold border cursor-pointer transition-colors {activeView ===
+        class="px-2 py-0.5 text-[10px] font-bold whitespace-nowrap border cursor-pointer transition-colors {activeView ===
         'player'
           ? 'bg-white text-[#0A246A] border-white shadow-[1px_1px_0_#001B5E]'
           : 'bg-[#1D4ED8] text-white border-blue-300 hover:bg-[#2563EB]'}"
       >
-        <span class="inline-flex items-center gap-1"><XpIcon name="music-note-beamed" size={10} /> DECK ({wiraTunesStore.playlist.length})</span>
+        <span class="inline-flex items-center gap-1"><XpIcon name="music-note-beamed" size={10} /> {localeStore.t.wiraTunes.deckTab(wiraTunesStore.playlist.length)}</span>
       </button>
       <button
         type="button"
         onclick={() => (activeView = "guidebook")}
-        class="px-2 py-0.5 text-[10px] font-bold border cursor-pointer transition-colors {activeView ===
+        class="px-2 py-0.5 text-[10px] font-bold uppercase whitespace-nowrap border cursor-pointer transition-colors {activeView ===
         'guidebook'
           ? 'bg-[#FFE082] text-[#0A246A] border-[#FFE082] shadow-[1px_1px_0_#001B5E]'
           : 'bg-[#1D4ED8] text-white border-blue-300 hover:bg-[#2563EB]'}"
       >
-        <span class="inline-flex items-center gap-1"><XpIcon name="book" size={10} /> GUIDEBOOK</span>
+        <span class="inline-flex items-center gap-1"><XpIcon name="book" size={10} /> {localeStore.t.wiraTunes.guidebook}</span>
       </button>
     </div>
   </div>
@@ -289,75 +289,52 @@
   {#if activeView === "guidebook"}
     <!-- Halaman Guidebook -->
     <div
-      class="flex-1 min-h-0 overflow-y-auto p-3 space-y-3 bg-[#F4F7FC] text-[11px] leading-relaxed"
+      class="flex-1 min-h-0 overflow-y-auto p-2.5 @sm:p-3 space-y-2.5 @sm:space-y-3 bg-[#F4F7FC] text-[11px] leading-relaxed"
     >
       <div
-        class="p-3 bg-white border-2 border-[#7F9DB9] shadow-[2px_2px_0_#B8C9E0]"
+        class="p-2.5 @sm:p-3 bg-white border-2 border-[#7F9DB9] shadow-[2px_2px_0_#B8C9E0]"
       >
         <h2
           class="text-xs font-black text-[#0A246A] uppercase tracking-wider mb-1"
         >
-          <span class="inline-flex items-center gap-1"><XpIcon name="headphones" size={12} /> Apa Itu WiraTunes.exe?</span>
+          <span class="inline-flex items-center gap-1"><XpIcon name="headphones" size={12} /> {localeStore.t.wiraTunes.whatIsTitle}</span>
         </h2>
         <p class="text-slate-700">
-          <strong>WiraTunes.exe</strong> bukan sekadar pemutar lagu biasa! Kamu
-          bisa memutar musik
-          <em>lo-fi</em>, <em>ambience</em> game, <em>podcast</em>, ceramah,
-          atau video YouTube apa pun
-          <strong>dalam mode suara saja (Audio-Only)</strong> tanpa memenuhi layar
-          dengan jendela video, sehingga kamu tetap fokus mengerjakan tantangan di
-          WiraXP.
+          {localeStore.t.wiraTunes.audioOnlyDesc}
         </p>
       </div>
 
       <div
-        class="p-3 bg-white border-2 border-[#7F9DB9] shadow-[2px_2px_0_#B8C9E0] space-y-1.5"
+        class="p-2.5 @sm:p-3 bg-white border-2 border-[#7F9DB9] shadow-[2px_2px_0_#B8C9E0] space-y-1.5"
       >
         <h3 class="text-xs font-black text-[#0A246A] uppercase tracking-wider">
-          <span class="inline-flex items-center gap-1"><XpIcon name="gamepad" size={12} /> Cara Menggunakan & Kontrol Deck</span>
+          <span class="inline-flex items-center gap-1"><XpIcon name="gamepad" size={12} /> {localeStore.t.wiraTunes.deckControlsTitle}</span>
         </h3>
         <ul class="list-disc pl-4 space-y-1 text-slate-700">
           <li>
-            <strong>Tambah Video / Lagu Sendiri:</strong> Tempel link YouTube (<code
-              >youtu.be</code
-            >
-            atau <code>youtube.com/watch?v=...</code>) pada kolom bawah lalu
-            klik
-            <strong>+ ADD</strong>. Judul video diambil otomatis dan tersimpan
-            di browser.
+            <strong>{localeStore.t.wiraTunes.guideControlAddLabel}</strong>
+            {localeStore.t.wiraTunes.guideControlAddDesc}
           </li>
           <li>
-            <strong>Kontrol Navigasi Cepat:</strong> Gunakan
-            <strong>-15s</strong>
-            /
-            <strong>+15s</strong> untuk mundur atau maju 15 detik, dan klik
-            tombol
-            <strong>Speed (1x <span class="inline-flex items-center gap-1"><XpIcon name="arrow-right" size={8} /></span> 2x)</strong> untuk mempercepat pemutaran podcast
-            atau materi belajar.
+            <strong>{localeStore.t.wiraTunes.guideControlNavLabel}</strong>
+            {localeStore.t.wiraTunes.guideControlNavDesc}
           </li>
           <li>
-            <strong>Kelola Daftar Lagu:</strong> Klik judul mana pun di daftar
-            untuk langsung memutar, atau tekan tombol <strong><XpIcon name="x" size={10} /></strong> di sebelah
-            kanan item untuk menghapusnya.
+            <strong>{localeStore.t.wiraTunes.guideControlPlaylistLabel}</strong>
+            {localeStore.t.wiraTunes.guideControlPlaylistDesc}
           </li>
         </ul>
       </div>
 
       <div
-        class="p-3 bg-[#E8F1FF] border-2 border-[#3B82F6] text-[#0F2442] space-y-1"
+        class="p-2.5 @sm:p-3 bg-[#E8F1FF] border-2 border-[#3B82F6] text-[#0F2442] space-y-1"
       >
         <h3 class="text-xs font-black text-[#0A246A] uppercase tracking-wider">
-          <span class="inline-flex items-center gap-1"><XpIcon name="scales" size={12} /> Catatan Hak Cipta & Sumber Audio</span>
+          <span class="inline-flex items-center gap-1"><XpIcon name="scales" size={12} /> {localeStore.t.wiraTunes.copyrightTitle}</span>
         </h3>
         <p class="text-[10.5px] text-slate-700">
-          Seluruh musik bawaan maupun tautan yang ditambahkan pengguna <strong
-            >bukan milik WiraXP</strong
-          >
-          dan diputar langsung melalui <em>YouTube Iframe Player API</em> resmi.
-          Semua hak cipta dan tayangan tetap milik kreator asli di YouTube.
-          Gunakan tombol
-          <strong>"Tonton di YouTube <XpIcon name="arrow-up-right" size={10} />"</strong> untuk mengunjungi video sumber
-          secara langsung.
+          {localeStore.t.wiraTunes.copyrightDesc}
+          {localeStore.t.wiraTunes.copyrightWatchHint}
         </p>
       </div>
 
@@ -372,14 +349,15 @@
       </div>
     </div>
   {:else}
+    <div class="flex-1 min-h-0 flex flex-col overflow-y-auto">
     <!-- Layar LCD Pixel Retro (Nuansa Biru Langit Klasik) -->
-    <div class="shrink-0 p-2.5 bg-[#D6E6FA] border-b-2 border-[#7F9DB9]">
+    <div class="shrink-0 p-2 @sm:p-2.5 bg-[#D6E6FA] border-b-2 border-[#7F9DB9]">
       <div
-        class="p-2.5 bg-[#0C2340] text-[#E0F2FE] border-2 border-[#3B82F6] shadow-[inset_0_0_12px_rgba(56,189,248,0.25)]"
+        class="p-2 @sm:p-2.5 bg-[#0C2340] text-[#E0F2FE] border-2 border-[#3B82F6] shadow-[inset_0_0_12px_rgba(56,189,248,0.25)]"
       >
         <!-- Baris Info Judul & Link Sumber Asli -->
-        <div class="flex items-center justify-between gap-2 mb-1">
-          <div class="text-[11px] font-bold text-[#7DD3FC] truncate">
+        <div class="flex items-center justify-between gap-2 mb-1 min-w-0">
+          <div class="min-w-0 flex-1 text-[11px] font-bold text-[#7DD3FC] truncate">
             <span class="inline-flex items-center gap-1"><XpIcon name="play" size={10} /></span> [{wiraTunesStore.currentIndex + 1}/{wiraTunesStore.playlist
               .length}]
             {activeTrack?.title ?? localeStore.t.wiraTunes.loadingTrack}
@@ -390,31 +368,31 @@
               target="_blank"
               rel="noopener noreferrer"
               title={localeStore.t.wiraTunes.watchOnYouTube}
-              class="shrink-0 px-1.5 py-0.5 text-[9px] font-bold bg-[#1E3A8A] hover:bg-[#2563EB] text-[#BAE6FD] border border-[#38BDF8]"
+              class="shrink-0 px-1.5 py-0.5 text-[9px] font-bold whitespace-nowrap bg-[#1E3A8A] hover:bg-[#2563EB] text-[#BAE6FD] border border-[#38BDF8]"
             >
-              {localeStore.t.wiraTunes.watchOnYouTube} <span class="inline-flex items-center gap-1"><XpIcon name="arrow-up-right" size={8} /></span>
+              <span class="hidden @sm:inline">{localeStore.t.wiraTunes.watchOnYouTube}</span><span class="@sm:hidden">YT</span> <span class="inline-flex items-center gap-1"><XpIcon name="arrow-up-right" size={8} /></span>
             </a>
           {/if}
         </div>
 
         <!-- Timer Digital + Visualizer Pixel -->
         <div class="flex items-center justify-between gap-2">
-          <div class="flex items-baseline gap-2">
+          <div class="flex items-baseline gap-1.5 @sm:gap-2 min-w-0">
             <span
-              class="text-2xl sm:text-3xl font-black tracking-tight text-[#38BDF8]"
+              class="text-xl @xs:text-2xl @sm:text-3xl font-black tracking-tight text-[#38BDF8] tabular-nums"
             >
               {formatTime(wiraTunesStore.currentTime)}
             </span>
-            <span class="text-[10px] text-sky-300/80">
+            <span class="text-[10px] text-sky-300/80 tabular-nums whitespace-nowrap">
               / {formatTime(wiraTunesStore.duration)}
             </span>
           </div>
 
           <!-- Visualizer Bar Pixel Biru-Cyan -->
-          <div class="flex items-end gap-[3px] h-6">
+          <div class="flex items-end gap-[2px] @sm:gap-[3px] h-5 @sm:h-6 shrink-0">
             {#each Array(10) as _, i}
               <div
-                class="w-1.5 transition-all duration-150 {i % 2 === 0
+                class="w-1 @sm:w-1.5 transition-all duration-150 {i % 2 === 0
                   ? 'bg-[#38BDF8]'
                   : 'bg-[#FACC15]'}"
                 style="height: {wiraTunesStore.isPlaying
@@ -432,7 +410,7 @@
           max={wiraTunesStore.duration || 100}
           value={wiraTunesStore.currentTime}
           oninput={handleSeek}
-          aria-label="Seek durasi lagu"
+          aria-label={localeStore.t.wiraTunes.seekAriaLabel}
           class="w-full mt-2 h-1.5 bg-[#1E3A8A] accent-[#38BDF8] cursor-pointer"
         />
       </div>
@@ -440,101 +418,102 @@
 
     <!-- Kontrol Transport Responsif -->
     <div
-      class="shrink-0 flex flex-wrap items-center gap-1.5 px-2.5 py-2 bg-[#ECE9D8] border-b-2 border-[#ACA899]"
+      class="shrink-0 flex flex-wrap items-center justify-between gap-1.5 px-2 @sm:px-2.5 py-2 bg-[#ECE9D8] border-b-2 border-[#ACA899]"
     >
-      <button
-        type="button"
-        onclick={playPrev}
-        title={localeStore.t.wiraTunes.prevTrack}
-        class="px-2 py-1 text-xs font-bold bg-white hover:bg-blue-50 text-[#0A246A] border border-[#7F9DB9] shadow-[1px_1px_0_#7F9DB9] active:translate-y-px cursor-pointer"
-      >
-          <span class="inline-flex items-center gap-1"><XpIcon name="skip-backward-fill" size={10} /></span>
-      </button>
-      <button
-        type="button"
-        onclick={() => handleSkipSeconds(-15)}
-        title="-15s"
-        class="px-2 py-1 text-[10px] font-bold bg-white hover:bg-blue-50 text-[#0A246A] border border-[#7F9DB9] shadow-[1px_1px_0_#7F9DB9] active:translate-y-px cursor-pointer"
-      >
-        -15s
-      </button>
-      <button
-        type="button"
-        onclick={handlePlayPause}
-        class="px-3 py-1 text-xs font-black bg-[#245EDC] hover:bg-[#1D4ED8] text-white border border-[#0A246A] shadow-[1px_1px_0_#0A246A] active:translate-y-px cursor-pointer"
-      >
-        {#if wiraTunesStore.isPlaying}
-          <span class="inline-flex items-center gap-1"><XpIcon name="pause-fill" size={10} /> PAUSE</span>
-        {:else}
-          <span class="inline-flex items-center gap-1"><XpIcon name="play-fill" size={10} /> PLAY</span>
-        {/if}
-      </button>
-      <button
-        type="button"
-        onclick={() => handleSkipSeconds(15)}
-        title="+15s"
-        class="px-2 py-1 text-[10px] font-bold bg-white hover:bg-blue-50 text-[#0A246A] border border-[#7F9DB9] shadow-[1px_1px_0_#7F9DB9] active:translate-y-px cursor-pointer"
-      >
-        +15s
-      </button>
-      <button
-        type="button"
-        onclick={playNext}
-        title={localeStore.t.wiraTunes.nextTrack}
-        class="px-2 py-1 text-xs font-bold bg-white hover:bg-blue-50 text-[#0A246A] border border-[#7F9DB9] shadow-[1px_1px_0_#7F9DB9] active:translate-y-px cursor-pointer"
-      >
-        <span class="inline-flex items-center gap-1"><XpIcon name="skip-forward-fill" size={10} /></span>
-      </button>
+      <div class="flex flex-wrap items-center gap-1 @sm:gap-1.5">
+        <button
+          type="button"
+          onclick={playPrev}
+          title={localeStore.t.wiraTunes.prevTrack}
+          class="px-2 py-1 text-xs font-bold bg-white hover:bg-blue-50 text-[#0A246A] border border-[#7F9DB9] shadow-[1px_1px_0_#7F9DB9] active:translate-y-px cursor-pointer"
+        >
+            <span class="inline-flex items-center gap-1"><XpIcon name="skip-backward-fill" size={10} /></span>
+        </button>
+        <button
+          type="button"
+          onclick={() => handleSkipSeconds(-15)}
+          title={localeStore.t.wiraTunes.rewind15s}
+          class="px-1.5 @sm:px-2 py-1 text-[10px] font-bold bg-white hover:bg-blue-50 text-[#0A246A] border border-[#7F9DB9] shadow-[1px_1px_0_#7F9DB9] active:translate-y-px cursor-pointer"
+        >
+          -15s
+        </button>
+        <button
+          type="button"
+          onclick={handlePlayPause}
+          class="px-2.5 @sm:px-3 py-1 text-xs font-black uppercase whitespace-nowrap bg-[#245EDC] hover:bg-[#1D4ED8] text-white border border-[#0A246A] shadow-[1px_1px_0_#0A246A] active:translate-y-px cursor-pointer"
+        >
+          {#if wiraTunesStore.isPlaying}
+            <span class="inline-flex items-center gap-1"><XpIcon name="pause-fill" size={10} /> {localeStore.t.wiraTunes.pause}</span>
+          {:else}
+            <span class="inline-flex items-center gap-1"><XpIcon name="play-fill" size={10} /> {localeStore.t.wiraTunes.play}</span>
+          {/if}
+        </button>
+        <button
+          type="button"
+          onclick={() => handleSkipSeconds(15)}
+          title={localeStore.t.wiraTunes.forward15s}
+          class="px-1.5 @sm:px-2 py-1 text-[10px] font-bold bg-white hover:bg-blue-50 text-[#0A246A] border border-[#7F9DB9] shadow-[1px_1px_0_#7F9DB9] active:translate-y-px cursor-pointer"
+        >
+          +15s
+        </button>
+        <button
+          type="button"
+          onclick={playNext}
+          title={localeStore.t.wiraTunes.nextTrack}
+          class="px-2 py-1 text-xs font-bold bg-white hover:bg-blue-50 text-[#0A246A] border border-[#7F9DB9] shadow-[1px_1px_0_#7F9DB9] active:translate-y-px cursor-pointer"
+        >
+          <span class="inline-flex items-center gap-1"><XpIcon name="skip-forward-fill" size={10} /></span>
+        </button>
 
-
-      <!-- Tombol Speed (1x -> 1.25x -> 1.5x -> 2x) -->
-      <button
-        type="button"
-        onclick={handleCycleSpeed}
-        title="Ubah kecepatan pemutaran"
-        class="px-2 py-1 text-[10px] font-black bg-[#FFF8DC] hover:bg-[#FEF08A] text-[#0A246A] border border-[#CA8A04] shadow-[1px_1px_0_#CA8A04] active:translate-y-px cursor-pointer"
-      >
-        <span class="inline-flex items-center gap-1"><XpIcon name="lightning-fill" size={10} /></span> {wiraTunesStore.playbackRate}x
-      </button>
+        <!-- Tombol Speed (1x -> 1.25x -> 1.5x -> 2x) -->
+        <button
+          type="button"
+          onclick={handleCycleSpeed}
+          title={localeStore.t.wiraTunes.cycleSpeedTitle}
+          class="px-2 py-1 text-[10px] font-black whitespace-nowrap bg-[#FFF8DC] hover:bg-[#FEF08A] text-[#0A246A] border border-[#CA8A04] shadow-[1px_1px_0_#CA8A04] active:translate-y-px cursor-pointer"
+        >
+          <span class="inline-flex items-center gap-1"><XpIcon name="lightning-fill" size={10} /></span> {wiraTunesStore.playbackRate}x
+        </button>
+      </div>
 
       <!-- Volume -->
-      <div class="ml-auto flex items-center gap-1.5">
-        <span class="text-[10px] font-bold text-[#0A246A]">VOL</span>
+      <div class="ml-auto flex items-center gap-1.5 shrink-0">
+        <span class="text-[10px] font-bold text-[#0A246A]">{localeStore.t.wiraTunes.volShort}</span>
         <input
           type="range"
           min="0"
           max="100"
           value={wiraTunesStore.volume}
           oninput={handleVolumeChange}
-          aria-label="Volume"
-          class="w-16 sm:w-20 h-1.5 bg-blue-200 accent-[#245EDC] cursor-pointer"
+          aria-label={localeStore.t.wiraTunes.volumeAriaLabel}
+          class="w-16 @sm:w-20 @md:w-24 h-1.5 bg-blue-200 accent-[#245EDC] cursor-pointer"
         />
       </div>
     </div>
 
     <!-- Toolbar Manajemen Playlist -->
     <div
-      class="shrink-0 px-2.5 py-1 bg-[#E1E8F5] border-b border-[#B8C9E0] flex items-center justify-between text-[10px]"
+      class="shrink-0 px-2.5 py-1 bg-[#E1E8F5] border-b border-[#B8C9E0] flex flex-wrap items-center justify-between gap-1 text-[10px]"
     >
       <span class="font-bold text-[#0A246A]"
-        >DAFTAR AUDIO ({wiraTunesStore.playlist.length})</span
+        >{localeStore.t.wiraTunes.playlistCount(wiraTunesStore.playlist.length)}</span
       >
       <button
         type="button"
         onclick={resetDefaultPlaylist}
-        class="px-1.5 py-0.5 bg-white hover:bg-blue-50 text-[#0A246A] border border-[#7F9DB9] font-bold cursor-pointer"
+        class="px-1.5 py-0.5 whitespace-nowrap bg-white hover:bg-blue-50 text-[#0A246A] border border-[#7F9DB9] font-bold cursor-pointer"
       >
-        <span class="inline-flex items-center gap-1"><XpIcon name="arrow-clockwise" size={10} /></span> Reset Default
+        <span class="inline-flex items-center gap-1"><XpIcon name="arrow-clockwise" size={10} /></span> {localeStore.t.wiraTunes.resetDefault}
       </button>
     </div>
 
     <!-- Daftar Playlist Scrollable & Responsif -->
     <div
-      class="flex-1 min-h-0 overflow-y-auto bg-white p-1.5 space-y-1 text-[11px]"
+      class="flex-1 min-h-[96px] overflow-y-auto bg-white p-1.5 space-y-1 text-[11px]"
     >
       {#each wiraTunesStore.playlist as track, index (`${track.id}-${index}`)}
         <div
-          class="flex items-center gap-1.5 px-2 py-1.5 border transition-colors {index ===
+          class="flex items-center gap-1.5 px-2 py-1.5 border transition-colors min-w-0 {index ===
           wiraTunesStore.currentIndex
             ? 'bg-[#DCEBFF] border-[#245EDC] text-[#0A246A] font-bold'
             : 'bg-[#F8FAFC] border-slate-200 text-slate-800 hover:bg-[#EFF6FF]'}"
@@ -563,8 +542,8 @@
             href="https://www.youtube.com/watch?v={track.id}"
             target="_blank"
             rel="noopener noreferrer"
-            title="Lihat video asli di YouTube"
-            class="shrink-0 px-1.5 py-0.5 text-[9px] font-bold bg-white hover:bg-blue-100 text-[#245EDC] border border-[#93C5FD]"
+            title={localeStore.t.wiraTunes.watchOriginalTitle}
+            class="shrink-0 px-1.5 py-0.5 text-[9px] font-bold whitespace-nowrap bg-white hover:bg-blue-100 text-[#245EDC] border border-[#93C5FD]"
           >
             YT <span class="inline-flex items-center gap-1"><XpIcon name="arrow-up-right" size={8} /></span>
           </a>
@@ -574,7 +553,7 @@
             <button
               type="button"
               onclick={() => removeTrack(index)}
-              title="Hapus dari daftar"
+              title={localeStore.t.wiraTunes.removeTrackTitle}
               class="shrink-0 px-1.5 py-0.5 text-[10px] font-bold bg-red-50 hover:bg-red-500 text-red-600 hover:text-white border border-red-300 cursor-pointer"
             >
               <span class="inline-flex items-center gap-1"><XpIcon name="x" size={10} /></span>
@@ -599,45 +578,46 @@
         </div>
       {/if}
 
-      <form onsubmit={handleAddTrack} class="flex flex-col sm:flex-row gap-1.5">
+      <form onsubmit={handleAddTrack} class="flex flex-col @sm:flex-row gap-1.5">
         <input
           type="text"
           bind:value={inputUrl}
-          placeholder="Tempel link YouTube (youtu.be / youtube.com)..."
+          placeholder={localeStore.t.wiraTunes.urlPlaceholder}
           class="flex-1 min-w-0 bg-white text-[#0F2442] text-[11px] px-2 py-1 border border-[#7F9DB9] focus:outline-none focus:border-[#245EDC]"
         />
         <input
           type="text"
           bind:value={customTitle}
-          placeholder="Judul kustom (opsional)..."
-          class="sm:w-36 min-w-0 bg-white text-[#0F2442] text-[11px] px-2 py-1 border border-[#7F9DB9] focus:outline-none focus:border-[#245EDC]"
+          placeholder={localeStore.t.wiraTunes.customTitlePlaceholder}
+          class="@sm:w-36 min-w-0 bg-white text-[#0F2442] text-[11px] px-2 py-1 border border-[#7F9DB9] focus:outline-none focus:border-[#245EDC]"
         />
         <button
           type="submit"
           disabled={isAdding}
-          class="px-3 py-1 text-[11px] font-black bg-[#245EDC] hover:bg-[#1D4ED8] disabled:opacity-60 text-white border border-[#0A246A] shadow-[1px_1px_0_#0A246A] cursor-pointer"
+          class="px-3 py-1 text-[11px] font-black whitespace-nowrap bg-[#245EDC] hover:bg-[#1D4ED8] disabled:opacity-60 text-white border border-[#0A246A] shadow-[1px_1px_0_#0A246A] cursor-pointer"
         >
-          {isAdding ? "MEMUAT..." : "+ ADD"}
+          {isAdding ? localeStore.t.wiraTunes.adding : localeStore.t.wiraTunes.addButton}
         </button>
       </form>
 
       <div
-        class="flex flex-wrap items-center justify-between gap-1 text-[9.5px] text-slate-600"
+        class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[9.5px] text-slate-600"
       >
         <span class="inline-flex items-center gap-1"
-          ><XpIcon name="info" size={10} /> Audio diputar via YouTube Embed resmi (bukan aset milik WiraXP).</span
+          ><XpIcon name="info" size={10} /> {localeStore.t.wiraTunes.embedDisclaimer}</span
         >
         {#if activeTrack}
           <a
             href="https://www.youtube.com/watch?v={activeTrack.id}"
             target="_blank"
             rel="noopener noreferrer"
-            class="font-bold text-[#1D4ED8] underline hover:text-[#0A246A]"
+            class="font-bold text-[#1D4ED8] underline hover:text-[#0A246A] whitespace-nowrap"
           >
-            Klik untuk melihat videonya <span class="inline-flex items-center gap-1"><XpIcon name="arrow-up-right" size={8} /></span>
+            {localeStore.t.wiraTunes.clickToWatchVideo} <span class="inline-flex items-center gap-1"><XpIcon name="arrow-up-right" size={8} /></span>
           </a>
         {/if}
       </div>
+    </div>
     </div>
   {/if}
 </div>

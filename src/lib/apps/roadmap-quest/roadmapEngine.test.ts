@@ -4,6 +4,7 @@ import {
 	calculateStarsAndXp,
 	createDefaultCallSign,
 	createInitialRoadmapStats,
+	getCareerTracks,
 	getDeveloperRank,
 	getMaxPossibleStars,
 	getStationStatus,
@@ -83,5 +84,30 @@ describe('roadmapEngine', () => {
 		};
 		expect(getTotalStars(completed)).toBe(6);
 		expect(getDeveloperRank(1300, 6)).toBe('Junior Architect');
+	});
+
+	it('returns localized career tracks, validation messages, and ranks for en and id', () => {
+		const enTracks = getCareerTracks('en');
+		const idTracks = getCareerTracks('id');
+
+		expect(enTracks).toHaveLength(3);
+		expect(idTracks).toHaveLength(3);
+
+		// Every station in all 3 tracks should have distinct objective text between en and id
+		for (let t = 0; t < 3; t++) {
+			expect(enTracks[t].description).not.toBe(idTracks[t].description);
+			for (let s = 0; s < 10; s++) {
+				expect(enTracks[t].stations[s].objective).not.toBe(idTracks[t].stations[s].objective);
+			}
+		}
+
+		expect(validatePipelineOrder([null, null, null], ['a', 'b', 'c'], 'en').message).toContain(
+			'Fill all 3'
+		);
+		expect(validatePipelineOrder([null, null, null], ['a', 'b', 'c'], 'id').message).toContain(
+			'Lengkapi seluruh 3'
+		);
+		expect(getDeveloperRank(0, 0, 'en')).toBe('Frontend Adventurer');
+		expect(getDeveloperRank(0, 0, 'id')).toBe('Petualang Frontend');
 	});
 });
