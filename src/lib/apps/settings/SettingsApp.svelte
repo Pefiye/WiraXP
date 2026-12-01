@@ -26,7 +26,7 @@
 	function commitUserName(persistImmediately = true) {
 		userName = setPlayerName(userName);
 		if (persistImmediately) {
-			showFeedback('Saved');
+			showFeedback(localeStore.t.settings.savedFeedback);
 		}
 	}
 
@@ -147,17 +147,23 @@
 		<p class="text-xs text-neutral-500">{localeStore.t.settings.soundEffectsDesc}</p>
 	</div>
 
-	<label class="flex items-center gap-2 cursor-pointer select-none px-1">
+	<!-- Window Animations Section -->
+	<div class="flex items-center gap-3 border border-[#ACA899] bg-white p-3">
 		<input
-			type="checkbox"
+			id="window-animations"
 			data-testid="settings-window-animations"
+			type="checkbox"
 			checked={animationStore.animationsEnabled}
 			onchange={(e) => {
 				animationStore.animationsEnabled = e.currentTarget.checked;
 			}}
+			class="accent-[#003C74] w-4 h-4 cursor-pointer"
 		/>
-		<span>{localeStore.t.settings.windowAnimationsLabel}</span>
-	</label>
+		<label class="cursor-pointer select-none" for="window-animations">
+			<span class="font-mono text-xs">{localeStore.t.settings.windowAnimationsLabel}</span>
+		</label>
+		<p class="text-xs text-neutral-500">{localeStore.t.settings.windowAnimationsDesc}</p>
+	</div>
 
 	<p class="text-xs text-neutral-500 italic px-1">
 		{localeStore.t.settings.autoSaveNotice}

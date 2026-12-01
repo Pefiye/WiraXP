@@ -48,6 +48,7 @@ export const id: TranslationSchema = {
 		soundEffectsLabel: 'Efek Suara',
 		soundEffectsDesc: 'Aktifkan atau nonaktifkan efek suara aplikasi.',
 		windowAnimationsLabel: 'Animasi Jendela',
+		windowAnimationsDesc: 'Aktifkan transisi halus saat membuka, menutup, dan mengecilkan jendela.',
 		languageLabel: 'Bahasa',
 		languageDesc: 'Pilih bahasa tampilan yang Anda inginkan.',
 		english: 'English (en)',

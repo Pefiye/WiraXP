@@ -48,6 +48,7 @@ export interface TranslationSchema {
 		soundEffectsLabel: string;
 		soundEffectsDesc: string;
 		windowAnimationsLabel: string;
+		windowAnimationsDesc: string;
 		languageLabel: string;
 		languageDesc: string;
 		english: string;

@@ -48,6 +48,7 @@ export const en: TranslationSchema = {
 		soundEffectsLabel: 'Sound Effects',
 		soundEffectsDesc: 'Toggle application sound effects on or off.',
 		windowAnimationsLabel: 'Window Animations',
+		windowAnimationsDesc: 'Enable smooth open, close, and minimize window transitions.',
 		languageLabel: 'Language',
 		languageDesc: 'Choose your preferred display language.',
 		english: 'English (en)',

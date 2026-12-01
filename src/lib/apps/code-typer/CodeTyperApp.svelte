@@ -359,7 +359,7 @@
 					title="Load a new code snippet"
 					onclick={rerollRun}
 				>
-					{isFinished ? localeStore.t.codeTyper.newRunBtn : 'Reroll'}
+					{isFinished ? localeStore.t.codeTyper.newRunBtn : (localeStore.current === 'id' ? 'Acak Ulang' : 'Reroll')}
 				</button>
 			</div>
 		</div>
@@ -406,7 +406,7 @@
 			{/if}
 
 			<pre class="m-0 whitespace-pre-wrap break-words"><code>{#each targetChars as ch, i (i)}{@const status = charStatus(i)}{@const isJustHit = i === lastHitIndex}<span
-							class="inline-block rounded-[1px] {status === 'correct'
+							class="{ch === '\n' ? 'inline' : 'inline-block'} rounded-[1px] {status === 'correct'
 								? 'text-[#16a34a]'
 								: status === 'incorrect'
 									? 'bg-[#ef4444] text-white'
@@ -416,7 +416,7 @@
 								? 'ct-hit-ok'
 								: isJustHit && lastHitType === 'incorrect'
 									? 'ct-hit-err'
-									: ''}">{ch === '\n' ? '\n' : ch}</span>{/each}</code></pre>
+									: ''}">{ch === '\n' ? (status === 'active' ? '↵\n' : '\n') : ch}</span>{/each}</code></pre>
 		</div>
 
 		<input
