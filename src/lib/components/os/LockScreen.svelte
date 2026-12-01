@@ -4,14 +4,16 @@
 	import { getPlayerName, setPlayerName } from '$lib/utils/playerIdentity';
 
 	let userName = $state(getPlayerName());
-	const needsCustomName = $derived(userName.trim() === '' || userName.trim().toUpperCase().startsWith('GUEST-'));
+	let draftName = $state('');
+	const needsCustomName = $derived(
+		userName.trim() === '' || userName.trim().toUpperCase().startsWith('GUEST-')
+	);
 	let isEditingName = $state(false);
 	let nameInput = $state<HTMLInputElement>();
 
 	$effect(() => {
 		if (isEditingName && nameInput) {
 			nameInput.focus();
-			nameInput.select();
 		}
 	});
 
@@ -22,12 +24,19 @@
 	});
 
 	function saveUserName(next: string) {
-		userName = setPlayerName(next);
+		const trimmed = next.trim();
+		if (!trimmed || trimmed.toUpperCase().startsWith('GUEST-')) {
+			isEditingName = false;
+			return;
+		}
+		userName = setPlayerName(trimmed);
 		isEditingName = false;
 	}
+
 	function handleTileClick() {
 		if (isEditingName) return;
 		if (needsCustomName) {
+			draftName = '';
 			isEditingName = true;
 			return;
 		}
@@ -115,7 +124,7 @@
 				style="background: linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.45) 50%, rgba(255,255,255,0) 100%);"
 			></div>
 
-			<!-- Right Column: User Account Tile (No Password) -->
+			<!-- Right Column: Single User Account Tile -->
 			<div class="md:w-1/2 md:pl-12 flex flex-col items-center md:items-start justify-center gap-2">
 				<button
 					type="button"
@@ -123,40 +132,68 @@
 					onclick={handleTileClick}
 					class="group flex items-center gap-4 p-3 pr-8 rounded-lg bg-[#1c44a3]/35 hover:bg-[#163a91]/75 border border-transparent hover:border-[#ffd966]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd966] transition-colors cursor-pointer text-left shadow-sm"
 				>
-					<div
-						class="w-16 h-16 rounded-md border-2 border-white/85 group-hover:border-[#ffd966] bg-gradient-to-br from-[#9cc1ff] via-[#5185e8] to-[#2752b0] shadow-md flex items-center justify-center shrink-0 overflow-hidden"
-					>
-						<svg
-							width="40"
-							height="40"
-							viewBox="0 0 40 40"
-							fill="none"
-							aria-hidden="true"
+					{#if needsCustomName}
+						<div
+							class="w-16 h-16 rounded-md border-2 border-white/85 group-hover:border-[#ffd966] bg-gradient-to-br from-[#6ee7b7] via-[#10b981] to-[#047857] shadow-md flex items-center justify-center shrink-0 overflow-hidden"
 						>
-							<circle cx="20" cy="14" r="7" fill="#ffffff" fill-opacity="0.92" />
-							<path
-								d="M8 34C8 27.3726 13.3726 22 20 22C26.6274 22 32 27.3726 32 34V36H8V34Z"
-								fill="#ffffff"
-								fill-opacity="0.92"
-							/>
-						</svg>
-					</div>
+							<svg
+								width="34"
+								height="34"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="#ffffff"
+								stroke-width="2.4"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								aria-hidden="true"
+							>
+								<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+								<circle cx="9" cy="7" r="4" />
+								<line x1="19" y1="8" x2="19" y2="14" />
+								<line x1="22" y1="11" x2="16" y2="11" />
+							</svg>
+						</div>
+					{:else}
+						<div
+							class="w-16 h-16 rounded-md border-2 border-white/85 group-hover:border-[#ffd966] bg-gradient-to-br from-[#9cc1ff] via-[#5185e8] to-[#2752b0] shadow-md flex items-center justify-center shrink-0 overflow-hidden"
+						>
+							<svg
+								width="40"
+								height="40"
+								viewBox="0 0 40 40"
+								fill="none"
+								aria-hidden="true"
+							>
+								<circle cx="20" cy="14" r="7" fill="#ffffff" fill-opacity="0.92" />
+								<path
+									d="M8 34C8 27.3726 13.3726 22 20 22C26.6274 22 32 27.3726 32 34V36H8V34Z"
+									fill="#ffffff"
+									fill-opacity="0.92"
+								/>
+							</svg>
+						</div>
+					{/if}
 
 					<div class="flex flex-col">
 						{#if isEditingName}
 							<input
-								bind:value={userName}
+								bind:value={draftName}
 								bind:this={nameInput}
-								class="text-xl font-normal tracking-wide text-white bg-transparent border-none focus-visible:outline-none w-full min-w-[120px] placeholder-transparent"
-								placeholder="GUEST-1234"
+								data-testid="lock-new-user-input"
+								class="text-xl font-normal tracking-wide text-white bg-transparent border-b border-[#ffd966] focus-visible:outline-none w-full min-w-[140px] placeholder-[#cde0ff]/60"
+								placeholder={localeStore.t.os.typeUsername}
 								maxlength={24}
 								autocomplete="off"
+								onclick={(e) => e.stopPropagation()}
 								onmousedown={(e) => e.stopPropagation()}
-								onblur={() => saveUserName(userName)}
+								onblur={() => saveUserName(draftName)}
 								onkeydown={(e) => {
 									if (e.key === 'Enter') {
 										e.preventDefault();
-										saveUserName(userName);
+										saveUserName(draftName);
+									} else if (e.key === 'Escape') {
+										e.preventDefault();
+										isEditingName = false;
 									}
 								}}
 							/>
@@ -165,12 +202,14 @@
 								data-testid="lock-user-name"
 								class="text-xl font-normal tracking-wide text-white drop-shadow-sm"
 							>
-								{userName}
+								{needsCustomName ? localeStore.t.os.createNewUser : userName}
 							</span>
 						{/if}
 						<span class="text-xs text-[#cde0ff] group-hover:text-white">
 							{#if isEditingName}
 								{localeStore.t.os.typeUsername}
+							{:else if needsCustomName}
+								{localeStore.t.os.createNewUserHint}
 							{:else}
 								{localeStore.t.os.clickToLogOn}
 							{/if}
@@ -194,17 +233,5 @@
 		<p class="hidden sm:block text-xs text-[#b8d0fa] text-right max-w-xs">
 			{localeStore.t.os.lockPrompt}
 		</p>
-
-		<button
-			type="button"
-			onclick={(e) => {
-				e.preventDefault();
-				e.stopPropagation();
-				isEditingName = true;
-			}}
-			class="text-[10px] sm:text-xs text-[#b8d0fa] underline underline-offset-2 hover:text-[#ffffff] cursor-pointer select-none bg-transparent border-none p-0 m-0 font-normal"
-		>
-			{localeStore.t.os.editProfile}
-		</button>
 	</footer>
 </div>

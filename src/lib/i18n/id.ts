@@ -8,6 +8,8 @@ export const id: TranslationSchema = {
 		leaderboard: 'Papan Peringkat',
 		lockPrompt: 'Untuk memulai, klik akun pengguna Anda.',
 		editProfile: 'Ubah profil',
+		createNewUser: 'Buat Pengguna Baru',
+		createNewUserHint: 'Klik untuk memasukkan nama',
 		interactiveDesktop: 'Simulasi Desktop Interaktif',
 		clickToLogOn: 'Klik untuk masuk',
 		typeUsername: 'Ketik nama pengguna Anda',

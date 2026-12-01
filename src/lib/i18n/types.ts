@@ -8,6 +8,8 @@ export interface TranslationSchema {
 		leaderboard: string;
 		lockPrompt: string;
 		editProfile: string;
+		createNewUser: string;
+		createNewUserHint: string;
 		interactiveDesktop: string;
 		clickToLogOn: string;
 		typeUsername: string;

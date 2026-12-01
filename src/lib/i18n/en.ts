@@ -8,6 +8,8 @@ export const en: TranslationSchema = {
 		leaderboard: 'Leaderboard',
 		lockPrompt: 'To begin, click your user account.',
 		editProfile: 'Edit profile',
+		createNewUser: 'Create New User',
+		createNewUserHint: 'Click to enter your name',
 		interactiveDesktop: 'Interactive Desktop Simulation',
 		clickToLogOn: 'Click to log on',
 		typeUsername: 'Type your username',
