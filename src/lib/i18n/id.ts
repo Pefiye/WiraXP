@@ -13,6 +13,8 @@ export const id: TranslationSchema = {
 		interactiveDesktop: 'Simulasi Desktop Interaktif',
 		clickToLogOn: 'Klik untuk masuk',
 		typeUsername: 'Ketik nama pengguna Anda',
+		shutdownMessage: 'Sekarang aman untuk mematikan Wira One.',
+		bootRestartBtn: 'Nyalakan / Mulai Ulang Sistem',
 		contextMenu: {
 			refresh: 'Segarkan',
 			newEmptyWindow: 'Jendela Kosong Baru',
@@ -64,6 +66,8 @@ export const id: TranslationSchema = {
 		appsTab: 'Aplikasi',
 		specsTab: 'Spesifikasi',
 		creditsTab: 'Kredit',
+		wldnzQuote: 'Untuk seluruh rekan mahasiswa baru, siswa/i, maupun siapa saja yang baru mulai belajar informatika—semoga WiraXP bisa bantu kalian memahami hal-hal basic seputar informatika. Terima kasih!',
+		pefiyeQuote: 'Tujuan WiraXP adalah membantu orang memahami gambaran umum pemrograman melalui program-program yang seru dan interaktif.',
 		showOnStartup: 'Tampilkan layar Selamat Datang saat mulai',
 		feedbackBtn: 'Kritik & Saran',
 		feedbackModalTitle: 'Kritik & Saran',
@@ -1060,7 +1064,10 @@ export const id: TranslationSchema = {
 		modeLabel: 'Mode:',
 		modeTotalBest: 'Total Best Score per Pemain',
 		modeArcadeRun: 'Arcade Run (Duplikat Nama Diizinkan)',
-		showingTopRecords: (count: number) => `Menampilkan ${count} rekor teratas`
+		showingTopRecords: (count: number) => `Menampilkan ${count} rekor teratas`,
+		rankChampion: 'PERINGKAT #1 JUARA',
+		rankRunnerUp: 'PERINGKAT #2 RUNNER-UP',
+		rankContender: 'PERINGKAT #3 PENANTANG'
 	},
 	roadmapQuest: {
 		playerBadge: 'Lencana Pemain',
@@ -1069,6 +1076,9 @@ export const id: TranslationSchema = {
 		totalXp: 'Total XP:',
 		stars: 'Bintang:',
 		explorerProfile: 'Profil Penjelajah',
+		hideProfile: 'Sembunyikan Profil',
+		showProfileFilter: 'Profil & Filter',
+		noMatchingStations: (query: string) => `Tidak ada stasiun yang cocok dengan "${query}".`,
 		nodesCleared: 'Stasiun Selesai:',
 		searchPlaceholder: 'Cari HTTP, Git, Flexbox, SQL...',
 		searchLabel: 'Cari Stasiun / Topik:',

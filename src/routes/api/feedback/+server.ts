@@ -37,6 +37,13 @@ const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 function checkRateLimit(ip: string): { allowed: boolean; reason?: string } {
 	const now = Date.now();
+	if (ipRateLimitMap.size > 500) {
+		for (const [key, list] of ipRateLimitMap.entries()) {
+			const active = list.filter((t) => now - t < ONE_WEEK_MS);
+			if (active.length === 0) ipRateLimitMap.delete(key);
+			else ipRateLimitMap.set(key, active);
+		}
+	}
 	const timestamps = (ipRateLimitMap.get(ip) ?? []).filter((t) => now - t < ONE_WEEK_MS);
 	ipRateLimitMap.set(ip, timestamps);
 
@@ -119,12 +126,12 @@ export const POST: RequestHandler = async (event) => {
 
 		if (!response.ok) {
 			const errText = await response.text();
+			console.error('[feedback POST] Supabase error:', response.status, errText);
 			recordSubmission(clientIp);
 			return json({
 				ok: true,
 				offline: true,
-				message: 'Kritik & saran diterima dan disimpan secara lokal.',
-				note: errText
+				message: 'Kritik & saran diterima dan disimpan secara lokal.'
 			});
 		}
 
@@ -134,12 +141,12 @@ export const POST: RequestHandler = async (event) => {
 			{ status: 201 }
 		);
 	} catch (error) {
+		console.error('[feedback POST] Network error:', error);
 		recordSubmission(clientIp);
 		return json({
 			ok: true,
 			offline: true,
-			message: 'Kritik & saran tersimpan secara lokal.',
-			note: error instanceof Error ? error.message : 'Unknown'
+			message: 'Kritik & saran tersimpan secara lokal.'
 		});
 	}
 };

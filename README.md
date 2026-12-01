@@ -1,167 +1,163 @@
-# WiraXP (Wira One) - Educational Desktop Environment
+# WiraXP (Wira One) — Educational Desktop Environment
 
-**Crack The Egg Edition — Horizon Competition**
-_"Every shell holds a secret. Every clue leads to the truth."_
+> **Crack The EGG Edition — Horizon 2026 Website Development Competition**  
+> _"Every shell holds a secret. Every clue leads to the truth."_
 
-WiraXP is a comprehensive, client-side interactive desktop simulation built directly into the browser. Inspired by the classic Windows XP Luna interface, it serves as a highly gamified, modular educational platform designed to introduce foundational Computer Science and Software Engineering concepts.
+**WiraXP** adalah platform pembelajaran digital interaktif berbasis web yang dikemas dalam bentuk **simulasi sistem operasi desktop retro (Windows XP Luna Classic)** langsung di dalam browser. Proyek ini dibangun untuk menjawab **Sub-tema 2: Membangun Platform Pembelajaran Digital Interaktif melalui Visualisasi dan Simulasi**.
 
-Developed by **Wldnz** and **Pefiye**, this platform transforms abstract technical subjects into engaging, visual, and hands-on arcade challenges.
+Dikembangkan secara kolaboratif oleh **Wildan Izhar Al Haqq (Wldnz)** dan **Radit (Pefiye)**, WiraXP mengubah materi ilmu komputer dan rekayasa perangkat lunak yang abstrak menjadi pengalaman _arcade_ yang visual, interaktif, dan menyenangkan.
 
 ---
 
 ## 1. Latar Belakang Pembuatan (Project Background)
 
-Perkembangan pesat di bidang teknologi informasi sering kali menciptakan hambatan masuk (_barrier to entry_) yang tinggi bagi para pemula, siswa, maupun mahasiswa baru. Mempelajari fondasi ilmu komputer—seperti gerbang logika biner, pencarian pola ekspresi reguler (_Regular Expressions_), kecepatan mengetik sintaks pemrograman, hingga pemahaman pemrosesan dataset kecerdasan buatan—sering kali terasa kaku, teoretis, dan membosankan jika hanya bergantung pada buku teks atau antarmuka _command-line_ standar.
+Perkembangan pesat di bidang teknologi informasi sering kali menciptakan hambatan masuk (_barrier to entry_) yang tinggi bagi pemula, pelajar SMA, maupun mahasiswa tingkat awal. Mempelajari fondasi ilmu komputer—seperti gerbang logika biner, pencarian pola _Regular Expressions_ (RegEx), kecepatan mengetik sintaks kode, alur kerja _version control_, hingga konsep pemrosesan dataset kecerdasan buatan—sering kali terasa kaku, teoretis, dan membosankan jika hanya bergantung pada buku teks atau antarmuka _command-line_ standar.
 
-WiraXP dibangun untuk menjembatani kesenjangan tersebut melalui pendekatan _immersive gamification_. Kami memilih antarmuka simulasi sistem operasi retro (Windows XP) karena antarmuka ini memberikan ruang kerja (_workspace_) yang terisolasi dan fokus, sekaligus membangkitkan rasa nostalgia. Di dalam ekosistem ini, kesalahan saat bereksperimen dengan sirkuit atau kode tidak menghasilkan _error_ sistem yang menakutkan, melainkan menjadi bagian dari proses pembelajaran interaktif (_trial and error_) yang dikemas dalam bentuk permainan _arcade_.
+**WiraXP** hadir untuk menjembatani kesenjangan tersebut melalui pendekatan **Immersive Gamification & Visual Simulation**. Kami memilih antarmuka simulasi sistem operasi retro (Windows XP) karena:
 
-## 2. Tujuan Dibuatnya Website (Objectives)
-
-Proyek ini dikembangkan dengan beberapa tujuan strategis yang sejalan dengan semangat edukasi teknologi:
-
-- **Visualisasi Konsep Abstrak:** Mengubah teori ilmu komputer murni menjadi alat peraga visual yang dapat dimanipulasi secara langsung (seperti menyambungkan kabel pada papan sirkuit virtual atau melihat sorotan teks secara _real-time_ saat mengetik pola Regex).
-- **Menyediakan Platform Edukasi Berbasis Praktik Tanpa Friksi:** Memberikan lingkungan pengembangan dan simulasi komprehensif yang berjalan sepenuhnya di sisi klien (_client-side_). Pengguna tidak perlu menginstal aplikasi pihak ketiga, mengonfigurasi _environment_, atau menyiapkan _server_ lokal untuk mulai belajar.
-- **Memperkenalkan Simulasi Lingkungan Kerja (Multitasking):** Melalui _window manager_ yang memungkinkan pengguna membuka beberapa aplikasi secara bersamaan, WiraXP melatih kebiasaan _multitasking_ yang esensial bagi pengembang perangkat lunak, dibantu dengan utilitas pendukung seperti editor teks dan pemutar audio bawaan.
+1. **Lingkungan Belajar Terisolasi & Fokus**: Memberikan ruang kerja (_workspace_) yang terstruktur di mana pengguna bisa bereksperimen tanpa takut merusak sistem asli.
+2. **Nostalgia & Daya Tarik Visual**: Estetika _Luna Blue_ klasik yang ikonik dipadukan dengan interaktivitas modern membuat proses belajar terasa seperti bermain _game_ nostalgia, bukan sedang mengerjakan tugas kuliah yang kaku.
+3. **Trial-and-Error yang Aman**: Kesalahan saat merangkai sirkuit logika atau menulis pola RegEx tidak menghasilkan _error_ sistem yang menakutkan, melainkan memberikan umpan balik visual secara instan (_real-time feedback_).
 
 ---
 
-## 3. Penjelasan Fitur Website (Features & Ecosystem)
+## 2. Tujuan & Dampak Website (Objectives & Impact)
 
-WiraXP dirancang dengan arsitektur modular yang memisahkan antara sistem operasi inti (_Core OS Shell_) dan program aplikasi di dalamnya (_The Arcade_).
+Proyek ini dirancang dengan tujuan strategis yang selaras dengan rubrik penilaian dan dampak edukasi nyata:
 
-### Core Desktop Shell & OS Simulation
-
-- **Advanced Window Management:** Memiliki sistem _windowing_ terintegrasi yang mendukung interaksi _drag-and-drop_ pada _titlebar_, klik ganda untuk _maximize/restore_, manajemen _z-index_ dinamis yang dinormalisasi secara otomatis, serta pembatasan _viewport_ (_clamping_) untuk memastikan jendela tidak keluar dari jangkauan layar.
-- **Taskbar & Start Menu Pagination:** Dilengkapi dengan _Start Menu_ dua kolom klasik dan _Taskbar_ dinamis. Ketika jendela yang terbuka melebihi kapasitas layar, _Taskbar_ akan secara otomatis mengaktifkan fitur paginasi (dapat digulir menggunakan tetikus atau tombol panah).
-- **State Persistence (wiraSave):** Mesin penyimpanan lokal kustom yang menggunakan mekanisme _debounced autosave_ ke dalam `localStorage`. Sistem ini secara otomatis mengingat tata letak ikon _desktop_, preferensi ukuran, posisi jendela terakhir, metrik permainan, dan status _high score_ pengguna tanpa memerlukan registrasi akun.
-
-### The Educational Arcade (Feature Applications)
-
-1. **LogicLab.exe (Sirkuit & Arsitektur Komputer)**
-
-- Merupakan simulator gerbang logika biner visual. Pengguna dapat merangkai komponen elektronik virtual (AND, OR, NOT, XOR, NAND, NOR, XNOR, CLOCK, 4-Bit Display) menggunakan sistem kabel interaktif berformat SVG.
-- Terdiri dari 20 tingkat eksperimen (_Puzzle Mode_) mulai dari pengenalan gerbang dasar hingga memecahkan _Master Egg Cipher_ melalui validasi _Truth Table_ secara _real-time_. Dilengkapi juga dengan _Sandbox Mode_ untuk eksperimen bebas.
-
-2. **RegexDetective.exe (Keamanan & Pencocokan Pola Data)**
-
-- Permainan investigasi forensik siber (_cyber-forensics_) yang menantang pengguna untuk mengekstrak informasi spesifik dari tumpukan log _server_ palsu menggunakan sintaks _Regular Expression_.
-- Menyediakan 20 kasus investigasi (mulai dari pemula hingga _Boss Stage_). Evaluator mesin akan menyoroti teks yang cocok secara langsung (_live highlighting_) dan mendeteksi tangkapan data yang salah (_false leads_). Sistem penilaian dihitung berdasarkan kecepatan penyelesaian dan efisiensi penggunaan petunjuk.
-
-3. **CodeTyper.exe (Sintaks & Kecepatan Mengetik)**
-
-- Modul pelatihan memori otot (_muscle memory_) untuk penulisan kode. Menguji metrik _Words Per Minute_ (WPM) dan akurasi pengguna pada berbagai bahasa pemrograman (JavaScript, Python, C++, SQL, HTML/CSS).
-- Menampilkan mode uji _Sprint_ (30 detik / 60 detik) dan mode _Survival_ yang mensimulasikan "nyawa" pemrograman (berkurang jika terjadi _typo_, bertambah jika mengetik sintaks secara akurat), lengkap dengan dukungan indentasi otomatis.
-
-4. **ConveyorAI.exe (Pemrosesan Dataset Machine Learning)**
-
-- Simulasi interaktif pemilahan dataset pada ban berjalan (_conveyor belt_) dengan 3 lajur kecepatan tinggi.
-- Pemain harus memisahkan data bersih (_clean tokens_) dari _malware/spam_ sebelum menghadapi fase uji inferensi melawan AI _Boss_ dalam tiga tingkat keamanan: _Spam Detector_, _Cyber Guard_, dan _Medical AI_.
-
-5. **RoadmapQuest.exe (Eksplorasi Karier Pengembang)**
-
-- Peta _skill-tree_ interaktif berbasis grafis kereta bawah tanah (_subway-style_). Menggabungkan panduan karier (Frontend, Backend, DevOps) dengan teka-teki mikro di setiap _node_ pembelajaran (misalnya merangkai perintah Git atau menyusun struktur HTTP dasar).
-
-6. **WiraTunes.exe (Produktivitas & Audio Deck)**
-
-- Pemutar musik latar dan utilitas audio (_audio-only background deck_) bergaya retro.
-- Mengintegrasikan _YouTube Iframe Player API_ agar pengguna dapat memutar _lofi hip hop_, _ambience_, atau materi _podcast_ sebagai teman belajar. Fitur ini dirancang anti-pelanggaran hak cipta karena memutar langsung dari sumber resmi. Termasuk dukungan kontrol kecepatan (1x–2x) dan pelompatan durasi (-15s/+15s).
-
-7. **Scoreboard.exe & Utilities**
-
-- Integrasi papan peringkat (_leaderboard_) global untuk kompetisi _arcade_, utilitas teks editor multi-jendela (**Notepad.exe**) yang mendukung ekspor dokumen `.txt` dengan stempel waktu, serta pengelola pengaturan suara global.
+- **Visualisasi Konsep Abstrak**: Mengubah teori ilmu komputer murni menjadi alat peraga visual yang dapat dimanipulasi secara langsung (seperti menyambungkan kabel sinyal biner `0`/`1` pada papan sirkuit virtual atau melihat sorotan teks secara _real-time_ saat mengetik pola RegEx).
+- **Platform Edukasi Tanpa Friksi (_Zero-Friction Learning_)**: Berjalan 100% di sisi klien (_client-side_) pada peramban modern. Pengguna tidak perlu menginstal IDE, kompiler, atau menyiapkan _environment_ lokal untuk langsung mempraktikkan materi.
+- **Simulasi Lingkungan Kerja Multitasking**: Melalui _Window Manager_ yang memungkinkan pengguna membuka, memindah, dan meminimalkan beberapa jendela aplikasi sekaligus, WiraXP melatih kebiasaan _multitasking_ pengembang perangkat lunak (misalnya membuka _Notepad.exe_ sambil memecahkan teka-teki di _RegexDetective.exe_ dan mendengarkan musik di _WiraTunes.exe_).
+- **Aksesibilitas Lintas Perangkat**: Meskipun mengusung konsep _Desktop OS_, setiap aplikasi di dalamnya dirancang responsif agar tetap nyaman dimainkan baik di layar desktop maupun perangkat _mobile_ (_portrait_).
 
 ---
 
-## 4. Cara Penggunaan (Installation & Usage)
+## 3. Ekosistem Fitur & Aplikasi (Features & The Arcade)
 
-WiraXP dikembangkan untuk berjalan optimal di lingkungan peramban modern. Ikuti langkah di bawah untuk menjalankan proyek di mesin lokal Anda.
+WiraXP memisahkan antara **Core OS Shell** (sistem operasi inti) dan **Educational Arcade** (aplikasi pembelajaran di dalamnya).
+
+### A. Core Desktop Shell & OS Simulation
+
+- **Lock Screen & Welcome Experience**: Layar masuk klasik bergaya Windows XP (_"To begin, click your user account"_) lengkap dengan dukungan input _call-sign_ arcade tanpa memerlukan registrasi akun yang rumit.
+- **Advanced Window Manager**: Mendukung interaksi _drag-and-drop_ pada _titlebar_, klik ganda untuk _maximize/restore_, tombol _minimize/close_, manajemen _z-index_ dinamis, auto-_cascade_ posisi jendela baru, serta _viewport clamping_ agar jendela tidak keluar dari area layar.
+- **Dynamic Taskbar & Start Menu**: Dilengkapi tombol **Start** hijau ikonik, _Start Menu_ dua kolom klasik, jam digital _real-time_, notifikasi _toast_, serta paginasi otomatis pada tab _taskbar_ saat banyak jendela terbuka bersamaan.
+- **State Persistence (`wiraSave`)**: Mesin penyimpanan lokal berbasis `localStorage` dengan mekanisme _debounced autosave_ (250ms) untuk menyimpan posisi ikon desktop, ukuran ikon, progres level, dan statistik permainan pengguna secara otomatis.
+
+### B. The Educational Arcade (5+ Aplikasi Pembelajaran)
+
+1. **`ConveyorAI.exe` — Simulasi Pemrosesan Dataset Machine Learning** _(by Pefiye)_
+   - **Konsep**: _3-Lane Conveyor Belt Game_ untuk melatih model AI tanpa bergantung pada _pretrained LLM API_.
+   - **Gameplay**: Pemain harus memilah token data bersih (_clean tokens_) dan membuang data beracun/bias (_malware/spam_) pada 3 lajur ban berjalan berkecepatan tinggi, lalu menguji model tersebut melawan _AI Boss_ dalam 3 skenario misi: _Spam Detector_, _Cyber Guard_, dan _Medical AI_.
+
+2. **`CodeTyper.exe` — Pelatihan Sintaks & Kecepatan Mengetik** _(by Pefiye)_
+   - **Konsep**: _Speed-typing_ khusus pemrogram (terinspirasi dari MonkeyType) untuk melatih _muscle memory_ sintaks kode nyata.
+   - **Gameplay**: Mendukung berbagai bahasa pemrograman (JavaScript, Python, C++, SQL, HTML/CSS) dengan metrik **WPM (Words Per Minute)** dan akurasi _real-time_, mode _Sprint_ (30s/60s), serta mode _Survival_.
+
+3. **`RoadmapQuest.exe` — Peta Karier & Skill-Tree Interaktif** _(by Wldnz)_
+   - **Konsep**: Mengatasi masalah _information overload_ pada peta belajar statis (seperti _roadmap.sh_) dengan mengubahnya menjadi peta stasiun RPG interaktif.
+   - **Gameplay**: Setiap _node_ pembelajaran (Internet/HTTP, Git Flow, CSS Flexbox, hingga Deployment) dikemas menjadi _micro-puzzle_ visual berdurasi 15–30 detik (seperti _drag-and-drop_ urutan perintah `git add` $\rightarrow$ `git commit` $\rightarrow$ `git push`).
+
+4. **`LogicLab.exe` — Simulator Gerbang Logika & Sirkuit Biner** _(by Wldnz)_
+   - **Konsep**: Papan sirkuit virtual (_breadboard_) ala Logisim untuk mempelajari arsitektur komputer dasar secara visual.
+   - **Gameplay**: Pengguna menghubungkan sakelar biner (`0`/`1`) ke gerbang logika (`AND`, `OR`, `NOT`, `XOR`, `NAND`, `NOR`, `XNOR`) menggunakan kabel SVG interaktif (menyala hijau neon saat berarus `1`, abu-abu saat `0`) untuk membuka brankas rahasia (_Puzzle Mode_) atau bereksperimen bebas (_Sandbox Mode_).
+
+5. **`RegexDetective.exe` — Investigasi Forensik Pattern Matching** _(by Wldnz)_
+   - **Konsep**: Mengubah materi _Regular Expression_ yang sering ditakuti pemula menjadi permainan detektif siber yang selaras dengan tema _"Crack The EGG"_.
+   - **Gameplay**: Pemain menganalisis berkas log server untuk menemukan kode telur rahasia, email tersangka, hingga alamat IP hacker. Setiap karakter RegEx yang diketik langsung menyorot (_live highlight_) teks yang cocok secara instan, dilengkapi _Cheat-Sheet_ balok yang bisa diklik oleh pemula.
+
+6. **`WiraTunes.exe`, `Scoreboard.exe`, & Utilitas Pendukung**
+   - **`WiraTunes.exe`**: Pemutar audio latar (_lofi/ambience_) bergaya retro menggunakan _YouTube Iframe Player API_ resmi sebagai teman belajar.
+   - **`Scoreboard.exe`**: Papan peringkat _arcade_ global untuk membandingkan skor antar pemain di setiap game.
+   - **`Notepad.exe`**: Editor teks multi-jendela dengan fitur _Word Wrap_, stempel waktu (`F5`), dan ekspor dokumen `.txt`.
+
+---
+
+## 4. Tech Stack & Arsitektur Perangkat Lunak
+
+WiraXP dibangun menggunakan tumpukan teknologi modern yang ringan, cepat, dan terstruktur:
+
+| Lapisan                | Teknologi                                                  | Keterangan                                                                                                                                                                               |
+| :--------------------- | :--------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Framework Utama**    | **SvelteKit** (`^3.2.0`) + **Svelte 5** (`^5.57.3`)        | Menggunakan **Runes Mode** secara ketat (`$state`, `$derived`, `$effect`, `$props`, `{#snippet}`). SSR dinonaktifkan (`ssr = false`) pada rute utama untuk simulasi _client-side_ murni. |
+| **Bahasa**             | **TypeScript** (`^6.0.3`)                                  | Konfigurasi `strict: true` di seluruh lapisan aplikasi dan _game engine_.                                                                                                                |
+| **Styling**            | **Tailwind CSS v4** (`@tailwindcss/vite`)                  | Dipadukan dengan kelas utilitas kustom tema _Windows XP Luna_ di `src/app.css`.                                                                                                          |
+| **Database & Backend** | **Supabase** (PostgreSQL) & **Express.js / Server Routes** | Menyimpan dan memvalidasi skor _leaderboard_ secara aman di sisi server.                                                                                                                 |
+| **Testing & Kualitas** | **Vitest** (`^5.1.0`) & **Playwright** (`^1.65.1`)         | _Unit test_ untuk _pure logic engine_ (tanpa DOM) dan _End-to-End (E2E) test_ untuk interaksi UI desktop.                                                                                |
+| **Ikon & Audio**       | **Bootstrap Icons** (lokal SVG) & **Web Audio API**        | ~2.000+ SVG lokal dirender via CSS `mask-image`; efek suara retro dibangkitkan secara prosedural.                                                                                        |
+| **Deployment**         | **Vercel**                                                 | Hosting produksi otomatis dengan performa tinggi.                                                                                                                                        |
+
+---
+
+## 5. Cara Penggunaan & Instalasi Lokal (Installation & Usage)
 
 ### Prasyarat Sistem
 
-- **Node.js**: Versi 20.0 atau yang lebih baru (direkomendasikan).
-- **NPM / Yarn / pnpm**: Sebagai manajer paket (_package manager_).
-- Peramban modern berbasis Chromium atau Firefox.
+- **Node.js** versi `20.0` atau lebih baru
+- **npm** / **pnpm** / **yarn**
+- Browser modern (Chrome, Edge, Firefox)
 
-### Instalasi Repositori
+### Langkah Menjalankan di Lokal
 
-Kloning repositori GitHub resmi WiraXP dan masuk ke dalam direktori proyek:
+1. **Kloning Repositori**
 
-```bash
-git clone https://github.com/Pefiye/WiraXP.git
-cd WiraXP
+   ```bash
+   git clone https://github.com/Pefiye/WiraXP.git
+   cd WiraXP
+   ```
 
-```
+2. **Instal Dependensi**
 
-Instal seluruh dependensi proyek:
+   ```bash
+   npm install
+   ```
 
-```bash
-npm install
+3. **Jalankan Server Pengembangan (Development)**
 
-```
+   ```bash
+   npm run dev
+   ```
 
-### Lingkungan Pengembangan (Development)
+   Buka browser dan akses `http://localhost:5173`.
 
-Jalankan peladen (_server_) pengembangan lokal yang dikonfigurasi melalui Vite:
+4. **Pengujian & Validasi Kode**
 
-```bash
-npm run dev
+   ```bash
+   npm run check        # Sinkronisasi SvelteKit & pengecekan tipe TypeScript
+   npm run test:unit    # Menjalankan Vitest unit test pada logic engine
+   npm run test:e2e     # Menjalankan Playwright E2E test pada browser
+   ```
 
-```
-
-Aplikasi dapat diakses melalui `http://localhost:5173`.
-
-### Type-Checking & Pengujian
-
-Proyek ini memisahkan logika mesin (_game engine_) murni dari komponen UI Svelte, memungkinkan pengujian yang ketat.
-
-```bash
-npm run check              # Menjalankan sinkronisasi svelte-kit dan validasi TypeScript
-npm run test:unit          # Menjalankan Vitest untuk pengujian unit pada logic engine
-npm run test:e2e           # Menjalankan Playwright untuk pengujian end-to-end pada interaksi UI
-
-```
-
-### Persiapan Produksi (Production Build)
-
-SvelteKit dikonfigurasi menggunakan `@sveltejs/adapter-auto` dan penonaktifan SSR (`ssr = false`) untuk optimasi aplikasi sisi klien murni.
-
-```bash
-npm run build
-npm run preview
-
-```
+5. **Build Produksi**
+   ```bash
+   npm run build
+   npm run preview
+   ```
 
 ---
 
-## 5. Tech Stack & Arsitektur Perangkat Lunak
+## 6. Author & Kontribusi Tim
 
-WiraXP dibangun dengan tumpukan teknologi modern berkinerja tinggi, direkayasa sedemikian rupa untuk menghasilkan pengalaman retro yang halus dan responsif.
+Proyek **WiraXP** dirancang dan dikembangkan secara kolaboratif oleh:
 
-- **Kerangka Kerja UI (Framework):** [SvelteKit](https://kit.svelte.dev/) (`^3.2.0`) berpadu dengan [Svelte 5](https://svelte.dev/) (`^5.57.3`). Proyek ini secara ketat menerapkan paradigma **Runes Mode** (`$state`, `$derived`, `$effect`, `$props`, dan _Snippets_), sepenuhnya meninggalkan pola _store_ `writable` Svelte versi sebelumnya demi reaktivitas yang lebih granular.
-- **Bahasa Pemrograman:** [TypeScript](https://www.typescriptlang.org/) (`^6.0.3`) dikonfigurasi dengan mode `strict: true` yang diaplikasikan di seluruh lapisan aplikasi (dari _engine_ murni hingga tipe antarmuka jendela OS).
-- **Desain dan Penataan Gaya (Styling):** [Tailwind CSS v4](https://tailwindcss.com/) terintegrasi secara langsung menggunakan bundler Vite (`@tailwindcss/vite`). Penataan gaya memanfaatkan kelas utilitas kustom untuk mereplikasi tema estetika 3D "Luna Blue" khas dekade 2000-an.
-- **Manajemen Penyimpanan & State:**
-- _Client Storage:_ `wiraSave.svelte.ts` - abstraksi modul _localStorage_ yang mengelola persistensi aplikasi secara asinkron.
-- _Backend (Leaderboard):_ Integrasi dengan Supabase (PostgreSQL & REST API) dan/atau titik akhir SvelteKit Server Routes untuk perekaman skor tinggi yang aman (mencegah modifikasi _payload_ manipulatif dari klien).
+- **Wildan Izhar Al Haqq (`Wldnz`)**  
+  _Peran_: Perancangan UI/UX (_Figma_), arsitektur & implementasi modul **RoadmapQuest.exe**, **LogicLab.exe**, **RegexDetective.exe**, **WiraTunes.exe**, serta infrastruktur **Scoreboard**.  
+  🔗 [GitHub](https://github.com/wldnz) | 🌐 [Website](https://wldnz.xyz)
 
-- **Mesin Multimedia:**
-- _Audio Synthesizer:_ Web Audio API digunakan untuk membangkitkan efek suara peringatan dan interaksi secara prosedural (tanpa membebani ukuran _bundle_ dengan berkas audio statis).
-- _Media Stream:_ YouTube Iframe API.
-
-- **Manajemen Kualitas (Testing):** [Vitest](https://vitest.dev/) untuk validasi mesin permainan dan logika sirkuit di dalam modul Node, serta [Playwright](https://playwright.dev/) untuk otomasi pengujian peramban (_End-to-End_).
-- **Sistem Ikon:** Koleksi SVG lokal dari Bootstrap Icons yang dirender secara mangkus menggunakan teknik CSS `mask-image`.
+- **Radit (`Pefiye`)**  
+  _Peran_: Arsitektur **Core Desktop Shell**, **Window Manager**, sistem persistensi (`wiraSave`), pengujian E2E, serta implementasi modul **ConveyorAI.exe** dan **CodeTyper.exe**.  
+  🔗 [GitHub](https://github.com/pefiye) | 🌐 [Website](https://pefiye.net)
 
 ---
 
-## 6. Author, Atribusi, & Kepatuhan Kompetisi
+## 7. Transparansi Penggunaan AI & Kepatuhan Ketentuan Lomba
 
-Proyek WiraXP didesain dan dikembangkan secara kolaboratif oleh:
+Sesuai dengan ketentuan resmi kompetisi **Crack The EGG — Horizon 2026**, tim kami menyatakan komitmen penuh atas orisinalitas dan etika pengembangan sebagai berikut:
 
-- **Wldnz** (Wildan Izhar Al Haqq) — Merancang antarmuka permainan, arsitektur modul _LogicLab_, _RegexDetective_, _RoadmapQuest_, _WiraTunes_, serta infrastruktur _Scoreboard_. ([GitHub](https://github.com/wldnz) | [Website](https://wldnz.xyz))
-- **Pefiye** (Radit) — Mengembangkan arsitektur _Desktop Shell_, _Window Manager_, persistensi sistem (_wiraSave_), serta mesin permainan _ConveyorAI_ dan _CodeTyper_. ([GitHub](https://www.google.com/search?q=https://github.com/pefiye) | [Website](https://pefiye.net))
-
-**Kepatuhan Ketentuan Kompetisi (Horizon - Crack The Egg):**
-
-1. **Karya Siap Pakai & Orisinalitas:** Repositori ini tidak menggunakan templat pembuat situs web instan (seperti WordPress, Wix, dsb.). Semua komponen mulai dari tata letak OS hingga mesin simulasi direkayasa dari awal secara internal. Aplikasi telah di-_deploy_ dalam kondisi _ready to use_.
-2. **Penggunaan AI Beretika:** Selaras dengan ketentuan kompetisi, kecerdasan buatan hanya difungsikan sebagai mitra diskusi (_brainstorming_), asisten penyusunan struktur (_scaffolding_), dan pendukung dokumentasi teknis. **WiraXP tidak mengandalkan integrasi _Pre-trained LLM API_ (seperti OpenAI/Gemini API) sebagai fitur utama aplikasi.** Seluruh logika evaluasi kode, sirkuit logika, dan pencocokan pola dilakukan oleh mesin pemrosesan internal berbasis TypeScript.
-3. **Kepatuhan Hak Cipta Eksternal:** Seluruh materi audio musik (_WiraTunes_) disalurkan secara patuh (_compliant_) menggunakan API semat (_embed_) resmi. WiraXP tidak menyimpan, mendistribusikan ulang, atau mengeklaim kepemilikan atas aset media pihak ketiga mana pun; seluruh royalti dan hak tayang tetap berada pada kreator aslinya.
+1. **Larangan Pre-trained AI API sebagai Fitur Utama**:  
+   **WiraXP TIDAK mengintegrasikan _pre-trained LLM API_ (seperti Gemini API, OpenAI API, dll.) sebagai fitur utama aplikasi.** Seluruh mekanik permainan—mulai dari evaluasi dataset di _ConveyorAI_, pengecekan pola di _RegexDetective_, simulasi gerbang logika di _LogicLab_, hingga penilaian _CodeTyper_—berjalan menggunakan algoritma dan _engine_ TypeScript buatan tim sendiri.
+2. **Pemanfaatan AI Tools Secara Bertanggung Jawab**:  
+   Dalam proses pengembangan, tim memanfaatkan alat bantu AI (_Figma AI_ untuk eksplorasi tata letak antarmuka awal, serta asisten AI untuk _brainstorming_ konsep, _scaffolding_ struktur komponen Svelte 5, dan penyusunan dokumentasi). Seluruh kode yang dihasilkan telah ditinjau, dipahami, dimodifikasi, dan diuji sepenuhnya oleh tim pengembang.
+3. **Orisinalitas & Kepatuhan Teknis**:
+   - Proyek ini dibangun dari awal (_from scratch_) tanpa menggunakan _website builder_ instan.
+   - Repositori bersifat **Public** dan dimulai dengan _empty initial commit_ sesuai aturan teknis pengumpulan.
+   - Aset media eksternal (_WiraTunes_) disalurkan secara legal melalui _YouTube Iframe Embed API_ resmi tanpa mengunduh atau mendistribusikan ulang berkas berhak cipta.

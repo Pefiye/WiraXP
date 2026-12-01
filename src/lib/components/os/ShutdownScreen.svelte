@@ -1,5 +1,6 @@
 <script lang="ts">
 	import XpIcon from '$lib/components/os/XpIcon.svelte';
+	import { localeStore } from '$lib/stores/locale.svelte';
 	import { systemState } from '$lib/stores/systemState.svelte';
 </script>
 
@@ -15,7 +16,7 @@
 				<XpIcon name="windows" class="w-10 h-10 text-white drop-shadow" />
 				<h1 class="text-2xl font-bold tracking-tight xp-title-text-shadow">Wira One</h1>
 			</div>
-			<p class="text-sm text-[#D8E4F8]">It is now safe to turn off Wira One.</p>
+			<p class="text-sm text-[#D8E4F8]">{localeStore.t.os.shutdownMessage}</p>
 			<button
 				type="button"
 				data-testid="boot-button"
@@ -23,7 +24,7 @@
 				onclick={() => systemState.unlock()}
 			>
 				<XpIcon name="power" class="w-3.5 h-3.5 text-[#1353B9]" />
-				<span>Boot / Restart System</span>
+				<span>{localeStore.t.os.bootRestartBtn}</span>
 			</button>
 		</div>
 	</div>

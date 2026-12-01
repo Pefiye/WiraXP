@@ -3,8 +3,8 @@
   import XpIcon from "../../components/os/XpIcon.svelte";
   import { windowManager } from "../../stores/windowManager.svelte";
   import { wiraSave } from "../../stores/wiraSave.svelte";
-  import { getPlayerName } from "$lib/utils/playerIdentity";
   import { localeStore } from "$lib/stores/locale.svelte";
+  import { getPlayerName } from "$lib/utils/playerIdentity";
   import BreadboardCanvas from "./BreadboardCanvas.svelte";
   import ComponentToolbox from "./ComponentToolbox.svelte";
   import ExperimentArchiveView from "./ExperimentArchiveView.svelte";

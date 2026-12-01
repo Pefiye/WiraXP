@@ -732,9 +732,7 @@
             <div class="text-xs text-neutral-900 leading-snug">
               <span class="font-bold">Wldnz</span>
               <span class="text-[#0053EE] font-semibold">
-                - "Untuk seluruh rekan mahasiswa baru, siswa/i, maupun siapa saja
-                yang baru mulai belajar informatika—semoga WiraXP bisa bantu
-                kalian memahami hal-hal basic seputar informatika. Terima kasih!""
+                - "{localeStore.t.welcome.wldnzQuote}"
               </span>
             </div>
             <div class="flex flex-wrap gap-x-3 gap-y-1 pt-1">
@@ -782,7 +780,7 @@
             <div class="text-xs text-neutral-900 leading-snug">
               <span class="font-bold">Pefiye</span>
               <span class="text-[#0053EE] font-semibold">
-                - "The purpose of WiraXP is to help people get the general idea of what programming is with fun and interactive programs."
+                - "{localeStore.t.welcome.pefiyeQuote}"
               </span>
             </div>
             <div class="flex flex-wrap gap-x-3 gap-y-1 pt-1">

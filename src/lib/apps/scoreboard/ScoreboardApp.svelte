@@ -292,18 +292,18 @@
             idx === 0
               ? {
                   icon: "trophy-fill",
-                  title: "RANK #1 CHAMPION",
+                  title: localeStore.t.scoreboard.rankChampion,
                   bg: "bg-amber-50 border-amber-500",
                 }
               : idx === 1
                 ? {
                     icon: "award-fill",
-                    title: "RANK #2 RUNNER-UP",
+                    title: localeStore.t.scoreboard.rankRunnerUp,
                     bg: "bg-slate-50 border-slate-400",
                   }
                 : {
                     icon: "trophy",
-                    title: "RANK #3 CONTENDER",
+                    title: localeStore.t.scoreboard.rankContender,
                     bg: "bg-orange-50 border-orange-400",
                   }}
           <div
