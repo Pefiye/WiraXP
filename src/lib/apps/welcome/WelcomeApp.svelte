@@ -732,9 +732,9 @@
             <div class="text-xs text-neutral-900 leading-snug">
               <span class="font-bold">Wldnz</span>
               <span class="text-[#0053EE] font-semibold">
-                - Untuk seluruh rekan mahasiswa baru, siswa/i, maupun siapa saja
+                - "Untuk seluruh rekan mahasiswa baru, siswa/i, maupun siapa saja
                 yang baru mulai belajar informatika—semoga WiraXP bisa bantu
-                kalian memahami hal-hal basic seputar informatika. Terima kasih!
+                kalian memahami hal-hal basic seputar informatika. Terima kasih!""
               </span>
             </div>
             <div class="flex gap-2 pt-1">
@@ -782,8 +782,7 @@
             <div class="text-xs text-neutral-900 leading-snug">
               <span class="font-bold">Pefiye</span>
               <span class="text-[#0053EE] font-semibold">
-                - Co-builder ekosistem WiraXP yang meracik pengalaman desktop
-                retro &amp; shell interaktifnya.
+                - "The purpose of WiraXP is to help people get the general idea of what programming is with fun and interactive programs."
               </span>
             </div>
             <div class="flex gap-2 pt-1">
@@ -977,13 +976,4 @@
       </div>
     </div>
   {/if}
-
-  <button
-    type="button"
-    onclick={togglePref}
-    data-testid="empty-app-pref-toggle-{windowId}"
-    class="xp-btn px-2.5 py-1 text-xs w-fit cursor-pointer text-neutral-900 m-2"
-  >
-    Saved Custom Pref: {prefValue ? 'ON' : 'OFF'}
-  </button>
 </div>
