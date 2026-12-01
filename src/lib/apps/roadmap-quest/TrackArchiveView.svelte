@@ -85,7 +85,7 @@
   >
     <span class="inline-flex items-center gap-1.5">
       <XpIcon name="person-fill" class="w-3.5 h-3.5" />
-      {localeStore.t.roadmapQuest.explorerProfile} • {totalXp} XP
+      {localeStore.t.roadmapQuest.explorerProfile}
     </span>
     <span>{showMobileProfile ? '▲ Hide Profile' : '▼ Profile & Filter'}</span>
   </button>
