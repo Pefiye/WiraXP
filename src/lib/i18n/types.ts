@@ -66,8 +66,6 @@ export interface TranslationSchema {
 		appsTab: string;
 		specsTab: string;
 		creditsTab: string;
-		wldnzQuote: string;
-		pefiyeQuote: string;
 		showOnStartup: string;
 		feedbackBtn: string;
 		feedbackModalTitle: string;
@@ -102,6 +100,9 @@ export interface TranslationSchema {
 		openSettings: string;
 		leaderboard: string;
 		createdBy: string;
+		editionLabel: string;
+		wldnzQuote: string;
+		pefiyeQuote: string;
 		cooldownDaily: (hours: number) => string;
 		cooldownWeekly: (days: number) => string;
 		emptyMessageError: string;
@@ -115,6 +116,14 @@ export interface TranslationSchema {
 		cancel: string;
 		send: string;
 		anonymous: string;
+		welcomeTo: string;
+		defaultTagline: string;
+		versionInfo: string;
+		themeValue: string;
+		storageValue: string;
+		techNote: string;
+		closeBtn: string;
+		okBtn: string;
 		appSummaries: Record<string, { tagline: string; badge: string }>;
 	};
 	notepad: {

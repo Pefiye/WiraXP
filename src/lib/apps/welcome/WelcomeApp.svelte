@@ -332,6 +332,22 @@
   }
 </script>
 
+<!-- Awan pikiran (thought cloud) yang muncul saat potret kreator di-hover -->
+{#snippet thoughtCloud(src: string)}
+  <div
+    aria-hidden="true"
+    class="thought-cloud pointer-events-none absolute left-[calc(100%-6px)] -top-4 z-20 opacity-0 scale-50 origin-bottom-left transition-all duration-200 ease-out group-hover/portrait:opacity-100 group-hover/portrait:scale-100"
+  >
+    <!-- Puff kecil yang menjejak dari potret -->
+    <span class="absolute left-0 top-[46px] w-2 h-2 rounded-full bg-white border border-[#ACA899] shadow-xs"></span>
+    <span class="absolute left-2 top-[34px] w-3 h-3 rounded-full bg-white border border-[#ACA899] shadow-xs"></span>
+    <!-- Gelembung utama -->
+    <div class="thought-bubble ml-5 w-14 h-14 p-1 rounded-full bg-white border border-[#ACA899] shadow-md">
+      <img {src} alt="" class="w-full h-full rounded-full object-cover" />
+    </div>
+  </div>
+{/snippet}
+
 <div
   class="@container flex flex-col h-full bg-[#ECE9D8] text-neutral-900 select-none relative"
 >
@@ -345,12 +361,12 @@
         <span
           class="text-base @md:text-lg font-bold tracking-tight drop-shadow-sm"
         >
-          Welcome to Wira<span class="text-[#ff9933] italic">XP</span>
+          {localeStore.t.welcome.welcomeTo} Wira<span class="text-[#ff9933] italic">XP</span>
         </span>
         <span
           class="hidden @sm:inline text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-white/15 border border-white/25"
         >
-          Professional Edition
+          {localeStore.t.welcome.editionLabel}
         </span>
       </div>
       <p class="text-[11px] @md:text-xs text-blue-100">
@@ -606,7 +622,7 @@
                     {/if}
                   </div>
                   <p class="text-[11px] text-neutral-600 line-clamp-2 mt-0.5">
-                    {meta?.tagline ?? "Desktop application"}
+                    {meta?.tagline ?? localeStore.t.welcome.defaultTagline}
                   </p>
                 </div>
               </div>
@@ -644,7 +660,7 @@
               {localeStore.t.welcome.systemSpecsTitle}
             </span>
             <span class="text-neutral-600">
-              Version 2026 (Build 2600.xpsp_client)
+              {localeStore.t.welcome.versionInfo}
             </span>
             <span class="text-[#0055EA] font-semibold text-[11px]">
               {localeStore.t.welcome.registeredTo}
@@ -666,13 +682,13 @@
           <div class="text-neutral-500">
             {localeStore.t.welcome.displayTheme}
           </div>
-          <div class="font-medium text-neutral-900">Windows XP Luna (Blue)</div>
+          <div class="font-medium text-neutral-900">{localeStore.t.welcome.themeValue}</div>
 
           <div class="text-neutral-500">
             {localeStore.t.welcome.storageBackend}
           </div>
           <div class="font-medium text-neutral-900">
-            LocalStorage (`wira_one_save`) + Cloud Storage
+            {localeStore.t.welcome.storageValue}
           </div>
 
           <div class="text-neutral-500">
@@ -747,7 +763,8 @@
         <div
           class="flex items-start gap-3 p-3 bg-white border border-[#D4D0C8] rounded shadow-2xs"
         >
-          <div
+          <div class="relative shrink-0 group/portrait">
+            <div
             class="w-14 h-14 shrink-0 bg-[#EBF3FD] border border-[#B8D4F8] rounded flex items-center justify-center overflow-hidden relative"
           >
             <XpIcon name="person-workspace" class="w-7 h-7 text-[#0053EE]" />
@@ -760,11 +777,15 @@
               }}
             />
           </div>
+            {@render thoughtCloud("/images/credits/wldnzemoji.jpg")}
+          </div>
           <div class="min-w-0 space-y-1">
             <div class="text-xs text-neutral-900 leading-snug">
               <span class="font-bold">Wldnz</span>
               <span class="text-[#0053EE] font-semibold">
-                - "{localeStore.t.welcome.wldnzQuote}"
+                - "Untuk seluruh rekan mahasiswa baru, siswa/i, maupun siapa saja
+                yang baru mulai belajar informatika—semoga WiraXP bisa bantu
+                kalian memahami hal-hal basic seputar informatika. Terima kasih!"
               </span>
             </div>
             <div class="flex flex-wrap gap-x-3 gap-y-1 pt-1">
@@ -792,7 +813,8 @@
         <div
           class="flex items-start gap-3 p-3 bg-white border border-[#D4D0C8] rounded shadow-2xs"
         >
-          <div
+          <div class="relative shrink-0 group/portrait">
+            <div
             class="w-14 h-14 shrink-0 bg-[#EBF3FD] border border-[#B8D4F8] rounded flex items-center justify-center overflow-hidden relative"
           >
             <XpIcon
@@ -807,6 +829,8 @@
                 (e.currentTarget as HTMLImageElement).style.display = "none";
               }}
             />
+          </div>
+            {@render thoughtCloud("/images/credits/pefiyeemoji.png")}
           </div>
           <div class="min-w-0 space-y-1">
             <div class="text-xs text-neutral-900 leading-snug">
@@ -845,10 +869,7 @@
             class="w-4 h-4 text-[#0053EE] shrink-0 mt-0.5"
           />
           <p class="leading-relaxed">
-            WiraXP dirancang dengan arsitektur web modern (Svelte 5 Runes)
-            berpadu sentuhan nostalgia retro. AI dimanfaatkan sebagai partner
-            riset dan asisten pengembangan kode secara etis. Seluruh streaming
-            musik diputar via integrasi API resmi pihak ketiga.
+            {localeStore.t.welcome.techNote}
           </p>
         </div>
       </div>
@@ -876,7 +897,7 @@
       onclick={dismiss}
       class="xp-btn px-4 py-1 text-xs font-semibold text-neutral-900 cursor-pointer"
     >
-      Close
+      {localeStore.t.welcome.closeBtn}
     </button>
   </div>
 
@@ -1003,9 +1024,32 @@
           onclick={closeFeedbackPopout}
           class="xp-btn px-5 py-1 text-xs font-bold text-neutral-900 cursor-pointer mt-1"
         >
-          OK
+          {localeStore.t.welcome.okBtn}
         </button>
       </div>
     </div>
   {/if}
 </div>
+
+<style>
+  /* Gelembung mengambang pelan selama hover */
+  :global(.group\/portrait:hover) .thought-bubble {
+    animation: thought-float 2.4s ease-in-out infinite;
+  }
+
+  @keyframes thought-float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-3px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(.group\/portrait:hover) .thought-bubble {
+      animation: none;
+    }
+  }
+</style>
