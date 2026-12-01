@@ -145,10 +145,7 @@ Proyek **WiraXP** dirancang dan dikembangkan secara kolaboratif oleh:
 
 
 - **Radit (`Pefiye`)**  
-  _Peran_: **Lead Desktop & Core Architecture**  
-  - **Desktop Shell & Window Manager**: Merancang alur penuh mulai dari *Lock Screen*, *Desktop*, *Start Menu*, hingga manajemen jendela (*drag*, *resize*, *minimize*, *maximize*, animasi UI, dan *viewport responsiveness*).
-  - **Core Framework & Sistem**: Membangun arsitektur dasar registrasi aplikasi (`registry.ts`), sistem penyimpanan lokal (`wiraSave`), manajemen audio (`SoundStore`), serta pengujian E2E (Playwright).
-  - **Aplikasi & Utilitas**: Mengembangkan **ConveyorAI.exe**, **CodeTyper.exe**, jendela **Welcome / System Info**, dan **Settings**.  
+  _Peran_: Arsitektur **Core Desktop Shell** (*lock screen*, *desktop*, *taskbar*, *start menu*, serta animasi & *responsiveness*), **Window Manager** (*drag*, *resize*, *minimize*, *maximize*, & *clamping*), *base framework* pembuatan aplikasi (`AppRegistry`), sistem persistensi (`wiraSave`), pengujian E2E, serta implementasi **Welcome/System Info**, **Settings**, **ConveyorAI.exe**, dan **CodeTyper.exe**.  
   🔗 [GitHub](https://github.com/pefiye) | 🌐 [Website](https://pefiye.net)
 
 ---
