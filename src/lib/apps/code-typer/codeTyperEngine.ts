@@ -25,6 +25,8 @@ export interface CodeTyperState {
 	correctChars: number;
 	typedChars: number;
 	typos: number;
+	streak: number;
+	maxStreak: number;
 	startedAtMs: number | null;
 	elapsedMs: number;
 	health: number;
@@ -70,6 +72,8 @@ export function createCodeTyperState(
 		correctChars: 0,
 		typedChars: 0,
 		typos: 0,
+		streak: 0,
+		maxStreak: 0,
 		startedAtMs: null,
 		elapsedMs: 0,
 		health: SURVIVAL_MAX_HEALTH,
@@ -119,6 +123,8 @@ export function getRunStats(state: CodeTyperState, nowMs: number = state.started
 		correctChars: state.correctChars,
 		typedChars: state.typedChars,
 		typos: state.typos,
+		streak: state.streak,
+		maxStreak: state.maxStreak,
 		elapsedMs,
 		wpm: calculateWpm(state.correctChars, elapsedMs),
 		accuracy: calculateAccuracy(state.correctChars, state.typedChars)
@@ -208,15 +214,20 @@ export function applyChar(state: CodeTyperState, char: string, nowMs: number): T
 	const isCorrect = char === expected;
 	let correctChars = next.correctChars;
 	let typos = next.typos;
+	let streak = next.streak;
+	let maxStreak = next.maxStreak;
 	let health = next.health;
 
 	if (isCorrect) {
 		correctChars += 1;
+		streak += 1;
+		if (streak > maxStreak) maxStreak = streak;
 		if (next.config.mode === 'Survival') {
 			health = Math.min(SURVIVAL_MAX_HEALTH, health + SURVIVAL_RECOVER_ON_CORRECT);
 		}
 	} else {
 		typos += 1;
+		streak = 0;
 		if (next.config.mode === 'Survival') {
 			health = Math.max(0, health - SURVIVAL_TYPO_DAMAGE);
 		}
@@ -229,6 +240,8 @@ export function applyChar(state: CodeTyperState, char: string, nowMs: number): T
 		correctChars,
 		typedChars: next.typedChars + 1,
 		typos,
+		streak,
+		maxStreak,
 		health,
 		elapsedMs: getElapsedMs(next, nowMs)
 	};
@@ -291,6 +304,7 @@ export function backspace(state: CodeTyperState, nowMs: number): CodeTyperState 
 		correctChars: wasCorrect ? Math.max(0, next.correctChars - 1) : next.correctChars,
 		typedChars: Math.max(0, next.typedChars - 1),
 		typos: wasCorrect ? next.typos : Math.max(0, next.typos - 1),
+		streak: wasCorrect ? Math.max(0, next.streak - 1) : next.streak,
 		elapsedMs: getElapsedMs(next, nowMs)
 	};
 }

@@ -289,6 +289,21 @@ export class WiraSaveStore {
 			return { ok: false, savedAt: null };
 		}
 
+		let existingPreferences: WiraUserPreferences = {};
+		try {
+			const existingRaw = this.storage.getItem(STORAGE_KEY);
+			if (existingRaw) {
+				const existingParsed = JSON.parse(existingRaw);
+				if (isPlainObject(existingParsed?.preferences)) {
+					existingPreferences = existingParsed.preferences;
+				}
+			}
+		} catch {
+			// ignore
+		}
+
+		this.preferences = { ...existingPreferences, ...this.preferences };
+
 		const savedAt = new Date().toISOString();
 		const payload: WiraSaveState = {
 			schemaVersion: SAVE_SCHEMA_VERSION,

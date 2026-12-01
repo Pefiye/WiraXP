@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import XpIcon from "$lib/components/os/XpIcon.svelte";
   import type { AppComponentProps } from "$lib/types/os";
+  import { localeStore } from "$lib/stores/locale.svelte";
   import {
     wiraTunesStore,
     addYouTubeTrack,
@@ -366,7 +367,7 @@
           onclick={() => (activeView = "player")}
           class="px-3 py-1.5 bg-[#245EDC] hover:bg-[#1D4ED8] text-white font-bold text-xs border border-[#0A246A] shadow-[2px_2px_0_#0A246A] cursor-pointer"
         >
-          <span class="inline-flex items-center gap-1"><XpIcon name="arrow-left" size={10} /></span> Kembali ke Pemutar Musik
+          <span class="inline-flex items-center gap-1"><XpIcon name="arrow-left" size={10} /></span> {localeStore.t.wiraTunes.backToPlayer}
         </button>
       </div>
     </div>
@@ -381,17 +382,17 @@
           <div class="text-[11px] font-bold text-[#7DD3FC] truncate">
             <span class="inline-flex items-center gap-1"><XpIcon name="play" size={10} /></span> [{wiraTunesStore.currentIndex + 1}/{wiraTunesStore.playlist
               .length}]
-            {activeTrack?.title ?? "Memuat trek..."}
+            {activeTrack?.title ?? localeStore.t.wiraTunes.loadingTrack}
           </div>
           {#if activeTrack}
             <a
               href="https://www.youtube.com/watch?v={activeTrack.id}"
               target="_blank"
               rel="noopener noreferrer"
-              title="Buka video asli di YouTube"
+              title={localeStore.t.wiraTunes.watchOnYouTube}
               class="shrink-0 px-1.5 py-0.5 text-[9px] font-bold bg-[#1E3A8A] hover:bg-[#2563EB] text-[#BAE6FD] border border-[#38BDF8]"
             >
-              Tonton di YouTube <span class="inline-flex items-center gap-1"><XpIcon name="arrow-up-right" size={8} /></span>
+              {localeStore.t.wiraTunes.watchOnYouTube} <span class="inline-flex items-center gap-1"><XpIcon name="arrow-up-right" size={8} /></span>
             </a>
           {/if}
         </div>
@@ -444,7 +445,7 @@
       <button
         type="button"
         onclick={playPrev}
-        title="Trek Sebelumnya"
+        title={localeStore.t.wiraTunes.prevTrack}
         class="px-2 py-1 text-xs font-bold bg-white hover:bg-blue-50 text-[#0A246A] border border-[#7F9DB9] shadow-[1px_1px_0_#7F9DB9] active:translate-y-px cursor-pointer"
       >
           <span class="inline-flex items-center gap-1"><XpIcon name="skip-backward-fill" size={10} /></span>
@@ -452,7 +453,7 @@
       <button
         type="button"
         onclick={() => handleSkipSeconds(-15)}
-        title="Mundur 15 detik"
+        title="-15s"
         class="px-2 py-1 text-[10px] font-bold bg-white hover:bg-blue-50 text-[#0A246A] border border-[#7F9DB9] shadow-[1px_1px_0_#7F9DB9] active:translate-y-px cursor-pointer"
       >
         -15s
@@ -471,7 +472,7 @@
       <button
         type="button"
         onclick={() => handleSkipSeconds(15)}
-        title="Maju 15 detik"
+        title="+15s"
         class="px-2 py-1 text-[10px] font-bold bg-white hover:bg-blue-50 text-[#0A246A] border border-[#7F9DB9] shadow-[1px_1px_0_#7F9DB9] active:translate-y-px cursor-pointer"
       >
         +15s
@@ -479,7 +480,7 @@
       <button
         type="button"
         onclick={playNext}
-        title="Trek Berikutnya"
+        title={localeStore.t.wiraTunes.nextTrack}
         class="px-2 py-1 text-xs font-bold bg-white hover:bg-blue-50 text-[#0A246A] border border-[#7F9DB9] shadow-[1px_1px_0_#7F9DB9] active:translate-y-px cursor-pointer"
       >
         <span class="inline-flex items-center gap-1"><XpIcon name="skip-forward-fill" size={10} /></span>

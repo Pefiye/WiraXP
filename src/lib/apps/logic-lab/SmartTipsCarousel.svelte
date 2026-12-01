@@ -1,6 +1,7 @@
 <script lang="ts">
 	import XpIcon from "../../components/os/XpIcon.svelte";
   import { SMART_TIPS } from "./logicEngine";
+  import { localeStore } from "$lib/stores/locale.svelte";
 
   interface Props {
     nodeCount: number;
@@ -53,9 +54,9 @@
   <div
     class="hidden md:flex items-center gap-2 font-mono text-[10px] text-slate-600 shrink-0"
   >
-    <span>{nodeCount} components</span>
+    <span>{localeStore.t.logicLab.componentsCount(nodeCount)}</span>
     <span>•</span>
-    <span>{wireCount} wires</span>
+    <span>{localeStore.t.logicLab.wiresCount(wireCount)}</span>
     <span>•</span>
     <span>Grid: 16px</span>
   </div>

@@ -2,6 +2,7 @@
   import { playStampSlamSound } from "./retroSound";
   import XpIcon from "$lib/components/os/XpIcon.svelte";
   import type { StationNode } from "./roadmapEngine";
+  import { localeStore } from "$lib/stores/locale.svelte";
 
   interface Props {
     isOpen: boolean;
@@ -105,11 +106,11 @@
         <span>
           <span class="inline-flex items-center gap-1">
             {#if isFinalBoss}
-              <XpIcon name="egg-fried" size={10} /> FINAL BOSS CLEARED!
+              <XpIcon name="egg-fried" size={10} /> {localeStore.t.roadmapQuest.stationSolved.finalBossCleared}
             {:else if isMidBoss}
-              <XpIcon name="shield-exclamation" size={10} /> MID-BOSS DEFEATED!
+              <XpIcon name="shield-exclamation" size={10} /> {localeStore.t.roadmapQuest.stationSolved.midBossDefeated}
             {:else}
-              <XpIcon name="star-fill" size={10} /> Station Mastered!
+              <XpIcon name="star-fill" size={10} /> {localeStore.t.roadmapQuest.stationSolved.stationMastered}
             {/if}
           </span>
         </span>
@@ -197,7 +198,7 @@
             </strong>
           </div>
           <div class="flex justify-between text-xs px-2">
-            <span class="text-gray-600">Developer XP:</span>
+            <span class="text-gray-600">{localeStore.t.roadmapQuest.stationSolved.devXp}</span>
             <strong class="font-mono text-sm text-[#1E3A8A]">
               +{displayedXp.toLocaleString()} XP
             </strong>
@@ -211,7 +212,7 @@
             onclick={onBackToArchive}
             class="px-3 py-1.5 text-xs font-bold bg-[#ECE9D8] hover:bg-gray-200 border-2 border-white border-b-gray-500 border-r-gray-500 cursor-pointer"
           >
-            <XpIcon name="folder-fill" class="w-3 h-3" /> Back to Archive
+            <XpIcon name="folder-fill" class="w-3 h-3" /> {localeStore.t.roadmapQuest.backToArchive}
           </button>
 
           <button
@@ -219,7 +220,7 @@
             onclick={onClose}
             class="px-3 py-1.5 text-xs font-bold bg-[#ECE9D8] hover:bg-gray-200 border-2 border-white border-b-gray-500 border-r-gray-500 cursor-pointer"
           >
-            <XpIcon name="map" class="w-3 h-3" /> View Map
+            <XpIcon name="map" class="w-3 h-3" /> {localeStore.t.roadmapQuest.viewMap}
           </button>
 
           {#if hasNextStation}
@@ -229,7 +230,7 @@
               onclick={onNextStation}
               class="px-4 py-1.5 text-xs font-bold bg-[#2E7D32] hover:bg-[#256628] text-white border-2 border-green-200 border-b-green-950 border-r-green-950 cursor-pointer"
             >
-              Next Station (#{String(station.order + 1).padStart(2, "0")}) <XpIcon name="arrow-right" class="w-3 h-3" />
+              {localeStore.t.roadmapQuest.nextStation(station.order + 1)} <XpIcon name="arrow-right" class="w-3 h-3" />
             </button>
           {/if}
         </div>

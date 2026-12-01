@@ -11,6 +11,11 @@
 	import { systemState } from '$lib/stores/systemState.svelte';
 	import { wiraSave } from '$lib/stores/wiraSave.svelte';
 	import { ensurePlayerName } from '$lib/utils/playerIdentity';
+	import { localeStore } from '$lib/stores/locale.svelte';
+
+	$effect(() => {
+		document.documentElement.lang = localeStore.current;
+	});
 
 	onMount(() => {
 		wiraSave.load(
@@ -19,10 +24,10 @@
 		);
 		ensurePlayerName();
 
-		// Auto-open the welcome/tutorial window on first boot, or whenever user enables startup preference.
+		// Auto-open the welcome/tutorial window whenever user enables startup preference.
 		const showWelcome = wiraSave.getPreference<boolean>(
 			'showWelcomeOnStartup',
-			wiraSave.getPreference<boolean>('firstBoot', true)
+			false
 		);
 		if (showWelcome) {
 			const systemInfo = getAppById('system-info');

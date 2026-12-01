@@ -1,5 +1,7 @@
 <script lang="ts">
 	import XpIcon from "../../components/os/XpIcon.svelte";
+  import { localeStore } from "$lib/stores/locale.svelte";
+
   interface Props {
     viewMode: "archive" | "puzzle" | "sandbox";
     isRunning: boolean;
@@ -36,7 +38,7 @@
 <div
   class="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 bg-[#ECE9D8] border-b-2 border-[#808080] select-none"
 >
-  <!-- Kiri: Navigasi Ruangan & Kontrol Simulasi (Hanya tampil saat di Puzzle / Sandbox) -->
+  <!-- Kiri: Navigasi Ruangan & Kontrol Simulasi -->
   <div class="flex flex-wrap items-center gap-1.5">
     <div
       class="flex items-center bg-[#D4D0C8] p-0.5 border border-gray-500 text-[11px]"
@@ -48,7 +50,7 @@
           ? 'bg-[#0055EA] text-white'
           : 'text-gray-800 hover:bg-white/60'}"
       >
-        <XpIcon name="folder" class="inline w-3 h-3" /> Archive
+        <XpIcon name="folder" class="inline w-3 h-3" /> {localeStore.t.logicLab.toolbar.archive}
       </button>
       <button
         type="button"
@@ -57,7 +59,7 @@
           ? 'bg-[#0055EA] text-white'
           : 'text-gray-800 hover:bg-white/60'}"
       >
-        <XpIcon name="puzzle" class="inline w-3 h-3" /> <span class="hidden sm:inline">Puzzle </span>Mode
+        <XpIcon name="puzzle" class="inline w-3 h-3" /> {localeStore.t.logicLab.toolbar.puzzleMode}
       </button>
       <button
         type="button"
@@ -67,7 +69,7 @@
           ? 'bg-[#0055EA] text-white'
           : 'text-gray-800 hover:bg-white/60'}"
       >
-        <XpIcon name="lightning" class="inline w-3 h-3" /> <span class="hidden sm:inline">Freeplay </span>Sandbox
+        <XpIcon name="lightning" class="inline w-3 h-3" /> {localeStore.t.logicLab.toolbar.freeplaySandbox}
       </button>
     </div>
 
@@ -81,7 +83,7 @@
           ? 'bg-[#388E3C] text-white'
           : 'bg-[#ECE9D8] text-black hover:bg-green-100'}"
       >
-        <XpIcon name="play-fill" class="inline w-3 h-3" /> RUN
+        <XpIcon name="play-fill" class="inline w-3 h-3" /> {localeStore.t.logicLab.toolbar.run}
       </button>
 
       <button
@@ -91,7 +93,7 @@
           ? 'bg-amber-300 text-black'
           : 'bg-[#ECE9D8] text-black hover:bg-amber-100'}"
       >
-        <XpIcon name="pause-fill" class="inline w-3 h-3" /> PAUSE
+        <XpIcon name="pause-fill" class="inline w-3 h-3" /> {localeStore.t.logicLab.toolbar.pause}
       </button>
 
       <button
@@ -100,7 +102,7 @@
         onclick={onResetWires}
         class="px-2 sm:px-2.5 py-1 text-[11px] font-bold bg-[#ECE9D8] hover:bg-red-100 text-red-900 border-2 border-white border-b-gray-600 border-r-gray-600 active:border-t-gray-600 active:border-l-gray-600 active:border-b-white active:border-r-white cursor-pointer whitespace-nowrap"
       >
-        <XpIcon name="arrow-clockwise" class="inline w-3 h-3" /> RESET<span class="hidden sm:inline"> WIRES</span>
+        <XpIcon name="arrow-clockwise" class="inline w-3 h-3" /> {localeStore.t.logicLab.toolbar.resetWires}
       </button>
 
       {#if viewMode === "sandbox" && onClearCanvas}
@@ -109,7 +111,7 @@
           onclick={onClearCanvas}
           class="px-2 py-1 text-[11px] font-bold bg-[#ECE9D8] hover:bg-gray-200 text-gray-800 border-2 border-white border-b-gray-600 border-r-gray-600 cursor-pointer"
         >
-          <XpIcon name="trash" class="inline w-3 h-3" /> Clear
+          <XpIcon name="trash" class="inline w-3 h-3" /> {localeStore.t.logicLab.toolbar.clear}
         </button>
       {/if}
     {/if}
@@ -125,7 +127,7 @@
         <span
           class="font-bold {isRunning ? 'text-emerald-700' : 'text-amber-700'}"
         >
-          {isRunning ? "5.0V ACTIVE" : "5.0V STANDBY"}
+          {isRunning ? localeStore.t.logicLab.toolbar.voltageActive : localeStore.t.logicLab.toolbar.voltageStandby}
         </span>
       </div>
     {/if}
@@ -148,7 +150,7 @@
       type="button"
       onclick={onOpenHandbook}
       class="px-2 py-1 text-[11px] font-bold bg-[#ECE9D8] hover:bg-blue-100 text-[#003399] border-2 border-white border-b-gray-600 border-r-gray-600 cursor-pointer whitespace-nowrap"
-      title="Buka Logic Gates 101 Handbook"
+      title={localeStore.t.logicLab.toolbar.handbookTooltip}
     >
       <XpIcon name="book" class="inline w-3 h-3" /> <span class="hidden sm:inline">101</span>
     </button>

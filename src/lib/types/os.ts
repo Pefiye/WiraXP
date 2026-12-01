@@ -1,4 +1,5 @@
 import type { Component } from 'svelte';
+import type { TranslationSchema } from '$lib/i18n/types';
 
 export interface WindowBounds {
 	x: number;
@@ -26,6 +27,7 @@ export interface AppComponentProps {
 export interface AppDefinition {
 	appId: string;
 	title: string;
+	titleKey?: keyof TranslationSchema['apps'];
 	desktopLabel: string;
 	/** 2-4 char wireframe placeholder badge, e.g. 'TST', 'TXT', 'SYS' */
 	iconText: string;

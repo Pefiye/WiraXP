@@ -1,8 +1,10 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { getAppById } from '$lib/apps/registry';
 	import XpIcon from '$lib/components/os/XpIcon.svelte';
 	import { animationStore } from '$lib/stores/animation.svelte';
-import type { WindowInstance } from '$lib/types/os';
+	import { localeStore } from '$lib/stores/locale.svelte';
+	import type { WindowInstance } from '$lib/types/os';
 
 	interface Props {
 		windowState: WindowInstance;
@@ -55,6 +57,11 @@ import type { WindowInstance } from '$lib/types/os';
 		if (windowState.transitionState === 'restoring') classes.push('xp-anim-window-restoring');
 		return classes.join(' ');
 	});
+
+	const app = $derived(getAppById(windowState.appId));
+	const localizedTitle = $derived(
+		app?.titleKey ? localeStore.t.apps[app.titleKey] : windowState.title
+	);
 
 	let activePointerId: number | null = null;
 	let startPointerX = 0;
@@ -153,7 +160,7 @@ import type { WindowInstance } from '$lib/types/os';
 			{:else if iconText}
 				<span class="font-mono text-[10px] opacity-90 shrink-0">[{iconText}]</span>
 			{/if}
-			<span class="text-xs truncate min-w-0">{windowState.title}</span>
+			<span class="text-xs truncate min-w-0">{localizedTitle}</span>
 		</div>
 
 		<div class="flex items-center gap-1 shrink-0">

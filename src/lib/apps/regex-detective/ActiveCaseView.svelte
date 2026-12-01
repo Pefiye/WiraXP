@@ -8,6 +8,7 @@
   } from "./regexEngine";
   import { playErrorSound, playTokenClick } from "./retroSound";
   import XpIcon from "../../components/os/XpIcon.svelte";
+  import { localeStore } from "$lib/stores/locale.svelte";
 
   interface Props {
     caseData: CaseData;
@@ -133,7 +134,7 @@
     if (hintsUsed >= caseData.hints.length) {
       feedbackBanner = {
         type: "info",
-        text: "Semua petunjuk lapangan untuk kasus ini sudah dibuka.",
+        text: localeStore.t.regexDetective.failure.allHintsUsed,
       };
       return;
     }
@@ -145,9 +146,9 @@
   function handleTestMatch() {
     if (!inputPattern.trim()) {
       triggerFailureFeedback(
-        "EMPTY QUERY",
-        "Pola RegEx masih kosong!",
-        "Masukkan pola RegEx terlebih dahulu atau klik balok bantuan di bawah.",
+        localeStore.t.regexDetective.failure.emptyQuery.title,
+        localeStore.t.regexDetective.failure.emptyQuery.subtitle,
+        localeStore.t.regexDetective.failure.emptyQuery.banner,
         "warning",
       );
       return;
@@ -155,9 +156,9 @@
 
     if (!evaluation.isValidRegex) {
       triggerFailureFeedback(
-        "SYNTAX ERROR",
-        "Struktur RegEx rusak!",
-        `Sintaks RegEx tidak valid: ${evaluation.errorMessage ?? "Periksa tanda kurung/escape."}`,
+        localeStore.t.regexDetective.failure.syntaxError.title,
+        localeStore.t.regexDetective.failure.syntaxError.subtitle,
+        localeStore.t.regexDetective.failure.syntaxError.banner,
         "error",
       );
       return;
@@ -165,19 +166,20 @@
 
     if (evaluation.hasFalseLeads) {
       triggerFailureFeedback(
-        "FALSE LEAD!",
-        "Bukti terkontaminasi jebakan merah!",
-        "Pola terlalu luas! Periksa teks yang menyala MERAH di dokumen bukti—itu jebakan yang harus disingkirkan.",
+        localeStore.t.regexDetective.failure.falseLead.title,
+        localeStore.t.regexDetective.failure.falseLead.subtitle,
+        localeStore.t.regexDetective.failure.falseLead.banner,
         "error",
       );
       return;
     }
 
     if (!evaluation.isSolved) {
+      const inc = localeStore.t.regexDetective.failure.incomplete(evaluation.matchCount, evaluation.expectedCount);
       triggerFailureFeedback(
-        "INCOMPLETE",
-        `Baru ${evaluation.matchCount} dari ${evaluation.expectedCount} bukti`,
-        `Target belum lengkap (${evaluation.matchCount}/${evaluation.expectedCount} clue ditemukan). Perluas atau sesuaikan polamu.`,
+        inc.title,
+        inc.subtitle,
+        inc.banner,
         "warning",
       );
       return;
@@ -231,11 +233,11 @@
         data-testid="back-to-archive-btn"
       >
         <XpIcon name="arrow-left" class="inline w-3 h-3" />
-        <span class="hidden @sm:inline">Evidence Locker</span>
-        <span class="@sm:hidden">Back</span>
+        <span class="hidden @sm:inline">{localeStore.t.regexDetective.evidenceLocker}</span>
+        <span class="@sm:hidden">{localeStore.t.regexDetective.backToArchive}</span>
       </button>
       <span class="font-bold text-[#0055EA] truncate" title="{caseData.codeName}: {caseData.title}"
-        >{caseData.codeName}: {caseData.title}</span
+        >{caseData.codeName}: {localeStore.t.regexDetective.cases[caseData.id]?.title ?? caseData.title}</span
       >
       <span
         class="hidden @lg:inline-block shrink-0 px-1.5 py-0.5 text-[10px] font-bold bg-blue-100 text-blue-900 border border-blue-300"
@@ -253,7 +255,7 @@
         </span>
       {/if}
       <span class="hidden @xl:inline text-gray-700">
-        Detective: <strong>{stats.callSign}</strong>
+        {localeStore.t.regexDetective.detective} <strong>{stats.callSign}</strong>
       </span>
       <button
         type="button"
@@ -261,7 +263,7 @@
         onclick={onOpenHandbook}
       >
         <XpIcon name="book" class="inline w-3 h-3" />
-        <span class="hidden @md:inline">Field Manual</span>
+        <span class="hidden @md:inline">{localeStore.t.regexDetective.fieldManual}</span>
       </button>
     </div>
   </div>
@@ -312,9 +314,9 @@
             ? 'bg-sky-200 text-blue-950 border-white'
             : 'bg-blue-800 text-blue-200 border-blue-400'} cursor-pointer"
           onclick={onToggleTargetRadar}
-          title="Tampilkan atau sembunyikan sorotan tipis pada teks target"
+          title={localeStore.t.regexDetective.radarLabel}
         >
-          <XpIcon name="eye" class="inline w-3 h-3" /> Radar: {showTargetRadar ? "ON" : "OFF"}
+          <XpIcon name="eye" class="inline w-3 h-3" /> {localeStore.t.regexDetective.radar} {showTargetRadar ? "ON" : "OFF"}
         </button>
       </div>
 
@@ -333,29 +335,29 @@
           <span>
             <span
               class="inline-block w-2.5 h-2.5 bg-sky-400/20 border-b border-dashed border-sky-600 align-middle"
-            ></span> Target
+            ></span> {localeStore.t.regexDetective.target}
           </span>
           <span>
             <span
               class="inline-block w-2.5 h-2.5 bg-yellow-300 border border-yellow-600 align-middle"
-            ></span> Tertangkap
+            ></span> {localeStore.t.regexDetective.captured}
           </span>
           <span>
             <span
               class="inline-block w-2.5 h-2.5 bg-red-500 border border-red-800 align-middle"
-            ></span> Jebakan
+            ></span> {localeStore.t.regexDetective.trap}
           </span>
         </div>
         <span>
           Status:
           {#if !evaluation.isValidRegex}
-            <strong class="text-red-600">Syntax Error</strong>
+            <strong class="text-red-600">{localeStore.t.regexDetective.syntaxError}</strong>
           {:else if evaluation.hasFalseLeads}
-            <strong class="text-red-600">False Lead Tertangkap!</strong>
+            <strong class="text-red-600">{localeStore.t.regexDetective.falseLeadCaptured}</strong>
           {:else if evaluation.isSolved}
-            <strong class="text-green-700">Siap Diverifikasi!</strong>
+            <strong class="text-green-700">{localeStore.t.regexDetective.readyToVerify}</strong>
           {:else}
-            <strong>Scanning...</strong>
+            <strong>{localeStore.t.regexDetective.scanning}</strong>
           {/if}
         </span>
       </div>
@@ -371,21 +373,21 @@
         <div
           class="text-xs font-bold text-[#0055EA] uppercase border-b border-gray-200 pb-1"
         >
-          Mission Status & Objectives
+          {localeStore.t.regexDetective.missionStatus}
         </div>
 
-        <p class="text-xs text-gray-800 leading-relaxed">{caseData.briefing}</p>
+        <p class="text-xs text-gray-800 leading-relaxed">{localeStore.t.regexDetective.cases[caseData.id]?.briefing ?? caseData.briefing}</p>
 
         <div
           class="bg-blue-50 border border-blue-200 p-2 text-xs text-blue-950"
         >
-          <strong>Clue:</strong>
+          <strong>{localeStore.t.regexDetective.clue}</strong>
           {caseData.clueHintText}
         </div>
 
         <div class="grid grid-cols-3 gap-1.5 text-center text-xs pt-0.5">
           <div class="bg-[#ECE9D8] border border-gray-400 p-1.5">
-            <div class="text-[10px] text-gray-600">Clues Matched</div>
+            <div class="text-[10px] text-gray-600">{localeStore.t.regexDetective.cluesMatched}</div>
             <div
               class="font-bold {evaluation.hasFalseLeads
                 ? 'text-red-600'
@@ -398,11 +400,11 @@
             </div>
           </div>
           <div class="bg-[#ECE9D8] border border-gray-400 p-1.5">
-            <div class="text-[10px] text-gray-600">Timer</div>
+            <div class="text-[10px] text-gray-600">{localeStore.t.regexDetective.timer}</div>
             <div class="font-bold font-mono">{formatTimer(elapsedSeconds)}</div>
           </div>
           <div class="bg-[#ECE9D8] border border-gray-400 p-1.5">
-            <div class="text-[10px] text-gray-600">Est. Score</div>
+            <div class="text-[10px] text-gray-600">{localeStore.t.regexDetective.estScore}</div>
             <div class="font-bold text-green-700">{liveScore}</div>
           </div>
         </div>
@@ -415,7 +417,7 @@
           for="regex-pattern-input"
           class="text-xs font-bold text-gray-800"
         >
-          Regex Pattern Cracker:
+          {localeStore.t.regexDetective.patternCracker}
         </label>
 
         <div
@@ -433,7 +435,7 @@
             bind:this={inputElement}
             bind:value={inputPattern}
             type="text"
-            placeholder="Susun pola regex di sini..."
+            placeholder={localeStore.t.regexDetective.regexInputPlaceholder}
             autocomplete="off"
             spellcheck="false"
             class="w-full focus:outline-none font-mono text-black bg-transparent"
@@ -469,7 +471,7 @@
             class="bg-yellow-50 border border-yellow-300 p-2 text-xs space-y-1"
           >
             <div class="font-bold text-yellow-900">
-              <XpIcon name="lightbulb-fill" class="inline w-3 h-3" /> Detective Hints ({hintsUsed}/{caseData.hints.length}):
+              <XpIcon name="lightbulb-fill" class="inline w-3 h-3" /> {localeStore.t.regexDetective.hintsTitle} ({hintsUsed}/{caseData.hints.length}):
             </div>
             {#each caseData.hints.slice(0, hintsUsed) as hint, idx}
               <p class="text-yellow-950">{idx + 1}. {hint}</p>
@@ -484,7 +486,7 @@
             onclick={handleTestMatch}
             data-testid="test-match-btn"
           >
-            <XpIcon name="check" class="inline w-3 h-3" /> TEST MATCH
+            <XpIcon name="check" class="inline w-3 h-3" /> {localeStore.t.regexDetective.testMatchBtn}
           </button>
 
           <button
@@ -494,7 +496,7 @@
             disabled={hintsUsed >= caseData.hints.length}
             data-testid="hint-btn"
           >
-            <XpIcon name="lightbulb-fill" class="inline w-3 h-3" /> HINT (-150)
+            <XpIcon name="lightbulb-fill" class="inline w-3 h-3" /> {localeStore.t.regexDetective.hintBtn}
           </button>
         </div>
       </div>
@@ -507,7 +509,7 @@
       class="px-2.5 py-1.5 bg-[#D4D0C8] border-t border-gray-400 flex items-center gap-2 text-xs shrink-0 overflow-x-auto"
     >
       <span class="font-bold text-gray-800 shrink-0 hidden @lg:inline"
-        >Tool Palette:</span
+        >{localeStore.t.regexDetective.toolPalette}</span
       >
       <div class="flex items-center gap-1.5 shrink-0">
         {#each REGEX_HELPER_TOKENS as item}

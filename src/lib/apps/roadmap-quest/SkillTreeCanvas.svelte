@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { playLockedClickSound } from './retroSound';
 	import XpIcon from "$lib/components/os/XpIcon.svelte";
+	import { localeStore } from "$lib/stores/locale.svelte";
 	import {
 		getStationStatus,
 		type CareerTrack,
@@ -40,7 +41,11 @@
 	function handleNodeClick(station: StationNode & { status: 'mastered' | 'active' | 'locked' }) {
 		if (station.status === 'locked') {
 			playLockedClickSound();
-			lockedWarning = `Stasiun #${String(station.order).padStart(2, '0')} (${station.title}) masih terkunci! Selesaikan Stasiun #${String(station.order - 1).padStart(2, '0')} terlebih dahulu.`;
+			lockedWarning = localeStore.t.roadmapQuest.lockedStationWarning(
+				station.order,
+				station.title,
+				station.order - 1
+			);
 			return;
 		}
 		lockedWarning = null;
@@ -61,7 +66,7 @@
 				onclick={onBackToArchive}
 				class="px-2.5 py-1 bg-[#ECE9D8] hover:bg-gray-200 border-2 border-white border-b-gray-500 border-r-gray-500 text-[11px] font-bold text-black shrink-0 cursor-pointer"
 			>
-				⬅ Archive
+				{localeStore.t.roadmapQuest.backToArchive}
 			</button>
 			<div class="min-w-0">
 				<h2 class="text-sm font-bold text-[#1E3A8A] truncate">{track.title}</h2>
@@ -71,7 +76,7 @@
 		<span
 			class="shrink-0 px-2 py-0.5 bg-[#F3F1E6] border border-[#C5C2B8] text-[10px] font-bold text-gray-700"
 		>
-			{track.stations.length} STATIONS • 2 BOSSES
+			{localeStore.t.roadmapQuest.stationsAndBosses(track.stations.length, 2)}
 		</span>
 	</div>
 
@@ -241,22 +246,22 @@
 							{#if station.status === 'mastered'}
 								<span class="text-[#2E8B57] flex items-center gap-1">
 									{#if station.isBoss}
-										[<XpIcon name="check-lg" class="w-2.5 h-2.5 inline" /> EGG CRACKED]
+										[<XpIcon name="check-lg" class="w-2.5 h-2.5 inline" /> {localeStore.t.roadmapQuest.masteredBadge}]
 									{:else}
-										[<XpIcon name="check-lg" class="w-2.5 h-2.5 inline" /> MASTERED]
+										[<XpIcon name="check-lg" class="w-2.5 h-2.5 inline" /> {localeStore.t.roadmapQuest.masteredBadge}]
 									{/if}
 								</span>
 							{:else if station.status === 'active'}
 								<span class="text-[#C2410C] flex items-center gap-1">
 									{#if station.isBoss}
-										[<XpIcon name="fire" class="w-2.5 h-2.5 inline" /> FINAL BOSS READY <XpIcon name="arrow-right" class="w-2.5 h-2.5 inline" />]
+										[<XpIcon name="fire" class="w-2.5 h-2.5 inline" /> {localeStore.t.roadmapQuest.finalBossReady} <XpIcon name="arrow-right" class="w-2.5 h-2.5 inline" />]
 									{:else}
-										[<XpIcon name="caret-right-fill" class="w-2.5 h-2.5 inline" /> SOLVE ON RIGHT <XpIcon name="arrow-right" class="w-2.5 h-2.5 inline" />]
+										[<XpIcon name="caret-right-fill" class="w-2.5 h-2.5 inline" /> {localeStore.t.roadmapQuest.solveOnRight} <XpIcon name="arrow-right" class="w-2.5 h-2.5 inline" />]
 									{/if}
 								</span>
 							{:else}
 								<span class="text-gray-500 flex items-center gap-1">
-									[<XpIcon name="lock-fill" class="w-2.5 h-2.5 inline" /> LOCKED — Finish #{String(station.order - 1).padStart(2, '0')}]
+									[<XpIcon name="lock-fill" class="w-2.5 h-2.5 inline" /> {localeStore.t.roadmapQuest.lockedFinishPrev(station.order - 1)}]
 								</span>
 							{/if}
 						</div>
@@ -272,15 +277,15 @@
 	>
 		<div class="flex items-center gap-3">
 			<span class="flex items-center gap-1.5">
-				<span class="w-2 h-2 rounded-full bg-[#2E8B57]"></span> Mastered
+				<span class="w-2 h-2 rounded-full bg-[#2E8B57]"></span> {localeStore.t.roadmapQuest.mastered}
 			</span>
 			<span class="flex items-center gap-1.5">
-				<span class="w-2 h-2 rounded-full bg-[#E69D35]"></span> Current mission
+				<span class="w-2 h-2 rounded-full bg-[#E69D35]"></span> {localeStore.t.roadmapQuest.currentMissionBadge}
 			</span>
 			<span class="flex items-center gap-1.5">
-				<span class="w-2 h-2 rounded-full bg-gray-400"></span> Locked
+				<span class="w-2 h-2 rounded-full bg-gray-400"></span> {localeStore.t.roadmapQuest.locked}
 			</span>
 		</div>
-		<span class="font-semibold text-gray-600">10 Stations / Track</span>
+		<span class="font-semibold text-gray-600">{localeStore.t.roadmapQuest.stationsPerTrack}</span>
 	</div>
 </section>

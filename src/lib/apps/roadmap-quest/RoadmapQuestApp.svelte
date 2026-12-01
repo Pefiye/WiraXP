@@ -23,6 +23,7 @@
   import SkillTreeCanvas from "./SkillTreeCanvas.svelte";
   import StationSolvedModal from "./StationSolvedModal.svelte";
   import TrackArchiveView from "./TrackArchiveView.svelte";
+  import { localeStore } from "$lib/stores/locale.svelte";
 
   let { windowId, appId }: { windowId: string; appId: string } = $props();
 
@@ -382,7 +383,7 @@
           onclick={backToArchive}
           class="mt-auto w-full py-1.5 px-2.5 bg-[#ECE9D8] hover:bg-white border-2 border-white border-b-gray-500 border-r-gray-500 text-[11px] font-bold text-black cursor-pointer"
         >
-          <span class="inline-flex items-center gap-1"><XpIcon name="folder" size={10} /></span> Back to Mission List
+          <span class="inline-flex items-center gap-1"><XpIcon name="folder" size={10} /></span> {localeStore.t.roadmapQuest.backToMissionList}
         </button>
       </div>
 
@@ -416,10 +417,7 @@
     class="flex items-center justify-between px-2.5 py-0.5 bg-[#ECE9D8] border-t border-[#ACA899] text-[10.5px] text-gray-700 select-none"
   >
     <span class="truncate">
-      Explorer: {stats.callSign} | Track: {activeTrack.title} | WiraXP OS
-    </span>
-    <span class="font-mono shrink-0 ml-2">
-      Score: {stats.totalArcadeScore} pts | XP: {stats.xp}
+      {localeStore.t.roadmapQuest.statusBar(stats.callSign, activeTrack.title, stats.totalArcadeScore, stats.xp)}
     </span>
   </div>
 
@@ -451,7 +449,7 @@
         <div
           class="flex items-center justify-between px-3 py-1 bg-gradient-to-r from-[#0055EA] to-[#3E80ED] text-white text-xs font-bold"
         >
-          <span>Exit RoadmapQuest.exe</span>
+          <span>{localeStore.t.roadmapQuest.exitConfirmTitle}</span>
           <button
             type="button"
             onclick={() => (showExitConfirm = false)}
@@ -463,8 +461,7 @@
         <div class="p-4 flex items-start gap-3 text-xs">
           <XpIcon name="exclamation-triangle" size={24} />
           <p class="leading-relaxed">
-            Exit <strong>RoadmapQuest.exe</strong>? Your mastered stations and
-            XP are already saved.
+            {localeStore.t.roadmapQuest.exitConfirmBody}
           </p>
         </div>
         <div class="flex justify-center gap-2 pb-3">
@@ -473,14 +470,14 @@
             onclick={() => windowManager.closeWindow(windowId)}
             class="px-4 py-1 text-xs font-bold bg-[#ECE9D8] hover:bg-gray-200 border-2 border-[#0055EA] cursor-pointer"
           >
-            Yes, Exit
+            {localeStore.t.roadmapQuest.yesExit}
           </button>
           <button
             type="button"
             onclick={() => (showExitConfirm = false)}
             class="px-4 py-1 text-xs font-bold bg-[#ECE9D8] hover:bg-gray-200 border-2 border-white border-b-gray-600 border-r-gray-600 cursor-pointer"
           >
-            Cancel
+            {localeStore.t.roadmapQuest.cancelExit}
           </button>
         </div>
       </div>

@@ -5,6 +5,7 @@
 	import { systemState } from '$lib/stores/systemState.svelte';
 	import { windowManager } from '$lib/stores/windowManager.svelte';
 	import { animationStore } from '$lib/stores/animation.svelte';
+	import { localeStore } from '$lib/stores/locale.svelte';
 	import { fly } from 'svelte/transition';
 
 	let menuEl: HTMLElement | undefined = $state();
@@ -77,7 +78,7 @@
 								<span class="font-mono text-[10px] font-bold">{app.iconText}</span>
 							{/if}
 						</span>
-						<span class="truncate font-medium">{app.title}</span>
+						<span class="truncate font-medium">{app.titleKey ? localeStore.t.apps[app.titleKey] : app.title}</span>
 					</button>
 				{/each}
 			{/if}
@@ -95,7 +96,7 @@
 				}}
 			>
 				<XpIcon name="gear-fill" class="w-4 h-4 shrink-0" />
-				<span>Settings</span>
+				<span>{localeStore.t.os.settings}</span>
 			</button>
 			<button
 				type="button"
@@ -108,7 +109,7 @@
 				}}
 			>
 				<XpIcon name="trophy-fill" class="w-4 h-4 shrink-0" />
-				<span>Leaderboard</span>
+				<span>{localeStore.t.os.leaderboard}</span>
 			</button>
 		</div>
 	</div>
@@ -125,7 +126,7 @@
 			>
 				<XpIcon name="box-arrow-right" class="w-3.5 h-3.5" />
 			</span>
-			<span>Log Out</span>
+			<span>{localeStore.t.os.logOut}</span>
 		</button>
 	</div>
 </nav>

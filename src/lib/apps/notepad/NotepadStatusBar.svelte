@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { notepadStore } from './notepadStore.svelte';
+	import { localeStore } from '$lib/stores/locale.svelte';
 
 	interface Props {
 		windowId: string;
@@ -15,6 +16,6 @@
 </script>
 
 <div class="flex items-center justify-between text-xs font-mono text-neutral-700 select-none">
-	<span>{charCount} {charCount === 1 ? 'char' : 'chars'}</span>
-	<span>Ln {line}, Col {col}</span>
+	<span>{localeStore.t.notepad.charCount(charCount)}</span>
+	<span>{localeStore.t.notepad.cursorPos(line, col)}</span>
 </div>

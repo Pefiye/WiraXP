@@ -13,8 +13,9 @@ class AnimationStore {
 	}
 
 	get effectiveAnimationsEnabled(): boolean {
+		if (typeof window === 'undefined') return false;
 		if (!this.animationsEnabled) return false;
-		if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+		if (typeof window.matchMedia === 'function') {
 			return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		}
 		return true;

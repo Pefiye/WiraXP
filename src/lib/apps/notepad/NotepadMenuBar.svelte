@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { windowManager } from '$lib/stores/windowManager.svelte';
 	import { wiraSave } from '$lib/stores/wiraSave.svelte';
+	import { localeStore } from '$lib/stores/locale.svelte';
 	import { notepadStore } from './notepadStore.svelte';
-import XpIcon from '../../components/os/XpIcon.svelte';
+	import XpIcon from '../../components/os/XpIcon.svelte';
 
 	interface Props {
 		windowId: string;
@@ -28,50 +29,50 @@ import XpIcon from '../../components/os/XpIcon.svelte';
 
 	const menus = $derived<Record<MenuKey, { label: string; items: MenuActionItem[] }>>({
 		file: {
-			label: 'File',
+			label: localeStore.t.notepad.fileMenu,
 			items: [
 				{
-					label: 'New',
+					label: localeStore.t.notepad.newFile,
 					shortcut: 'Clear',
 					action: () => notepadStore.clear(windowId)
 				},
 				{
-					label: 'Save As...',
+					label: localeStore.t.notepad.saveAs,
 					shortcut: 'Ctrl+S',
 					dividerAfter: true,
 					action: () => notepadStore.downloadDocument(windowId)
 				},
 				{
-					label: 'Exit',
+					label: localeStore.t.notepad.exit,
 					action: () => windowManager.closeWindow(windowId)
 				}
 			]
 		},
 		edit: {
-			label: 'Edit',
+			label: localeStore.t.notepad.editMenu,
 			items: [
 				{
-					label: 'Select All',
+					label: localeStore.t.notepad.selectAll,
 					shortcut: 'Ctrl+A',
 					action: () => notepadStore.selectAll(windowId)
 				},
 				{
-					label: 'Time/Date',
+					label: localeStore.t.notepad.timeDate,
 					shortcut: 'F5',
 					dividerAfter: true,
 					action: () => notepadStore.insertAtCursor(windowId, new Date().toLocaleString())
 				},
 				{
-					label: 'Clear All',
+					label: localeStore.t.notepad.clearAll,
 					action: () => notepadStore.clear(windowId)
 				}
 			]
 		},
 		format: {
-			label: 'Format',
+			label: localeStore.t.notepad.formatMenu,
 			items: [
 				{
-					label: 'Word Wrap',
+					label: localeStore.t.notepad.wordWrap,
 					checked: doc?.wordWrap ?? true,
 					action: () => {
 						const target = notepadStore.ensure(windowId);

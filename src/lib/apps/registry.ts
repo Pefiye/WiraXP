@@ -21,8 +21,23 @@ import WiraTunesApp from './wira-tunes/WiraTunesApp.svelte';
 
 const SEEDED_APPS: AppDefinition[] = [
 	{
+		appId: 'test-window',
+		title: 'Test Window',
+		desktopLabel: 'TestWindow.exe',
+		iconText: 'TST',
+		iconName: 'window-stack',
+		component: EmptyApp,
+		defaultWidth: 420,
+		defaultHeight: 280,
+		singleton: false,
+		defaultProps: {
+			description: 'Multi-instance wireframe window without menu or status bars.'
+		}
+	},
+	{
 		appId: 'notepad',
 		title: 'Untitled - Notepad',
+		titleKey: 'notepad',
 		desktopLabel: 'Notepad.exe',
 		iconText: 'TXT',
 		iconName: 'file-earmark-text-fill',
@@ -37,6 +52,7 @@ const SEEDED_APPS: AppDefinition[] = [
 	{
 		appId: 'system-info',
 		title: 'Welcome to WiraXP',
+		titleKey: 'systemInfo',
 		desktopLabel: 'SystemInfo.exe',
 		iconText: 'SYS',
 		iconName: 'pc-display',
@@ -54,6 +70,7 @@ const SEEDED_APPS: AppDefinition[] = [
 	{
 		appId: 'code-typer',
 		title: 'CodeTyper.exe',
+		titleKey: 'codeTyper',
 		desktopLabel: 'CodeTyper.exe',
 		iconText: 'CTY',
 		iconName: 'code-slash',
@@ -68,6 +85,7 @@ const SEEDED_APPS: AppDefinition[] = [
 	{
 		appId: 'conveyor-ai',
 		title: 'ConveyorAI.exe',
+		titleKey: 'conveyorAi',
 		desktopLabel: 'ConveyorAI.exe',
 		iconText: 'CAI',
 		iconName: 'cpu-fill',
@@ -82,6 +100,7 @@ const SEEDED_APPS: AppDefinition[] = [
 	{
 		appId: 'settings',
 		title: 'Settings',
+		titleKey: 'settings',
 		desktopLabel: 'Settings',
 		iconText: 'SET',
 		iconName: 'gear-fill',
@@ -98,6 +117,7 @@ const SEEDED_APPS: AppDefinition[] = [
 		{
 		appId: 'leaderboard',
 		title: 'Scoreboard.exe - Hall of Fame',
+		titleKey: 'leaderboard',
 		desktopLabel: 'Scoreboard.exe',
 		iconText: 'LDR',
 		iconName: 'trophy-fill',
@@ -113,6 +133,7 @@ const SEEDED_APPS: AppDefinition[] = [
 	{
 		appId: 'regex-detective',
 		title: 'RegexDetective.exe',
+		titleKey: 'regexDetective',
 		desktopLabel: 'RegexDetective.exe',
 		iconText: 'RGX',
 		iconName: 'search',
@@ -130,6 +151,7 @@ const SEEDED_APPS: AppDefinition[] = [
 	{
 		appId: 'logic-lab',
 		title: 'LogicLab.exe',
+		titleKey: 'logicLab',
 		desktopLabel: 'LogicLab.exe',
 		iconText: 'LGC',
 		iconName: 'motherboard-fill',
@@ -146,6 +168,7 @@ const SEEDED_APPS: AppDefinition[] = [
 	{
 		appId: 'roadmap-quest',
 		title: 'RoadmapQuest.exe - Web Developer Skill Tree Adventure',
+		titleKey: 'roadmapQuest',
 		desktopLabel: 'RoadmapQuest.exe',
 		iconText: 'RMP',
 		iconName: 'compass', // Pastikan static/icons/compass.svg tersedia (atau sesuaikan nama ikon SVG di static/icons/)
@@ -162,6 +185,7 @@ const SEEDED_APPS: AppDefinition[] = [
 {
 	appId: 'wira-tunes',
 	title: 'WiraTunes.exe',
+	titleKey: 'wiraTunes',
 	desktopLabel: 'WiraTunes.exe',
 	iconText: 'WTN',
 	iconName: 'music-note-beamed',

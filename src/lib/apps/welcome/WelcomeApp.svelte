@@ -3,6 +3,7 @@
   import { getAppById, getDesktopApps } from "$lib/apps/registry";
   import { windowManager } from "$lib/stores/windowManager.svelte";
   import { wiraSave } from "$lib/stores/wiraSave.svelte";
+  import { localeStore } from "$lib/stores/locale.svelte";
   import { getPlayerName } from "$lib/utils/playerIdentity";
 
   interface Props {
@@ -22,8 +23,13 @@
   let activeTab = $state<TabId>("tour");
 
   let showOnStartup = $state<boolean>(
-    Boolean(wiraSave.getPreference("showWelcomeOnStartup", true)),
+    Boolean(wiraSave.getPreference("showWelcomeOnStartup", false)),
   );
+
+  const prefValue = $derived(wiraSave.getPreference<boolean>('wireframeTestPref', false));
+  function togglePref() {
+    wiraSave.setPreference('wireframeTestPref', !prefValue);
+  }
 
   // Layout mode untuk Programs: 'grid' (2-3 kolom) atau 'list' (1 kolom vertikal)
   let programsLayout = $state<"grid" | "list">(
@@ -64,7 +70,7 @@
       const waitHours = Math.ceil((ONE_DAY_MS - (now - recent24h[0])) / (60 * 60 * 1000));
       return {
         isLocked: true,
-        reason: `Anda sudah mengirimkan kritik & saran hari ini. Silakan coba lagi dalam ~${waitHours} jam.`,
+        reason: localeStore.t.welcome.cooldownDaily(waitHours),
       };
     }
 
@@ -74,7 +80,7 @@
       const waitDays = Math.ceil((ONE_WEEK_MS - (now - oldestWeek)) / (24 * 60 * 60 * 1000));
       return {
         isLocked: true,
-        reason: `Batas mingguan tercapai (maks 3x seminggu). Silakan coba lagi dalam ~${waitDays} hari.`,
+        reason: localeStore.t.welcome.cooldownWeekly(waitDays),
       };
     }
 
@@ -129,45 +135,43 @@
       roadmapStats?.completedStations ?? {},
     ).length;
 
+    const t = localeStore.t.welcome.appSummaries;
     return {
       "logic-lab": {
-        tagline: "Wire binary logic gates & crack 20 vault circuits.",
-        badge: `${logicStats?.solvedExperiments?.length ?? 0}/20 Solved`,
+        tagline: t["logic-lab"].tagline,
+        badge: `${logicStats?.solvedExperiments?.length ?? 0}/20 ${t["logic-lab"].badge}`,
       },
       "regex-detective": {
-        tagline: "Inspect forensic server logs using Regular Expressions.",
-        badge: `${regexStats?.solvedCaseIds?.length ?? 0}/20 Cases`,
+        tagline: t["regex-detective"].tagline,
+        badge: `${regexStats?.solvedCaseIds?.length ?? 0}/20 ${t["regex-detective"].badge}`,
       },
       "code-typer": {
-        tagline:
-          "Test developer typing speed across 5 languages & Survival mode.",
-        badge: `${typerStats?.totalXp ?? 0} XP`,
+        tagline: t["code-typer"].tagline,
+        badge: `${typerStats?.totalXp ?? 0} ${t["code-typer"].badge}`,
       },
       "conveyor-ai": {
-        tagline: "Filter training data streams & defeat AI inference bosses.",
-        badge: `${bossesDefeated}/3 Bosses`,
+        tagline: t["conveyor-ai"].tagline,
+        badge: `${bossesDefeated}/3 ${t["conveyor-ai"].badge}`,
       },
       "roadmap-quest": {
-        tagline:
-          "Web developer skill tree adventure across Frontend, Backend & DevOps.",
-        badge: `${roadmapCompleted}/30 Stations`,
+        tagline: t["roadmap-quest"].tagline,
+        badge: `${roadmapCompleted}/30 ${t["roadmap-quest"].badge}`,
       },
       leaderboard: {
-        tagline: "Hall of Fame arcade scores synced to global cloud database.",
-        badge: "Global Ranking",
+        tagline: t.leaderboard.tagline,
+        badge: t.leaderboard.badge,
       },
       "wira-tunes": {
-        tagline:
-          "Retro MP3 audio synthesizer with nostalgic XP media player skin.",
-        badge: "Audio Player",
+        tagline: t["wira-tunes"].tagline,
+        badge: t["wira-tunes"].badge,
       },
       notepad: {
-        tagline: "Classic plain-text editor with F5 timestamps & .txt export.",
-        badge: "Utility",
+        tagline: t.notepad.tagline,
+        badge: t.notepad.badge,
       },
       settings: {
-        tagline: "Personalize your username, wallpaper, audio and system theme.",
-        badge: "Control Panel",
+        tagline: t.settings.tagline,
+        badge: t.settings.badge,
       },
     } as Record<string, { tagline: string; badge: string }>;
   });
@@ -176,40 +180,40 @@
     getDesktopApps().filter((app) => app.appId !== appId),
   );
 
-  const tourFeatures = [
+  const tourFeatures = $derived([
     {
       icon: "controller",
-      badge: "Developer Arcade",
-      title: "Gamified CS & Dev Playground",
-      body: "Latih skill coding dan sains komputasi lewat 5 lab interaktif: gerbang logika biner, regex forensic, skill tree roadmap, typing speed, dan AI model training.",
-      actionLabel: "Buka Lab Arcade",
+      badge: localeStore.t.welcome.tourFeatures[0].badge,
+      title: localeStore.t.welcome.tourFeatures[0].title,
+      body: localeStore.t.welcome.tourFeatures[0].body,
+      actionLabel: localeStore.t.welcome.tourFeatures[0].actionLabel,
       actionTab: "apps" as const,
     },
     {
       icon: "trophy-fill",
-      badge: "Cloud Leaderboard",
-      title: "Global Arcade Hall of Fame",
-      body: "Skor setiap puzzle otomatis tersinkronisasi ke server cloud database secara real-time. Tandingkan kecepatan dan efisiensimu dengan pemain lain di Scoreboard.exe.",
-      actionLabel: "Lihat Papan Skor",
+      badge: localeStore.t.welcome.tourFeatures[1].badge,
+      title: localeStore.t.welcome.tourFeatures[1].title,
+      body: localeStore.t.welcome.tourFeatures[1].body,
+      actionLabel: localeStore.t.welcome.tourFeatures[1].actionLabel,
       actionApp: "leaderboard",
     },
     {
       icon: "window-stack",
-      badge: "Desktop Multitasking",
-      title: "Klasik Windows XP Windowing",
-      body: "Drag titlebar, resize tepi jendela, maksimalkan jendela ganda, serta minimalkan ke taskbar bawah. Semua jendela berjalan secara mandiri dalam browser.",
-      actionLabel: "Jelajahi Program",
+      badge: localeStore.t.welcome.tourFeatures[2].badge,
+      title: localeStore.t.welcome.tourFeatures[2].title,
+      body: localeStore.t.welcome.tourFeatures[2].body,
+      actionLabel: localeStore.t.welcome.tourFeatures[2].actionLabel,
       actionTab: "apps" as const,
     },
     {
       icon: "floppy-fill",
-      badge: "Auto-Save Engine",
-      title: "Penyimpanan Browser Tanpa Hambatan",
-      body: "Tata letak ikon desktop, preferensi nama, tema, dan riwayat skor tersimpan otomatis di localStorage tanpa perlu registrasi manual.",
-      actionLabel: "Buka Pengaturan",
+      badge: localeStore.t.welcome.tourFeatures[3].badge,
+      title: localeStore.t.welcome.tourFeatures[3].title,
+      body: localeStore.t.welcome.tourFeatures[3].body,
+      actionLabel: localeStore.t.welcome.tourFeatures[3].actionLabel,
       actionApp: "settings",
     },
-  ];
+  ]);
 
   function openFeedbackModal() {
     senderName = getPlayerName();
@@ -231,7 +235,7 @@
       feedbackPopout = {
         isOpen: true,
         success: false,
-        title: "Batas Pengiriman",
+        title: localeStore.t.welcome.feedbackErrorTitle,
         message: feedbackCooldown.reason,
       };
       return;
@@ -242,13 +246,14 @@
       feedbackPopout = {
         isOpen: true,
         success: false,
-        title: "Pesan Kosong",
-        message: "Tuliskan kritik atau saranmu terlebih dahulu sebelum mengirim.",
+        title: localeStore.t.welcome.feedbackErrorTitle,
+        message: localeStore.t.welcome.emptyMessageError,
       };
       return;
     }
 
-    const cleanedName = senderName.trim() || getPlayerName() || "Anonim";
+    const cleanedName =
+      senderName.trim() || getPlayerName() || localeStore.t.welcome.anonymous;
     isSendingFeedback = true;
 
     try {
@@ -296,15 +301,15 @@
         feedbackPopout = {
           isOpen: true,
           success: true,
-          title: "Kritik & Saran Terkirim!",
-          message: `Terima kasih, ${cleanedName}! Masukanmu sangat berharga untuk pengembangan ekosistem WiraXP.`,
+          title: localeStore.t.welcome.feedbackSuccessTitle,
+          message: localeStore.t.welcome.feedbackSuccessMsg(cleanedName),
         };
       } else {
         feedbackPopout = {
           isOpen: true,
           success: false,
-          title: "Pengiriman Terhambat",
-          message: resData.message || "Gagal mengirim ke server, namun salinan lokal telah disimpan.",
+          title: localeStore.t.welcome.feedbackErrorTitle,
+          message: resData.message || localeStore.t.welcome.feedbackSavedLocal,
         };
       }
     } catch {
@@ -312,8 +317,8 @@
       feedbackPopout = {
         isOpen: true,
         success: true,
-        title: "Tersimpan Secara Lokal",
-        message: "Masukanmu berhasil disimpan di perangkat ini dan akan disinkronkan saat terhubung kembali.",
+        title: localeStore.t.welcome.feedbackSuccessTitle,
+        message: localeStore.t.welcome.feedbackSavedLocal,
       };
     } finally {
       isSendingFeedback = false;
@@ -341,7 +346,7 @@
         </span>
       </div>
       <p class="text-xs text-blue-100">
-        Interactive Retro Desktop Environment &amp; Developer Arcade
+        {localeStore.t.welcome.bannerSubtitle}
       </p>
     </div>
 
@@ -364,7 +369,7 @@
         ? 'bg-[#F7F6F0] border-[#919B9C] font-semibold text-neutral-900 -mb-px pb-[7px] shadow-[inset_0_2px_0_#E68B2C]'
         : 'bg-[#E1DEC9] border-[#ACA899] text-neutral-700 hover:bg-[#EAE7D6]'}"
     >
-      Quick Tour
+      {localeStore.t.welcome.tourTab}
     </button>
     <button
       type="button"
@@ -374,7 +379,7 @@
         ? 'bg-[#F7F6F0] border-[#919B9C] font-semibold text-neutral-900 -mb-px pb-[7px] shadow-[inset_0_2px_0_#E68B2C]'
         : 'bg-[#E1DEC9] border-[#ACA899] text-neutral-700 hover:bg-[#EAE7D6]'}"
     >
-      Programs ({launchableApps.length})
+      {localeStore.t.welcome.appsTab} ({launchableApps.length})
     </button>
     <button
       type="button"
@@ -384,7 +389,7 @@
         ? 'bg-[#F7F6F0] border-[#919B9C] font-semibold text-neutral-900 -mb-px pb-[7px] shadow-[inset_0_2px_0_#E68B2C]'
         : 'bg-[#E1DEC9] border-[#ACA899] text-neutral-700 hover:bg-[#EAE7D6]'}"
     >
-      System Info
+      {localeStore.t.welcome.specsTab}
     </button>
     <button
       type="button"
@@ -394,7 +399,7 @@
         ? 'bg-[#F7F6F0] border-[#919B9C] font-semibold text-neutral-900 -mb-px pb-[7px] shadow-[inset_0_2px_0_#E68B2C]'
         : 'bg-[#E1DEC9] border-[#ACA899] text-neutral-700 hover:bg-[#EAE7D6]'}"
     >
-      Credits
+      {localeStore.t.welcome.creditsTab}
     </button>
   </div>
 
@@ -414,13 +419,10 @@
           </div>
           <div class="flex flex-col gap-0.5">
             <h3 class="text-xs font-bold text-[#003c74]">
-              Jelajahi Ekosistem WiraXP Luna Desktop
+              {localeStore.t.welcome.tourIntroTitle}
             </h3>
             <p class="text-[11px] text-neutral-600 leading-relaxed">
-              Selamat datang di simulator OS Windows XP retro yang interaktif.
-              Selesaikan tantangan logika, asah keahlian regex, raih skor
-              arcade, dan nikmati nostalgia komputasi klasik langsung di
-              browser.
+              {localeStore.t.welcome.tourIntroBody}
             </p>
           </div>
         </div>
@@ -486,7 +488,7 @@
           <div class="flex items-center gap-2">
             <XpIcon name="lightning-charge-fill" class="w-4 h-4 text-amber-600" />
             <span class="text-xs text-amber-950 font-bold">
-              Siap memecahkan teka-teki kunci brankas digital pertama?
+              {localeStore.t.welcome.quickStartPrompt}
             </span>
           </div>
           <button
@@ -495,7 +497,7 @@
             class="xp-btn px-3 py-1 text-xs font-bold text-emerald-800 cursor-pointer flex items-center gap-1 shrink-0"
           >
             <XpIcon name="play-fill" class="w-3.5 h-3.5 text-emerald-600" />
-            Main LogicLab.exe
+            {localeStore.t.welcome.playLogicLab}
           </button>
         </div>
       </div>
@@ -510,7 +512,7 @@
               class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block shadow-xs"
             ></span>
             <span class="text-xs font-bold text-neutral-800">
-              Total Installed Applications:
+              {localeStore.t.welcome.totalInstalledApps}
               <strong class="text-[#0055EA]">{launchableApps.length}</strong>
             </span>
           </div>
@@ -518,7 +520,7 @@
           <!-- Switcher Layout: Grid (Horizontal 2 Kolom) vs List (Vertikal 1 Kolom) -->
           <div class="flex items-center gap-1">
             <span class="text-[11px] text-neutral-500 font-medium mr-1"
-              >Layout:</span
+              >{localeStore.t.welcome.layout}</span
             >
             <div
               class="inline-flex rounded border border-[#7F9DB9] bg-[#ECE9D8] p-0.5 gap-0.5"
@@ -526,26 +528,26 @@
               <button
                 type="button"
                 onclick={() => setProgramsLayout("grid")}
-                title="Tampilan Kotak Grid (Multi-Kolom)"
+                title={localeStore.t.welcome.grid}
                 class="px-2 py-1 rounded-xs flex items-center gap-1 text-[11px] font-semibold cursor-pointer transition-colors {programsLayout ===
                 'grid'
                   ? 'bg-white text-[#0055EA] shadow-xs'
                   : 'text-neutral-700 hover:bg-white/50'}"
               >
                 <XpIcon name="grid-fill" class="w-3 h-3" />
-                <span class="hidden sm:inline">Grid</span>
+                <span class="hidden sm:inline">{localeStore.t.welcome.grid}</span>
               </button>
               <button
                 type="button"
                 onclick={() => setProgramsLayout("list")}
-                title="Tampilan Vertikal Rinci (1 Baris per Aplikasi)"
+                title={localeStore.t.welcome.list}
                 class="px-2 py-1 rounded-xs flex items-center gap-1 text-[11px] font-semibold cursor-pointer transition-colors {programsLayout ===
                 'list'
                   ? 'bg-white text-[#0055EA] shadow-xs'
                   : 'text-neutral-700 hover:bg-white/50'}"
               >
                 <XpIcon name="list-ul" class="w-3.5 h-3.5" />
-                <span class="hidden sm:inline">List</span>
+                <span class="hidden sm:inline">{localeStore.t.welcome.list}</span>
               </button>
             </div>
           </div>
@@ -603,7 +605,7 @@
                   class="xp-btn px-3 py-1 text-xs font-semibold text-neutral-900 cursor-pointer flex items-center gap-1.5"
                 >
                   <XpIcon name="play-fill" class="w-3 h-3 text-[#0053EE]" />
-                  Launch
+                  {localeStore.t.welcome.launch}
                 </button>
               </div>
             </div>
@@ -622,13 +624,13 @@
           </div>
           <div class="flex flex-col gap-0.5">
             <span class="font-bold text-sm text-neutral-900">
-              WiraXP Operating System
+              {localeStore.t.welcome.systemSpecsTitle}
             </span>
             <span class="text-neutral-600">
               Version 2026 (Build 2600.xpsp_client)
             </span>
             <span class="text-[#0055EA] font-semibold text-[11px]">
-              Registered to: {getPlayerName()}
+              {localeStore.t.welcome.registeredTo} {getPlayerName()}
             </span>
           </div>
         </div>
@@ -636,22 +638,22 @@
         <div
           class="grid grid-cols-2 gap-2.5 p-3.5 rounded bg-white border border-[#D4D0C8] shadow-2xs"
         >
-          <div class="text-neutral-500">Shell Engine:</div>
+          <div class="text-neutral-500">{localeStore.t.welcome.shellEngine}</div>
           <div class="font-medium text-neutral-900">
             SvelteKit 3 + Svelte 5 Runes
           </div>
 
-          <div class="text-neutral-500">Display Theme:</div>
+          <div class="text-neutral-500">{localeStore.t.welcome.displayTheme}</div>
           <div class="font-medium text-neutral-900">Windows XP Luna (Blue)</div>
 
-          <div class="text-neutral-500">Storage Backend:</div>
+          <div class="text-neutral-500">{localeStore.t.welcome.storageBackend}</div>
           <div class="font-medium text-neutral-900">
             LocalStorage (`wira_one_save`) + Cloud Storage
           </div>
 
-          <div class="text-neutral-500">Open Windows:</div>
+          <div class="text-neutral-500">{localeStore.t.welcome.openWindows}</div>
           <div class="font-medium text-neutral-900">
-            {windowManager.windows.length} active
+            {windowManager.windows.length} {localeStore.t.welcome.active}
           </div>
         </div>
 
@@ -662,7 +664,7 @@
             class="xp-btn px-3 py-1 text-xs text-neutral-900 cursor-pointer flex items-center gap-1.5"
           >
             <XpIcon name="gear-fill" class="w-3.5 h-3.5 text-[#0053EE]" />
-            Open Settings
+            {localeStore.t.welcome.openSettings}
           </button>
           <button
             type="button"
@@ -670,7 +672,7 @@
             class="xp-btn px-3 py-1 text-xs text-neutral-900 cursor-pointer flex items-center gap-1.5"
           >
             <XpIcon name="trophy-fill" class="w-3.5 h-3.5 text-amber-600" />
-            Leaderboard
+            {localeStore.t.welcome.leaderboard}
           </button>
         </div>
       </div>
@@ -681,7 +683,7 @@
         >
           <div>
             <h2 class="text-[13px] font-bold text-[#003c74]">
-              WiraXP created by:
+              {localeStore.t.welcome.createdBy}
             </h2>
             <p class="text-[10px] text-neutral-500">Crack The Egg Edition</p>
           </div>
@@ -691,11 +693,11 @@
             type="button"
             onclick={openFeedbackModal}
             disabled={feedbackCooldown.isLocked}
-            title={feedbackCooldown.isLocked ? feedbackCooldown.reason : "Kirimkan masukan atau kritik & saran"}
+            title={feedbackCooldown.isLocked ? feedbackCooldown.reason : localeStore.t.welcome.feedbackBtn}
             class="xp-btn px-2.5 py-1 text-[11px] font-bold text-[#0053EE] cursor-pointer flex items-center gap-1.5 shadow-2xs disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <XpIcon name="chat-left-dots-fill" class="w-3 h-3" />
-            <span>Kritik &amp; Saran</span>
+            <span>{localeStore.t.welcome.feedbackBtn}</span>
           </button>
         </div>
 
@@ -837,7 +839,7 @@
         onchange={(e) => toggleStartupPreference(e.currentTarget.checked)}
         class="accent-[#0053EE] cursor-pointer"
       />
-      <span>Show this welcome screen at startup</span>
+      <span>{localeStore.t.welcome.showOnStartup}</span>
     </label>
 
     <button
@@ -862,7 +864,7 @@
         >
           <div class="flex items-center gap-1.5">
             <XpIcon name="chat-left-dots-fill" class="w-3 h-3" />
-            <span>Kritik &amp; Saran</span>
+            <span>{localeStore.t.welcome.feedbackModalTitle}</span>
           </div>
           <button
             type="button"
@@ -881,7 +883,7 @@
             <label
               for="feedback-name-{windowId}"
               class="font-semibold text-neutral-800"
-              >Nama Pengirim</label
+              >{localeStore.t.welcome.feedbackNameLabel}</label
             >
             <input
               id="feedback-name-{windowId}"
@@ -896,13 +898,13 @@
             <label
               for="feedback-msg-{windowId}"
               class="font-semibold text-neutral-800"
-              >Kritik, Saran, atau Ide Fitur</label
+              >{localeStore.t.welcome.feedbackMsgLabel}</label
             >
             <textarea
               id="feedback-msg-{windowId}"
               rows="4"
               bind:value={feedbackText}
-              placeholder="Tuliskan masukanmu di sini..."
+              placeholder={localeStore.t.welcome.feedbackPlaceholder}
               class="w-full px-2 py-1.5 bg-white border-2 border-inset border-[#D4D0C8] focus:outline-none focus:border-[#0055EA] resize-none"
             ></textarea>
           </div>
@@ -916,14 +918,16 @@
               disabled={isSendingFeedback}
               class="xp-btn px-4 py-1 font-medium cursor-pointer"
             >
-              Batalkan
+              {localeStore.t.welcome.cancel}
             </button>
             <button
               type="submit"
               disabled={isSendingFeedback}
               class="xp-btn px-4 py-1 font-bold text-[#0055EA] cursor-pointer disabled:opacity-50"
             >
-              {isSendingFeedback ? "Mengirim..." : "Kirim"}
+              {isSendingFeedback
+                ? localeStore.t.welcome.sending
+                : localeStore.t.welcome.send}
             </button>
           </div>
         </form>
@@ -973,4 +977,13 @@
       </div>
     </div>
   {/if}
+
+  <button
+    type="button"
+    onclick={togglePref}
+    data-testid="empty-app-pref-toggle-{windowId}"
+    class="xp-btn px-2.5 py-1 text-xs w-fit cursor-pointer text-neutral-900 m-2"
+  >
+    Saved Custom Pref: {prefValue ? 'ON' : 'OFF'}
+  </button>
 </div>

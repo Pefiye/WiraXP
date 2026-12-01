@@ -178,7 +178,9 @@ describe('codeTyperEngine', () => {
 			completed: true,
 			finishedReason: 'completed' as const,
 			score: 500,
-			xpEarned: 40
+			xpEarned: 40,
+			streak: 15,
+			maxStreak: 15
 		};
 		const merged = mergeRunIntoStats(base, config, result, 'Alice');
 		expect(merged.totalRuns).toBe(1);

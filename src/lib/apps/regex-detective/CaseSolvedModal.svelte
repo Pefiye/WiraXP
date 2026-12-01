@@ -2,6 +2,7 @@
   import XpIcon from "../../components/os/XpIcon.svelte";
   import type { CaseData } from "./regexEngine";
   import { playVictorySound } from "./retroSound";
+  import { localeStore } from "$lib/stores/locale.svelte";
 
   interface Props {
     isOpen: boolean;
@@ -33,25 +34,26 @@
 
   let draftCallSign = $state("");
   let displayedScore = $state(0);
+  let localizedCase = $derived(localeStore.t.regexDetective.cases[caseData.id]);
 
   let detectiveRank = $derived.by(() => {
     if (hintsUsed === 0 && elapsedSeconds <= 45) {
       return {
         grade: "S",
-        label: "MASTER SLEUTH",
+        label: localeStore.t.regexDetective.caseSolved.masterSleuth,
         color: "bg-amber-400 text-black border-amber-700",
       };
     }
     if (hintsUsed <= 1 && elapsedSeconds <= 120) {
       return {
         grade: "A",
-        label: "SENIOR DETECTIVE",
+        label: localeStore.t.regexDetective.caseSolved.seniorDetective,
         color: "bg-emerald-500 text-white border-emerald-800",
       };
     }
     return {
       grade: "B",
-      label: "FIELD AGENT",
+      label: localeStore.t.regexDetective.caseSolved.fieldAgent,
       color: "bg-blue-600 text-white border-blue-900",
     };
   });
@@ -123,10 +125,7 @@
       <div
         class="flex items-center justify-between px-3 py-1.5 bg-gradient-to-r from-[#0055EA] to-[#3E80ED] text-white text-xs font-bold"
       >
-        <span
-          ><XpIcon name="trophy" class="inline w-3 h-3" /> Case Solved — Evidence
-          Verified!</span
-        >
+        <span><XpIcon name="trophy" class="inline w-3 h-3" /> {localeStore.t.regexDetective.caseSolved.title}</span>
         <button
           type="button"
           class="w-5 h-5 flex items-center justify-center bg-red-600 hover:bg-red-500 border border-white text-white font-bold leading-none"
@@ -161,37 +160,37 @@
               {/if}
             </div>
             <p class="text-xs font-bold text-gray-600">{caseData.codeName}</p>
-            <h3 class="text-base font-bold text-black">{caseData.title}</h3>
+            <h3 class="text-base font-bold text-black">{localizedCase ? localizedCase.title : caseData.title}</h3>
             <p class="text-xs text-green-700 font-semibold">
-              Seluruh bukti valid terisolasi dengan 0 jebakan!
+              {localeStore.t.regexDetective.caseSolved.allEvidenceClean}
             </p>
           </div>
 
           <div
             class="stamp-slam shrink-0 border-4 border-red-600 bg-white/90 text-red-600 font-black text-sm px-2.5 py-1.5 tracking-wider uppercase shadow-md"
           >
-            CASE CRACKED
+            {localeStore.t.regexDetective.caseSolved.caseCracked}
           </div>
         </div>
 
         <!-- Rincian Skor Arcade dengan Rolling Counter -->
         <div class="bg-white border border-gray-400 p-3 text-xs space-y-1.5">
           <div class="flex justify-between">
-            <span>Base Points:</span>
+            <span>{localeStore.t.regexDetective.caseSolved.basePoints}</span>
             <span class="font-mono font-bold">{caseData.basePoints} pts</span>
           </div>
           <div class="flex justify-between text-gray-700">
-            <span>Time Penalty ({elapsedSeconds}s × 2):</span>
+            <span>{localeStore.t.regexDetective.caseSolved.timePenalty(elapsedSeconds, elapsedSeconds * 2)}</span>
             <span class="font-mono">-{elapsedSeconds * 2} pts</span>
           </div>
           <div class="flex justify-between text-gray-700">
-            <span>Hint Penalty ({hintsUsed} × 150):</span>
+            <span>{localeStore.t.regexDetective.caseSolved.hintPenalty(hintsUsed, hintsUsed * 150)}</span>
             <span class="font-mono">-{hintsUsed * 150} pts</span>
           </div>
           <div
             class="border-t-2 border-dashed border-gray-300 pt-2 flex items-center justify-between"
           >
-            <span class="font-bold text-gray-900">TOTAL CASE SCORE:</span>
+            <span class="font-bold text-gray-900">{localeStore.t.regexDetective.caseSolved.totalScore}</span>
             <span
               class="font-mono text-lg font-black text-green-700 bg-green-50 px-2 py-0.5 border border-green-300"
             >
@@ -206,7 +205,7 @@
             for="detective-callsign-input"
             class="font-bold text-gray-800 block"
           >
-            Detective Call-Sign (Tersimpan otomatis di WiraXP):
+            {localeStore.t.regexDetective.caseSolved.callSignLabel}
           </label>
           <input
             id="detective-callsign-input"
@@ -228,7 +227,7 @@
               onBackToArchive();
             }}
           >
-            <XpIcon name="folder" class="inline w-3 h-3" /> Back to Archives
+            <XpIcon name="folder" class="inline w-3 h-3" /> {localeStore.t.regexDetective.caseSolved.backToArchives}
           </button>
 
           {#if hasNextCase}
@@ -241,8 +240,7 @@
               }}
               data-testid="next-case-btn"
             >
-              <XpIcon name="rocket-takeoff" class="inline w-3 h-3" /> LANJUT KASUS
-              #{caseData.id + 1} →
+              <XpIcon name="rocket-takeoff" class="inline w-3 h-3" /> {localeStore.t.regexDetective.caseSolved.nextCase(caseData.id + 1)} →
             </button>
           {:else}
             <button
@@ -253,7 +251,7 @@
                 onBackToArchive();
               }}
             >
-              <XpIcon name="crown" class="inline w-3 h-3" /> SEMUA KASUS SELESAI!
+              <XpIcon name="crown" class="inline w-3 h-3" /> {localeStore.t.regexDetective.caseSolved.allCasesCompleted}
             </button>
           {/if}
         </div>

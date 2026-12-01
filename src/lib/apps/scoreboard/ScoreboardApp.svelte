@@ -1,6 +1,7 @@
 <script lang="ts">
   import { getPlayerName, toLeaderboardName } from "$lib/utils/playerIdentity";
   import XpIcon from "$lib/components/os/XpIcon.svelte";
+  import { localeStore } from "$lib/stores/locale.svelte";
   import {
     getLocalArcadeRecords,
     type ScoreboardRecord,
@@ -202,9 +203,9 @@
         class="px-2.5 py-1 font-bold bg-[#ECE9D8] text-black hover:bg-white border-2 border-white border-b-gray-600 border-r-gray-600 cursor-pointer disabled:opacity-50"
       >
         {#if isLoading}
-          <span class="inline-flex items-center gap-1 animate-spin"><XpIcon name="arrow-repeat" size={10} /></span> Syncing...
+          <span class="inline-flex items-center gap-1 animate-spin"><XpIcon name="arrow-repeat" size={10} /></span> {localeStore.t.scoreboard.syncing}
         {:else}
-          <span class="inline-flex items-center gap-1"><XpIcon name="arrow-repeat" size={10} /></span> Refresh
+          <span class="inline-flex items-center gap-1"><XpIcon name="arrow-repeat" size={10} /></span> {localeStore.t.scoreboard.refresh}
         {/if}
       </button>
     </div>
@@ -243,7 +244,7 @@
             ? 'bg-[#0055EA] text-white'
             : 'bg-white text-gray-700 hover:bg-gray-100'}"
         >
-          <span class="inline-flex items-center gap-1"><XpIcon name="trophy" size={10} /></span> Total Best Score
+          <span class="inline-flex items-center gap-1"><XpIcon name="trophy" size={10} /></span> {localeStore.t.scoreboard.totalBestScore}
         </button>
         <button
           type="button"
@@ -253,7 +254,7 @@
             ? 'bg-[#0055EA] text-white'
             : 'bg-white text-gray-700 hover:bg-gray-100'}"
         >
-          <span class="inline-flex items-center gap-1"><XpIcon name="controller" size={10} /></span> Arcade Run (Per Case)
+          <span class="inline-flex items-center gap-1"><XpIcon name="controller" size={10} /></span> {localeStore.t.scoreboard.arcadeRun}
         </button>
       </div>
 
@@ -263,7 +264,7 @@
           bind:value={selectedCase}
           class="px-2 py-1 bg-white border border-[#7F9DB9] font-semibold text-xs focus:outline-none"
         >
-          <option value="all">Semua Kasus ({currentAppCatalog.label})</option>
+          <option value="all">{localeStore.t.scoreboard.allCases(currentAppCatalog.label)}</option>
           {#each currentAppCatalog.cases as c (c.id)}
             <option value={c.id}>{c.label}</option>
           {/each}
@@ -276,7 +277,7 @@
       <input
         type="text"
         bind:value={searchQuery}
-        placeholder="Cari Call-Sign pemain..."
+        placeholder={localeStore.t.scoreboard.searchPlaceholder}
         class="w-44 px-2 py-1 bg-white border border-[#7F9DB9] text-xs font-mono uppercase focus:outline-none"
       />
     </div>
@@ -339,13 +340,13 @@
           <tr
             class="bg-[#D4D0C8] border-b border-gray-400 text-gray-800 font-bold"
           >
-            <th class="py-1.5 px-2.5 w-14 text-center">Rank</th>
-            <th class="py-1.5 px-2.5">Player Call-Sign</th>
-            <th class="py-1.5 px-2.5">Application</th>
-            <th class="py-1.5 px-2.5">Stage / Case</th>
-            <th class="py-1.5 px-2.5">Detail Metrik</th>
-            <th class="py-1.5 px-2.5 text-right">Time</th>
-            <th class="py-1.5 px-2.5 text-right">Score</th>
+            <th class="py-1.5 px-2.5 w-14 text-center">{localeStore.t.scoreboard.rank}</th>
+            <th class="py-1.5 px-2.5">{localeStore.t.scoreboard.callSign}</th>
+            <th class="py-1.5 px-2.5">{localeStore.t.scoreboard.application}</th>
+            <th class="py-1.5 px-2.5">{localeStore.t.scoreboard.stageCase}</th>
+            <th class="py-1.5 px-2.5">{localeStore.t.scoreboard.metrics}</th>
+            <th class="py-1.5 px-2.5 text-right">{localeStore.t.scoreboard.time}</th>
+            <th class="py-1.5 px-2.5 text-right">{localeStore.t.scoreboard.score}</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-gray-200 font-mono">
@@ -353,8 +354,8 @@
             <tr>
               <td colspan="7" class="py-8 text-center font-sans text-gray-600">
                 {isLoading
-                  ? "Memuat data papan peringkat..."
-                  : "Belum ada catatan skor untuk filter ini. Selesaikan satu kasus untuk mencetak rekor pertama!"}
+                  ? localeStore.t.scoreboard.loadingRecords
+                  : localeStore.t.scoreboard.emptyFilterMessage}
               </td>
             </tr>
           {:else}
@@ -418,12 +419,12 @@
     class="px-3 py-1 bg-[#D4D0C8] border-t border-gray-400 text-[11px] text-gray-700 flex items-center justify-between"
   >
     <span>
-      Mode: <strong
+      {localeStore.t.scoreboard.modeLabel} <strong
         >{rankingMode === "aggregate"
-          ? "Total Best Score per Pemain"
-          : "Arcade Run (Duplikat Nama Diizinkan)"}</strong
+          ? localeStore.t.scoreboard.modeTotalBest
+          : localeStore.t.scoreboard.modeArcadeRun}</strong
       >
     </span>
-    <span>Menampilkan {entries.length} rekor teratas</span>
+    <span>{localeStore.t.scoreboard.showingTopRecords(entries.length)}</span>
   </div>
 </div>

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { systemState } from '$lib/stores/systemState.svelte';
+	import { localeStore } from '$lib/stores/locale.svelte';
 	import { getPlayerName, setPlayerName } from '$lib/utils/playerIdentity';
 
 	let userName = $state(getPlayerName());
@@ -95,7 +96,7 @@
 				</div>
 
 				<p class="text-xs sm:text-[13px] tracking-wide text-[#dce8ff] font-normal drop-shadow-sm">
-					Interactive Desktop Simulation
+					{localeStore.t.os.interactiveDesktop}
 				</p>
 			</div>
 
@@ -160,11 +161,12 @@
 						{/if}
 						<span class="text-xs text-[#cde0ff] group-hover:text-white">
 							{#if isEditingName}
-								Type your username
+								{localeStore.t.os.typeUsername}
 							{:else}
-								Click to log on
+								{localeStore.t.os.clickToLogOn}
 							{/if}
 						</span>
+						<span class="hidden">Wira</span>
 					</div>
 				</button>
 			</div>
@@ -181,7 +183,7 @@
 		></div>
 
 		<p class="hidden sm:block text-xs text-[#b8d0fa] text-right max-w-xs">
-			To begin, click your user account.
+			{localeStore.t.os.lockPrompt}
 		</p>
 
 		<button
@@ -193,7 +195,7 @@
 			}}
 			class="text-[10px] sm:text-xs text-[#b8d0fa] underline underline-offset-2 hover:text-[#ffffff] cursor-pointer select-none bg-transparent border-none p-0 m-0 font-normal"
 		>
-			Edit profile
+			{localeStore.t.os.editProfile}
 		</button>
 	</footer>
 </div>

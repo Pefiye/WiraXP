@@ -1,6 +1,7 @@
 <script lang="ts">
 	import XpIcon from "../../components/os/XpIcon.svelte";
   import type { CaseData, RegexDetectiveStats } from "./regexEngine";
+  import { localeStore } from "$lib/stores/locale.svelte";
 
   interface Props {
     cases: CaseData[];
@@ -72,15 +73,15 @@
       </div>
 
       <div class="hidden @2xl:block text-xs text-gray-800 space-y-1">
-        <p class="text-gray-600">Detective on Duty:</p>
+        <p class="text-gray-600">{localeStore.t.regexDetective.detectiveOnDuty}</p>
         <p class="font-bold text-black text-sm font-mono">{stats.callSign}</p>
         <div class="pt-1"></div>
-        <p class="text-gray-600">Total Arcade Score:</p>
+        <p class="text-gray-600">{localeStore.t.regexDetective.totalScore}:</p>
         <p class="font-bold text-green-700 font-mono">
           {stats.totalScore.toLocaleString()} pts
         </p>
         <p>
-          Cases Cleared:
+          {localeStore.t.regexDetective.casesCleared}
           <span class="font-bold"
             >{stats.solvedCaseIds.length} / {cases.length}</span
           >
@@ -93,20 +94,20 @@
       <!-- Kotak Pencarian (Search Bar) -->
       <div class="border border-gray-300 bg-[#FAFAFA] p-1.5 @2xl:p-2 text-xs space-y-1">
         <label for="case-search" class="hidden @2xl:block font-bold text-gray-700"
-          ><XpIcon name="search" class="inline w-3 h-3" /> Search Evidence:</label
+          ><XpIcon name="search" class="inline w-3 h-3" /> {localeStore.t.regexDetective.searchEvidenceLabel}</label
         >
         <input
           id="case-search"
           type="text"
           bind:value={searchQuery}
-          placeholder="Cari kasus, file, level..."
+          placeholder={localeStore.t.regexDetective.searchEvidencePlaceholder}
           class="w-full border-2 border-gray-400 border-t-gray-600 border-l-gray-600 px-2 py-1 focus:outline-none focus:border-[#0055EA]"
         />
       </div>
 
       <!-- Filter Status Kasus + Handbook Button on mobile -->
       <div class="border border-gray-300 bg-[#FAFAFA] p-1.5 @2xl:p-2 text-xs flex items-center justify-between gap-2 @2xl:block @2xl:space-y-1">
-        <div class="hidden @2xl:block font-bold text-gray-700">Filter Status:</div>
+        <div class="hidden @2xl:block font-bold text-gray-700">{localeStore.t.regexDetective.filterStatusLabel}</div>
         <div class="flex flex-wrap @2xl:flex-col gap-x-2.5 gap-y-1">
           <label class="flex items-center gap-1 cursor-pointer">
             <input
@@ -115,7 +116,7 @@
               value="all"
               bind:group={filterMode}
             />
-            <span>All ({cases.length})</span>
+            <span>{localeStore.t.regexDetective.filterAll} ({cases.length})</span>
           </label>
           <label class="flex items-center gap-1 cursor-pointer">
             <input
@@ -124,7 +125,7 @@
               value="solved"
               bind:group={filterMode}
             />
-            <span>Solved ({stats.solvedCaseIds.length})</span>
+            <span>{localeStore.t.regexDetective.filterSolved} ({stats.solvedCaseIds.length})</span>
           </label>
           <label class="flex items-center gap-1 cursor-pointer">
             <input
@@ -133,7 +134,7 @@
               value="locked"
               bind:group={filterMode}
             />
-            <span>Locked</span>
+            <span>{localeStore.t.regexDetective.filterLocked}</span>
           </label>
         </div>
 
@@ -142,7 +143,7 @@
           class="@2xl:hidden shrink-0 flex items-center gap-1 px-2 py-1 border-2 border-white border-b-gray-500 border-r-gray-500 bg-[#ECE9D8] hover:bg-gray-200 text-[11px] font-bold cursor-pointer"
           onclick={onOpenHandbook}
         >
-          <XpIcon name="book" class="inline w-3 h-3" /> Manual
+          <XpIcon name="book" class="inline w-3 h-3" /> {localeStore.t.regexDetective.manualBtn}
         </button>
       </div>
     </div>
@@ -152,7 +153,7 @@
       class="hidden @2xl:flex w-full items-center justify-center gap-2 px-3 py-2 border-2 border-white border-b-gray-500 border-r-gray-500 bg-[#ECE9D8] hover:bg-gray-200 active:border-t-gray-500 active:border-l-gray-500 text-xs font-bold mt-auto cursor-pointer"
       onclick={onOpenHandbook}
     >
-      <XpIcon name="book" class="inline w-3 h-3" /> Detective Handbook
+      <XpIcon name="book" class="inline w-3 h-3" /> {localeStore.t.regexDetective.detectiveHandbook}
     </button>
   </div>
 
@@ -169,7 +170,7 @@
       <span
         class="shrink-0 text-[11px] font-bold bg-blue-100 text-blue-800 px-1.5 py-0.5 border border-blue-300"
       >
-        {filteredCases.length} Files
+        {localeStore.t.regexDetective.filesCount(filteredCases.length)}
       </span>
     </div>
 
@@ -178,13 +179,14 @@
         class="flex-1 flex flex-col items-center justify-center text-gray-500 text-sm italic py-6"
       >
         <span class="text-3xl mb-2"><XpIcon name="folder2-open" class="inline w-3 h-3" /></span>
-        <p>0 Evidence files matching "{searchQuery}"</p>
+        <p>{localeStore.t.regexDetective.noEvidenceFound(searchQuery)}</p>
       </div>
     {:else}
       <div class="grid grid-cols-1 gap-2">
         {#each filteredCases as caseItem (caseItem.id)}
           {@const status = getCaseStatus(caseItem)}
           {@const bestScore = stats.bestScoresByCase[caseItem.id] ?? 0}
+          {@const localizedCase = localeStore.t.regexDetective.cases[caseItem.id]}
 
           <div
             class="border border-gray-300 p-2.5 @md:p-3 hover:bg-blue-50/60 transition-colors flex flex-col gap-1.5 min-w-0"
@@ -194,7 +196,7 @@
                 <p class="text-[11px] font-bold text-gray-500 uppercase">
                   {caseItem.codeName} — {caseItem.difficulty} ({#each Array(caseItem.stars) as _}<XpIcon name="star-fill" class="inline w-2.5 h-2.5" />{/each}{#each Array(5 - caseItem.stars) as _}<XpIcon name="star" class="inline w-2.5 h-2.5" />{/each})
                 </p>
-                <h4 class="font-bold text-sm text-black">{caseItem.title}</h4>
+                <h4 class="font-bold text-sm text-black">{localizedCase ? localizedCase.title : caseItem.title}</h4>
                 <p class="text-[11px] font-mono text-gray-500 truncate">
                   {caseItem.fileName}
                 </p>
@@ -204,24 +206,24 @@
                 <span
                   class="bg-green-100 text-green-800 px-1.5 py-0.5 text-[10px] font-bold border border-green-300 shrink-0"
                 >
-                  <XpIcon name="check" class="inline w-3 h-3" /> SOLVED ({bestScore} pts)
+                  <XpIcon name="check" class="inline w-3 h-3" /> {localeStore.t.regexDetective.badgeSolved(bestScore)}
                 </span>
               {:else if status === "ready"}
                 <span
                   class="bg-blue-100 text-blue-800 px-1.5 py-0.5 text-[10px] font-bold border border-blue-300 shrink-0 animate-pulse"
                 >
-                  <XpIcon name="play-fill" class="inline w-3 h-3" /> READY TO CRACK
+                  <XpIcon name="play-fill" class="inline w-3 h-3" /> {localeStore.t.regexDetective.badgeReady}
                 </span>
               {:else}
                 <span
                   class="bg-gray-200 text-gray-600 px-1.5 py-0.5 text-[10px] font-bold border border-gray-300 shrink-0"
                 >
-                  <XpIcon name="lock-fill" class="inline w-3 h-3" /> LOCKED (#{caseItem.id - 1})
+                  <XpIcon name="lock-fill" class="inline w-3 h-3" /> {localeStore.t.regexDetective.badgeLocked(caseItem.id - 1)}
                 </span>
               {/if}
             </div>
 
-            <p class="text-xs text-gray-700">{caseItem.briefing}</p>
+            <p class="text-xs text-gray-700">{localizedCase ? localizedCase.briefing : caseItem.briefing}</p>
 
             <div class="flex justify-end mt-1">
               {#if status !== "locked"}
@@ -235,9 +237,9 @@
                   data-testid={`open-case-${caseItem.id}`}
                 >
                   {#if status === "solved"}
-                    <XpIcon name="folder2-open" class="inline w-3 h-3" /> Re-Investigate
+                    <XpIcon name="folder2-open" class="inline w-3 h-3" /> {localeStore.t.regexDetective.reInvestigate}
                   {:else}
-                    <XpIcon name="folder2-open" class="inline w-3 h-3" /> Open & Investigate
+                    <XpIcon name="folder2-open" class="inline w-3 h-3" /> {localeStore.t.regexDetective.openInvestigate}
                   {/if}
                 </button>
               {/if}

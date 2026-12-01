@@ -2,8 +2,15 @@
 	import { onDestroy } from 'svelte';
 	import XpIcon from '$lib/components/os/XpIcon.svelte';
 	import { wiraSave } from '$lib/stores/wiraSave.svelte';
+	import { localeStore } from '$lib/stores/locale.svelte';
 	import { getPlayerName } from '$lib/utils/playerIdentity';
 	import { submitArcadeScore } from '$lib/utils/scoreApi';
+	import {
+		playBossStageSound,
+		playCollectGoodSound,
+		playDamageSound,
+		playMissionClearSound
+	} from './retroSound';
 	import {
 		applyTokenOutcome,
 		BOSS_ACCURACY_THRESHOLD,
@@ -11,6 +18,7 @@
 		CONVEYOR_DURATION_SEC,
 		createInitialStats,
 		evaluateBossOutcome,
+		getDynamicLevelScaling,
 		getMissionById,
 		isMissionUnlocked,
 		MISSIONS,
@@ -30,11 +38,12 @@
 
 	type GamePhase = 'select' | 'conveyor' | 'boss' | 'results';
 
-	interface FeedbackToast {
+	interface CorePopup {
 		id: number;
 		text: string;
 		positive: boolean;
-		lane: 0 | 1 | 2;
+		offsetX: number;
+		offsetY: number;
 	}
 
 	let { windowId, appId: _appId }: Props = $props();
@@ -44,7 +53,7 @@
 	let timeLeftSec = $state<number>(CONVEYOR_DURATION_SEC);
 	let tokens = $state<ConveyorToken[]>([]);
 	let stats = $state<ConveyorStats>(createInitialStats());
-	let feedbacks = $state<FeedbackToast[]>([]);
+	let corePopups = $state<CorePopup[]>([]);
 	let bossPromptStep = $state<number>(0);
 	let bossOutcome = $state<BossOutcome | null>(null);
 	let corePulse = $state<'idle' | 'good' | 'bad'>('idle');
@@ -53,12 +62,17 @@
 		clientX: number;
 		clientY: number;
 	} | null>(null);
-	let hoverZone = $state<'core' | null>(null);
+	let hoverZone = $state<'discard' | null>(null);
 
-	let coreEl = $state<HTMLElement | null>(null);
-	let tutorialStep = $state<'none' | 'clean'>('none');
+	let discardEl = $state<HTMLElement | null>(null);
+	let tutorialStep = $state<'none' | 'toxic'>('none');
 
 	const currentMission: MissionConfig = $derived(getMissionById(selectedMissionId));
+	const elapsedSec = $derived(Math.max(0, CONVEYOR_DURATION_SEC - timeLeftSec));
+	const levelScaling = $derived(getDynamicLevelScaling(currentMission, elapsedSec));
+	const activeLaneIndices = $derived(
+		Array.from({ length: levelScaling.laneCount }, (_, idx) => idx)
+	);
 	const accuracy = $derived(calculateAccuracy(stats));
 	const savedStatsMap = $derived(
 		wiraSave.getPreference<ConveyorAiStatsMap>('conveyorAiStats', {})
@@ -99,26 +113,37 @@
 		return () => window.removeEventListener('conveyor-ai-reset', onReset);
 	});
 
-	function pushFeedback(text: string, positive: boolean, lane: 0 | 1 | 2) {
+	function spawnCorePopup(text: string, positive: boolean, laneHint?: number) {
 		const id = nextFeedbackId++;
-		feedbacks = [...feedbacks.slice(-4), { id, text, positive, lane }];
+		// Dynamic radial scatter around the AI Core perimeter instead of static center
+		const angle =
+			laneHint !== undefined
+				? ((laneHint + 0.5) / Math.max(1, levelScaling.laneCount) - 0.5) * 1.6 +
+					(Math.random() - 0.5) * 0.45
+				: Math.random() * Math.PI * 2;
+		const radiusX = 28 + Math.random() * 24;
+		const radiusY = 22 + Math.random() * 26;
+		const offsetX = Math.round(Math.cos(angle) * radiusX - 18);
+		const offsetY = Math.round(Math.sin(angle) * radiusY);
+
+		corePopups = [...corePopups.slice(-6), { id, text, positive, offsetX, offsetY }];
 		setTimeout(() => {
-			feedbacks = feedbacks.filter((f) => f.id !== id);
-		}, 750);
+			corePopups = corePopups.filter((f) => f.id !== id);
+		}, 850);
 	}
 
 	function pulseCore(kind: 'good' | 'bad') {
 		corePulse = kind;
 		setTimeout(() => {
 			if (corePulse === kind) corePulse = 'idle';
-		}, 260);
+		}, 280);
 	}
 
-	function hitTestDropZone(clientX: number, clientY: number): 'core' | null {
-		if (coreEl) {
-			const r = coreEl.getBoundingClientRect();
+	function hitTestDropZone(clientX: number, clientY: number): 'discard' | null {
+		if (discardEl) {
+			const r = discardEl.getBoundingClientRect();
 			if (clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom) {
-				return 'core';
+				return 'discard';
 			}
 		}
 		return null;
@@ -133,7 +158,7 @@
 			kind: template.kind,
 			category: template.category,
 			lane: 1,
-			xPct: 40,
+			xPct: 38,
 			speedPctPerSec: 0
 		};
 	}
@@ -144,7 +169,16 @@
 		timeLeftSec = CONVEYOR_DURATION_SEC;
 
 		const mission = getMissionById(missionId);
-		tokens = [spawnToken(mission, nextTokenId++)];
+		const initialScaling = getDynamicLevelScaling(mission, 0);
+		tokens = [
+			spawnToken(
+				mission,
+				nextTokenId++,
+				Math.random,
+				initialScaling.laneCount,
+				initialScaling.speedMultiplier
+			)
+		];
 		spawnAccumulatorMs = 0;
 		lastFrameTs = performance.now();
 
@@ -155,6 +189,8 @@
 			const dtSec = dtMs / 1000;
 
 			timeLeftSec = Math.max(0, timeLeftSec - dtSec);
+			const currentElapsed = CONVEYOR_DURATION_SEC - timeLeftSec;
+			const scaling = getDynamicLevelScaling(mission, currentElapsed);
 			spawnAccumulatorMs += dtMs;
 
 			let activeTokens = tokens.map((t) => ({
@@ -162,18 +198,35 @@
 				xPct: t.xPct + t.speedPctPerSec * dtSec
 			}));
 
-			if (spawnAccumulatorMs >= mission.spawnIntervalMs && timeLeftSec > 1.5) {
+			if (spawnAccumulatorMs >= scaling.spawnIntervalMs && timeLeftSec > 1.5) {
 				spawnAccumulatorMs = 0;
-				activeTokens = [...activeTokens, spawnToken(mission, nextTokenId++)];
+				activeTokens = [
+					...activeTokens,
+					spawnToken(
+						mission,
+						nextTokenId++,
+						Math.random,
+						scaling.laneCount,
+						scaling.speedMultiplier
+					)
+				];
 			}
 
 			const remaining: ConveyorToken[] = [];
 			for (const token of activeTokens) {
 				if (token.xPct >= 100) {
-					// Passing tokens are NOT added to the AI Core; missed clean data hurts accuracy
+					// Belt feeds directly into the AI Core: clean data trains (+pts), toxic data damages AI Core!
 					if (token.kind === 'clean') {
+						stats = applyTokenOutcome(stats, true);
+						const bonus = Math.min(stats.streak - 1, 5) * 20;
+						pulseCore('good');
+						playCollectGoodSound(stats.streak);
+						spawnCorePopup(`+${100 + bonus}`, true, token.lane);
+					} else {
 						stats = applyTokenOutcome(stats, false);
-						pushFeedback('Missed!', false, token.lane);
+						pulseCore('bad');
+						playDamageSound();
+						spawnCorePopup('-50 DMG!', false, token.lane);
 					}
 				} else {
 					remaining.push(token);
@@ -203,15 +256,15 @@
 		selectedMissionId = missionId;
 		stats = createInitialStats();
 		tokens = [];
-		feedbacks = [];
+		corePopups = [];
 		bossPromptStep = 0;
 		bossOutcome = null;
 		timeLeftSec = CONVEYOR_DURATION_SEC;
 		phase = 'conveyor';
 
 		if (missionId === 'spam-detector' && !tutorialSeen) {
-			tutorialStep = 'clean';
-			tokens = [spawnTutorialToken('clean')];
+			tutorialStep = 'toxic';
+			tokens = [spawnTutorialToken('toxic')];
 			return;
 		}
 
@@ -257,18 +310,18 @@
 		if (activePointerId !== null && e.pointerId !== activePointerId) return;
 		const { token } = draggedItem;
 		const movedDist = Math.hypot(e.clientX - dragStartPos.x, e.clientY - dragStartPos.y);
-		// Treat a quick tap (< 10px movement) on touch/mouse as sending directly to AI Core
-		const zone = movedDist < 10 ? 'core' : hitTestDropZone(e.clientX, e.clientY);
+		// Quick tap (< 10px movement) or dropping onto the Quarantine/Discard zone discards the token
+		const zone = movedDist < 10 ? 'discard' : hitTestDropZone(e.clientX, e.clientY);
 		draggedItem = null;
 		hoverZone = null;
 		activePointerId = null;
 
 		if (phase !== 'conveyor') return;
 
-		if (tutorialStep === 'clean') {
-			if (zone === 'core') {
-				pulseCore('good');
-				pushFeedback('Ready!', true, token.lane);
+		if (tutorialStep === 'toxic') {
+			if (zone === 'discard') {
+				playCollectGoodSound(1);
+				spawnCorePopup('Purged!', true, token.lane);
 				wiraSave.setPreference('conveyorAiTutorialSeen', true);
 				beginLiveConveyor(selectedMissionId);
 			} else {
@@ -277,13 +330,21 @@
 			return;
 		}
 
-		if (zone === 'core') {
-			const isClean = token.kind === 'clean';
-			stats = applyTokenOutcome(stats, isClean);
-			pulseCore(isClean ? 'good' : 'bad');
-			pushFeedback(isClean ? '+100 Trained!' : 'POISONED!', isClean, token.lane);
+		if (zone === 'discard') {
+			const isToxic = token.kind === 'toxic';
+			stats = applyTokenOutcome(stats, isToxic);
+			if (isToxic) {
+				const bonus = Math.min(stats.streak - 1, 5) * 20;
+				playCollectGoodSound(stats.streak);
+				spawnCorePopup(`+${100 + bonus}`, true, token.lane);
+			} else {
+				// Discarding clean/good data penalizes accuracy & score
+				pulseCore('bad');
+				playDamageSound();
+				spawnCorePopup('-50 Good Lost!', false, token.lane);
+			}
 		} else {
-			// Dropped outside AI Core: return token back onto the belt
+			// Dropped outside Quarantine zone: return token back onto the belt
 			tokens = [...tokens, token];
 		}
 	}
@@ -298,12 +359,14 @@
 
 		bossTimerId = setInterval(() => {
 			if (bossPromptStep < currentMission.bossPrompts.length) {
+				playBossStageSound(bossPromptStep, outcome.passed);
 				bossPromptStep += 1;
 			} else {
 				if (bossTimerId !== null) {
 					clearInterval(bossTimerId);
 					bossTimerId = null;
 				}
+				playMissionClearSound(outcome.passed);
 				saveMissionResult(currentMission.id, outcome);
 				phase = 'results';
 			}
@@ -368,9 +431,9 @@
 						<XpIcon name="cpu-fill" class="w-5 h-5" />
 					</div>
 					<div>
-						<div class="text-sm font-bold leading-tight">ConveyorAI</div>
+						<div class="text-sm font-bold leading-tight">{localeStore.t.conveyorAi.headerTitle}</div>
 						<div class="text-[11px] text-[#DCE8FF]">
-							Train the AI with verified data and make sure fake data stays out
+							{localeStore.t.conveyorAi.headerSubtitle}
 						</div>
 					</div>
 				</div>	
@@ -403,13 +466,13 @@
 									<span
 										class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-300 px-1.5 py-0.5 rounded-[2px]"
 									>
-										CLEARED
+										{localeStore.t.conveyorAi.clearedBadge}
 									</span>
 								{:else if !unlocked}
 									<span
 										class="text-[10px] font-bold text-neutral-600 bg-neutral-200 border border-neutral-300 px-1.5 py-0.5 rounded-[2px]"
 									>
-										LOCKED
+										{localeStore.t.conveyorAi.lockedBadge}
 									</span>
 								{/if}
 							</div>
@@ -420,8 +483,8 @@
 
 						<div class="flex flex-col gap-2 mt-3 pt-2 border-t border-[#ACA899]/50">
 							<div class="text-[10px] font-mono text-neutral-600 flex justify-between">
-								<span>Best: {record ? record.bestScore : '—'}</span>
-								<span>Acc: {record ? `${record.bestAccuracy}%` : '—'}</span>
+								<span>{localeStore.t.conveyorAi.bestScore}: {record ? record.bestScore : '—'}</span>
+								<span>{localeStore.t.conveyorAi.accuracy}: {record ? `${record.bestAccuracy}%` : '—'}</span>
 							</div>
 							<button
 								type="button"
@@ -432,7 +495,7 @@
 									? 'text-neutral-900 cursor-pointer'
 									: 'text-neutral-500 cursor-not-allowed opacity-65'}"
 							>
-								{unlocked ? 'Start Training' : `Beat Lv.${idx} to Unlock`}
+								{unlocked ? localeStore.t.conveyorAi.startMission : localeStore.t.conveyorAi.unlockRequirement(idx)}
 							</button>
 						</div>
 					</div>
@@ -450,13 +513,13 @@
 						>{currentMission.name}</span
 					>
 					<span class="text-[10px] font-mono bg-[#ECE9D8] px-1.5 py-0.5 border border-[#ACA899]">
-						Streak: {stats.streak}
+						{localeStore.t.conveyorAi.streak} {stats.streak}
 					</span>
 				</div>
 
 				<div class="flex items-center gap-2 sm:gap-4 ml-auto">
 					<div class="flex items-center gap-1 sm:gap-1.5">
-						<span class="hidden sm:inline text-[11px] text-neutral-600">Accuracy:</span>
+						<span class="hidden sm:inline text-[11px] text-neutral-600">{localeStore.t.conveyorAi.accuracy}:</span>
 						<div
 							class="relative w-14 sm:w-24 h-3.5 bg-neutral-200 border border-[#7F9DB9] overflow-hidden rounded-[2px]"
 						>
@@ -483,7 +546,7 @@
 					</div>
 
 					<div class="text-xs font-mono">
-						<span class="hidden sm:inline">Score: </span><strong data-testid="conveyor-score"
+						<span class="hidden sm:inline">{localeStore.t.conveyorAi.score}: </span><strong data-testid="conveyor-score"
 							>{stats.score}</strong
 						>
 					</div>
@@ -502,7 +565,7 @@
 						onclick={returnToSelect}
 						class="xp-btn px-2 py-0.5 text-[11px] cursor-pointer"
 					>
-						Abort
+						{localeStore.t.conveyorAi.abortBtn}
 					</button>
 				</div>
 			</div>
@@ -515,92 +578,120 @@
 				>
 					<div>
 						<strong class="text-[#003C74]">Tutorial:</strong>
-						Drag (or tap) the green <strong class="text-emerald-700">Order Receipt</strong> into the
-						glowing <strong>AI Core</strong>!
+						Let clean data flow into the <strong>AI Core</strong> — drag &amp; drop (or tap) toxic data into <strong>Quarantine</strong>!
 					</div>
+					<button
+						type="button"
+						onclick={skipTutorial}
+						class="xp-btn px-2 py-0.5 text-[10px] shrink-0 cursor-pointer"
+					>
+						Skip
+					</button>
 				</div>
 			{/if}
 
-			<!-- 3-Lane Conveyor Arena (stacks vertically on phones, side-by-side on desktop) -->
-			<div class="flex-1 flex flex-col sm:flex-row gap-2 min-h-0 touch-none overscroll-none">
-				<!-- 3 Lanes -->
-				<div
-					class="flex-1 flex flex-col justify-between gap-1.5 sm:gap-2 bg-[#1D2432] border-2 border-[#7F9DB9] p-2 sm:p-2.5 rounded-[3px] relative overflow-hidden touch-none"
-					data-testid="conveyor-lanes"
-				>
-					{#each [0, 1, 2] as laneIdx (laneIdx)}
-						<div
-							class="flex-1 relative rounded-[2px] border border-slate-600/80 bg-[#2A3346] overflow-hidden flex items-center"
-							data-testid="conveyor-lane-{laneIdx}"
-						>
-							<!-- Belt direction indicator -->
+			<!-- Dynamic Multi-Lane Conveyor Arena + Quarantine Drop Zone -->
+			<div class="flex-1 flex flex-col gap-2 min-h-0 touch-none overscroll-none">
+				<div class="flex-1 flex flex-col sm:flex-row gap-2 min-h-0">
+					<!-- Dynamic Lanes (3 up to 6) -->
+					<div
+						class="flex-1 flex flex-col justify-between gap-1 bg-[#1D2432] border-2 border-[#7F9DB9] p-1.5 sm:p-2 rounded-[3px] relative overflow-hidden touch-none"
+						data-testid="conveyor-lanes"
+						data-lane-count={levelScaling.laneCount}
+					>
+						{#each activeLaneIndices as laneIdx (laneIdx)}
 							<div
-								class="absolute inset-0 opacity-20 pointer-events-none flex items-center justify-around text-slate-300 font-mono text-xs tracking-[0.5em]"
+								class="flex-1 relative rounded-[2px] border border-slate-600/80 bg-[#2A3346] overflow-hidden flex items-center min-h-[30px]"
+								data-testid="conveyor-lane-{laneIdx}"
 							>
-								<span>&gt;&gt;&gt;</span>
-								<span>&gt;&gt;&gt;</span>
-								<span>&gt;&gt;&gt;</span>
+								<!-- Belt direction indicator -->
+								<div
+									class="absolute inset-0 opacity-20 pointer-events-none flex items-center justify-around text-slate-300 font-mono text-xs tracking-[0.5em]"
+								>
+									<span>&gt;&gt;&gt;</span>
+									<span>&gt;&gt;&gt;</span>
+									<span>&gt;&gt;&gt;</span>
+								</div>
+
+								<span
+									class="absolute left-1.5 top-0.5 text-[9px] font-mono text-slate-400 pointer-events-none"
+								>
+									LANE {laneIdx + 1}
+								</span>
+
+								{#each tokens.filter((t) => t.lane === laneIdx) as token (token.id)}
+									{@const clampedPct = Math.min(94, Math.max(6, token.xPct))}
+									<button
+										type="button"
+										onpointerdown={(e) => handleTokenPointerDown(e, token.id)}
+										data-testid="conveyor-token-{token.id}"
+										data-token-kind={token.kind}
+										class="absolute left-0 will-change-transform px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-[3px] border text-left shadow-md cursor-grab active:cursor-grabbing touch-none hover:brightness-110 {token.kind ===
+										'toxic'
+											? 'bg-red-950/95 border-red-400 text-red-100'
+											: 'bg-emerald-950/95 border-emerald-400 text-emerald-100'}"
+										style:left="{clampedPct}%"
+										style:transform="translate3d(-50%, 0, 0)"
+									>
+										<div class="text-[11px] font-bold whitespace-nowrap leading-tight">
+											{token.label}
+										</div>
+										<div class="text-[9px] font-mono opacity-80 uppercase leading-none">
+											{token.category}
+										</div>
+									</button>
+								{/each}
+							</div>
+						{/each}
+					</div>
+
+					<!-- Right/Bottom AI Core Intake + Dynamic Floating Popups -->
+					<div class="h-16 sm:h-auto sm:w-36 shrink-0 flex flex-row relative">
+						<div
+							class="flex-1 rounded-[3px] border-2 flex flex-row sm:flex-col items-center justify-center gap-2 sm:gap-1 p-2 sm:p-2.5 text-center transition-all duration-150 relative overflow-visible {corePulse ===
+							'good'
+								? 'bg-emerald-900 border-emerald-300 text-white shadow-[0_0_14px_rgba(16,185,129,0.65)] scale-[1.02]'
+								: corePulse === 'bad'
+									? 'bg-red-900 border-red-400 text-white shadow-[0_0_16px_rgba(239,68,68,0.8)] scale-[0.98]'
+									: 'bg-[#0F2A56] border-[#4B95FA] text-[#DCE8FF]'}"
+							data-testid="ai-core-hopper"
+						>
+							<XpIcon name="cpu-fill" class="w-6 h-6 sm:w-8 sm:h-8 sm:mb-1" />
+							<div class="text-xs font-bold">AI Core</div>
+							<div class="text-[9px] font-mono opacity-80">
+								{levelScaling.laneCount} LANES • {levelScaling.speedMultiplier.toFixed(2)}x
 							</div>
 
-							<span
-								class="absolute left-1.5 top-0.5 text-[9px] font-mono text-slate-400 pointer-events-none"
-							>
-								LANE {laneIdx + 1}
-							</span>
-
-							{#each tokens.filter((t) => t.lane === laneIdx) as token (token.id)}
-								{@const clampedPct = Math.min(92, Math.max(8, token.xPct))}
-								<button
-									type="button"
-									onpointerdown={(e) => handleTokenPointerDown(e, token.id)}
-									data-testid="conveyor-token-{token.id}"
-									data-token-kind={token.kind}
-									class="absolute left-0 will-change-transform px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-[3px] border text-left shadow-md cursor-grab active:cursor-grabbing touch-none hover:brightness-110 {token.kind ===
-									'toxic'
-										? 'bg-red-950/95 border-red-400 text-red-100'
-										: 'bg-emerald-950/95 border-emerald-400 text-emerald-100'}"
-									style:left="{clampedPct}%"
-									style:transform="translate3d(-50%, 0, 0)"
-								>
-									<div class="text-[11px] font-bold whitespace-nowrap leading-tight">
-										{token.label}
-									</div>
-									<div class="text-[9px] font-mono opacity-80 uppercase">
-										{token.category}
-									</div>
-								</button>
-							{/each}
-
-							{#each feedbacks.filter((f) => f.lane === laneIdx) as fb (fb.id)}
+							<!-- Dynamic Floating +/- Popups around the AI Core -->
+							{#each corePopups as popup (popup.id)}
 								<div
-									class="absolute right-2 sm:right-3 text-xs font-mono font-bold pointer-events-none px-1.5 py-0.5 rounded-[2px] {fb.positive
-										? 'bg-emerald-500/90 text-white'
-										: 'bg-red-600/90 text-white'}"
+									class="conveyor-core-popup absolute z-30 pointer-events-none whitespace-nowrap text-xs font-mono font-extrabold px-1.5 py-0.5 rounded-[2px] shadow-md border {popup.positive
+										? 'bg-emerald-500 text-white border-emerald-200'
+										: 'bg-red-600 text-white border-red-200'}"
+									style:left="calc(50% + {popup.offsetX}px)"
+									style:top="calc(50% + {popup.offsetY}px)"
+									data-testid="core-floating-popup"
 								>
-									{fb.text}
+									{popup.text}
 								</div>
 							{/each}
 						</div>
-					{/each}
+					</div>
 				</div>
 
-				<!-- Hopper: Bottom bar on phones, Right-side panel on desktop -->
-				<div class="h-16 sm:h-auto sm:w-36 shrink-0 flex flex-row">
-					<div
-						bind:this={coreEl}
-						class="flex-1 rounded-[3px] border-2 flex flex-row sm:flex-col items-center justify-center gap-2 sm:gap-0 p-2 sm:p-2.5 text-center transition-colors {corePulse ===
-						'good'
-							? 'bg-emerald-900 border-emerald-300 text-white'
-							: corePulse === 'bad'
-								? 'bg-red-900 border-red-400 text-white'
-								: hoverZone === 'core'
-									? 'bg-[#19448A] border-[#7EC3FF] text-white shadow-[0_0_12px_rgba(75,149,250,0.6)]'
-									: 'bg-[#0F2A56] border-[#4B95FA] text-[#DCE8FF]'}"
-						data-testid="ai-core-hopper"
-					>
-						<XpIcon name="cpu-fill" class="w-6 h-6 sm:w-8 sm:h-8 sm:mb-1.5" />
-						<div class="text-xs font-bold">AI Core</div>
-					</div>
+				<!-- Quarantine / Discard Drop Zone for Bad/Toxic Items -->
+				<div
+					bind:this={discardEl}
+					class="h-12 sm:h-14 shrink-0 rounded-[3px] border-2 border-dashed flex items-center justify-center gap-2 px-3 transition-colors {hoverZone ===
+					'discard'
+						? 'bg-red-950 border-red-400 text-red-100 shadow-[0_0_12px_rgba(239,68,68,0.5)]'
+						: 'bg-neutral-800/90 border-red-400/70 text-red-200'}"
+					data-testid="quarantine-discard-zone"
+				>
+					<XpIcon name="trash-fill" class="w-4 h-4 text-red-400" />
+					<span class="text-xs font-bold uppercase tracking-wide">
+						Quarantine Discard (Drag Toxic Data Here)
+					</span>
 				</div>
 			</div>
 		</div>
@@ -629,12 +720,12 @@
 			>
 				<div>
 					<div class="text-[10px] font-mono uppercase text-amber-300">
-						t = 0s • Inference Defense Test
+						{localeStore.t.conveyorAi.inferenceDefense}
 					</div>
-					<div class="text-sm font-bold text-red-400">{currentMission.bossName} Attacks!</div>
+					<div class="text-sm font-bold text-red-400">{currentMission.bossName} {localeStore.t.conveyorAi.attacks}</div>
 				</div>
 				<div class="text-xs font-mono">
-					Trained Accuracy:
+					{localeStore.t.conveyorAi.trainedAccuracy}
 					<strong class={bossOutcome.passed ? 'text-emerald-400' : 'text-red-400'}>
 						{bossOutcome.accuracy}%
 					</strong>
@@ -657,17 +748,17 @@
 								<span
 									class="text-[10px] font-mono font-bold text-emerald-300 bg-emerald-900/80 px-2 py-0.5 rounded-[2px] shrink-0"
 								>
-									LASER: {item.expectedAction}
+									{localeStore.t.conveyorAi.laser} {item.expectedAction}
 								</span>
 							{:else}
 								<span
 									class="text-[10px] font-mono font-bold text-red-300 bg-red-900/80 px-2 py-0.5 rounded-[2px] shrink-0"
 								>
-									MODEL ERROR
+									{localeStore.t.conveyorAi.modelError}
 								</span>
 							{/if}
 						{:else}
-							<span class="text-[10px] font-mono text-slate-400 shrink-0">PENDING...</span>
+							<span class="text-[10px] font-mono text-slate-400 shrink-0">{localeStore.t.conveyorAi.pending}</span>
 						{/if}
 					</div>
 				{/each}
@@ -692,13 +783,13 @@
 					<div>
 						<h2 class="text-sm font-bold {bossOutcome.passed ? 'text-emerald-800' : 'text-red-800'}">
 							{bossOutcome.passed
-								? `${currentMission.bossName} Defeated!`
-								: `Model Crash: ${bossOutcome.failureReason}`}
+								? localeStore.t.conveyorAi.bossDefeatedTitle(currentMission.bossName)
+								: localeStore.t.conveyorAi.modelCrashTitle(bossOutcome.failureReason ?? '')}
 						</h2>
 						<p class="text-[11px] text-neutral-600">
 							{bossOutcome.passed
-								? 'Firewall lasers neutralized all 5 inference attacks.'
-								: `Accuracy (${bossOutcome.accuracy}%) fell below the ${BOSS_ACCURACY_THRESHOLD}% threshold.`}
+								? localeStore.t.conveyorAi.defenseSuccessDesc
+								: localeStore.t.conveyorAi.defenseFailedDesc(bossOutcome.accuracy, BOSS_ACCURACY_THRESHOLD)}
 						</p>
 					</div>
 				</div>
@@ -706,12 +797,12 @@
 				<div
 					class="grid grid-cols-2 gap-2 bg-[#ECE9D8] border border-[#ACA899] p-2.5 rounded-[2px] text-xs font-mono"
 				>
-					<div>Accuracy: <strong>{bossOutcome.accuracy}%</strong></div>
-					<div>Max Streak: <strong>{stats.maxStreak}</strong></div>
-					<div>Correct: <strong>{stats.correctCount}</strong></div>
-					<div>Mistakes: <strong>{stats.mistakeCount}</strong></div>
-					<div>Boss Bonus: <strong>+{bossOutcome.bonusPoints}</strong></div>
-					<div>Final Score: <strong>{bossOutcome.finalScore}</strong></div>
+					<div>{localeStore.t.conveyorAi.accuracy}: <strong>{bossOutcome.accuracy}%</strong></div>
+					<div>{localeStore.t.conveyorAi.maxStreak} <strong>{stats.maxStreak}</strong></div>
+					<div>{localeStore.t.conveyorAi.correct} <strong>{stats.correctCount}</strong></div>
+					<div>{localeStore.t.conveyorAi.mistakes} <strong>{stats.mistakeCount}</strong></div>
+					<div>{localeStore.t.conveyorAi.bossBonus} <strong>+{bossOutcome.bonusPoints}</strong></div>
+					<div>{localeStore.t.conveyorAi.finalScore} <strong>{bossOutcome.finalScore}</strong></div>
 				</div>
 
 				<div class="flex items-center justify-end gap-2 pt-1">
@@ -720,17 +811,38 @@
 							onclick={() => startMission(currentMission.id)}
 							class="xp-btn px-3 py-1.5 text-xs font-bold cursor-pointer"
 						>
-							Play Again
+							{localeStore.t.conveyorAi.playAgain}
 						</button>
 					<button
 						type="button"
 						onclick={returnToSelect}
 						class="xp-btn px-3 py-1.5 text-xs cursor-pointer"
 					>
-						Next
+						{localeStore.t.conveyorAi.nextBtn}
 					</button>
 				</div>
 			</div>
 		</div>
 	{/if}
 </div>
+
+<style>
+	@keyframes corePopupFloat {
+		0% {
+			opacity: 0;
+			transform: translate3d(0, 6px, 0) scale(0.85);
+		}
+		20% {
+			opacity: 1;
+			transform: translate3d(0, 0, 0) scale(1.05);
+		}
+		100% {
+			opacity: 0;
+			transform: translate3d(0, -26px, 0) scale(0.95);
+		}
+	}
+
+	.conveyor-core-popup {
+		animation: corePopupFloat 0.85s ease-out forwards;
+	}
+</style>

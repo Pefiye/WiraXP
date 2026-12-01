@@ -28,6 +28,8 @@ export interface CodeTyperRunStats {
 	correctChars: number;
 	typedChars: number;
 	typos: number;
+	streak: number;
+	maxStreak: number;
 	elapsedMs: number;
 	wpm: number;
 	accuracy: number;
