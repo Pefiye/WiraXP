@@ -4,6 +4,7 @@
 	import { getPlayerName, setPlayerName } from '$lib/utils/playerIdentity';
 
 	let userName = $state(getPlayerName());
+	const needsCustomName = $derived(userName.trim() === '' || userName.trim().toUpperCase().startsWith('GUEST-'));
 	let isEditingName = $state(false);
 	let nameInput = $state<HTMLInputElement>();
 
@@ -23,6 +24,14 @@
 	function saveUserName(next: string) {
 		userName = setPlayerName(next);
 		isEditingName = false;
+	}
+	function handleTileClick() {
+		if (isEditingName) return;
+		if (needsCustomName) {
+			isEditingName = true;
+			return;
+		}
+		systemState.unlock();
 	}
 </script>
 
@@ -111,7 +120,7 @@
 				<button
 					type="button"
 					data-testid="lock-user-tile"
-					onclick={() => systemState.unlock()}
+					onclick={handleTileClick}
 					class="group flex items-center gap-4 p-3 pr-8 rounded-lg bg-[#1c44a3]/35 hover:bg-[#163a91]/75 border border-transparent hover:border-[#ffd966]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd966] transition-colors cursor-pointer text-left shadow-sm"
 				>
 					<div

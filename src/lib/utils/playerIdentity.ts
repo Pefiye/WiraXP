@@ -2,11 +2,12 @@ import { USER_NAME_STORAGE_KEY } from '$lib/constants/desktop';
 import { wiraSave } from '$lib/stores/wiraSave.svelte';
 
 /** Legacy default yang dianggap "belum punya nama". */
-const LEGACY_DEFAULT_NAMES = new Set(['', 'WIRA USER', 'GUEST-0000']);
+const LEGACY_DEFAULT_NAMES = new Set(['', 'WIRA USER', 'GUEST-0000', 'USER']);
 
-/** Membuat nama pengguna default. */
+/** Membuat nama pengguna default berformat GUEST-xxxx. */
 export function createGuestName(): string {
-	return 'User';
+	const suffix = Math.floor(1000 + Math.random() * 9000);
+	return `GUEST-${suffix}`;
 }
 
 function isUnset(name: unknown): boolean {
