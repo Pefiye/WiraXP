@@ -1,170 +1,137 @@
-Conversation Log
-saya bingung dengan roadmap.sh bisa jelaskan lebih detail-sedtail detailnya
+# WiraXP (Wira One) — Educational Desktop Environment
 
-Saya paham sekali kenapa kamu bingung, Wil. Di internet orang sering menyebut-nyebut "cek roadmap.sh aja!", tapi jarang ada yang menjelaskan secara gamblang dari nol.
+> **Crack The EGG Edition — Horizon 2026 Website Development Competition**  
+> _"Every shell holds a secret. Every clue leads to the truth."_
 
-Saya sudah buatkan dokumen bedah tuntas dari A sampai Z di:
-📄 BEDAH_TUNTAS_ROADMAP_SH_DAN_QUEST.md
+**WiraXP** adalah platform pembelajaran digital interaktif berbasis web yang dikemas dalam bentuk **simulasi sistem operasi desktop retro (Windows XP Luna Classic)** langsung di dalam browser. Proyek ini dibangun untuk menjawab **Sub-tema 2: Membangun Platform Pembelajaran Digital Interaktif melalui Visualisasi dan Simulasi**.
 
-Berikut penjelasan sesantai mungkin agar kamu langsung kebayang:
+Dikembangkan secara kolaboratif oleh **Wildan Izhar Al Haqq (Wldnz)** dan **Radit (Pefiye)**, WiraXP mengubah materi ilmu komputer dan rekayasa perangkat lunak yang abstrak menjadi pengalaman _arcade_ yang visual, interaktif, dan menyenangkan.
 
-1. Apa itu Sebenarnya roadmap.sh? (Analogi Peta Kereta)
+---
 
-Bayangkan kamu mau pergi ke suatu kota baru, kamu pasti butuh peta jalur kereta (MRT/KRL).
-Di dunia pemrograman, roadmap.sh itu peta jalur belajar jadi programmer:
+## 1. Latar Belakang Pembuatan (Project Background)
 
-Kalau kamu mau jadi Frontend Developer, petanya bilang: "Mulai dari belajar Internet dulu
-→
-→ lalu belajar HTML & CSS
-→
-→ lanjut belajar JavaScript
-→
-→ lanjut belajar Git & GitHub
-→
-→ baru belajar Framework (Svelte/React)".
-Tampilannya di website itu berupa kotak-kotak bercabang yang dihubungkan panah (seperti flowchart besar). 2. Apa Masalahnya? (Kenapa Bikin Pusing & Sering Dikeluhkan di Medsos?)
+Perkembangan pesat di bidang teknologi informasi sering kali menciptakan hambatan masuk (_barrier to entry_) yang tinggi bagi pemula, pelajar SMA, maupun mahasiswa tingkat awal. Mempelajari fondasi ilmu komputer—seperti gerbang logika biner, pencarian pola _Regular Expressions_ (RegEx), kecepatan mengetik sintaks kode, alur kerja _version control_, hingga konsep pemrosesan dataset kecerdasan buatan—sering kali terasa kaku, teoretis, dan membosankan jika hanya bergantung pada buku teks atau antarmuka _command-line_ standar.
 
-Seperti yang kamu lihat di video TikTok/Instagram kemarin, pemula sering frustrasi dengan roadmap.sh karena:
+**WiraXP** hadir untuk menjembatani kesenjangan tersebut melalui pendekatan **Immersive Gamification & Visual Simulation**. Kami memilih antarmuka simulasi sistem operasi retro (Windows XP) karena:
 
-Mabuk Kotak (Overload): Isinya ratusan kotak kecil-kecil, orang baru lihat saja sudah takut duluan.
-Cuma Teori Mati: Kalau kotaknya diklik, cuma keluar teks penjelasan panjang dan link YouTube. Tidak ada simulasi/game interaktifnya sama sekali!
-Bingung Praktiknya: Orang tahu perintah git commit, tapi tidak tahu secara visual barang apa yang sebenarnya dipindah. 3. Nah, Gimana Kita Ubah Jadi Game di RoadmapQuest.exe?
+1. **Lingkungan Belajar Terisolasi & Fokus**: Memberikan ruang kerja (_workspace_) yang terstruktur di mana pengguna bisa bereksperimen tanpa takut merusak sistem asli.
+2. **Nostalgia & Daya Tarik Visual**: Estetika _Luna Blue_ klasik yang ikonik dipadukan dengan interaktivitas modern membuat proses belajar terasa seperti bermain _game_ nostalgia, bukan sedang mengerjakan tugas kuliah yang kaku.
+3. **Trial-and-Error yang Aman**: Kesalahan saat merangkai sirkuit logika atau menulis pola RegEx tidak menghasilkan _error_ sistem yang menakutkan, melainkan memberikan umpan balik visual secara instan (_real-time feedback_).
 
-Di dalam WiraXP, kita TIDAK mencopas ratusan kotak teori itu!
-Kita jadikan Peta Petualangan Rel Stasiun (Skill Tree RPG) yang terdiri dari 4 stasiun utama:
+---
 
-[ STASIUN 1: INTERNET ] ──► [ STASIUN 2: GIT FLOW ] ──► [ STASIUN 3: FLEXBOX ] ──► [ STASIUN 4: DEPLOY ]
+## 2. Tujuan & Dampak Website (Objectives & Impact)
 
-Setiap stasiun bukan disuruh baca artikel, tapi Mini-Game Puzzle 15-30 Detik:
+Proyek ini dirancang dengan tujuan strategis yang selaras dengan rubrik penilaian dan dampak edukasi nyata:
 
-Stasiun 1: "Truk Paket HTTP" (Konsep Internet):
-Ada paket data berjalan dari Client ke Server. Di jalan ada 3 gerbang tol: 200 OK, 404 Not Found, 500 Server Error.
-Tantangan: "Halaman ditemukan!"
-→
-→ Pemain klik gerbang 200 OK (Truk lolos!). Kalau "File hilang"
-→
-→ klik 404. (15 detik pemain langsung paham status code HTTP seumur hidup!).
-Stasiun 2: "Keranjang Kereta Git" (Konsep Version Control):
-Ada 3 gerbong: [ Laptop ]
-→
-→ [ Keranjang Staging ]
-→
-→ [ Server GitHub ].
-Pemain drag kartu perintah dengan urutan yang benar: git add .
-→
-→ git commit -m
-→
-→ git push origin main.
-Pas git push di-drag
-→
-→ Ada animasi roket mengangkut kode ke awan GitHub!
-Stasiun 3: "Tuas Flexbox" (Konsep CSS Layout):
-Cangkang telur rahasia posisinya menceng di pojok kiri atas ruangan.
-Pemain menggeser tuas slider justify-content: center
-→
-→ Kotak telur langsung meluncur pas ke tengah ruangan! (Menyelesaikan lelucon klasik programmer yang susah menengahkan elemen di CSS).
-Stasiun 4 (BOSS STAGE): "The Master Deploy":
-Pemain menyambungkan pipa build
-→
-→ Tekan tombol [ DEPLOY LIVE ]
-→
-→ Cangkang telur terbuka, confetti meledak: CRACK THE EGG BERHASIL!
-Kenapa Juri Bakal Kasih Nilai Tertinggi untuk Ide Ini?
+- **Visualisasi Konsep Abstrak**: Mengubah teori ilmu komputer murni menjadi alat peraga visual yang dapat dimanipulasi secara langsung (seperti menyambungkan kabel sinyal biner `0`/`1` pada papan sirkuit virtual atau melihat sorotan teks secara _real-time_ saat mengetik pola RegEx).
+- **Platform Edukasi Tanpa Friksi (_Zero-Friction Learning_)**: Berjalan 100% di sisi klien (_client-side_) pada peramban modern. Pengguna tidak perlu menginstal IDE, kompiler, atau menyiapkan _environment_ lokal untuk langsung mempraktikkan materi.
+- **Simulasi Lingkungan Kerja Multitasking**: Melalui _Window Manager_ yang memungkinkan pengguna membuka, memindah, dan meminimalkan beberapa jendela aplikasi sekaligus, WiraXP melatih kebiasaan _multitasking_ pengembang perangkat lunak (misalnya membuka _Notepad.exe_ sambil memecahkan teka-teki di _RegexDetective.exe_ dan mendengarkan musik di _WiraTunes.exe_).
+- **Aksesibilitas Lintas Perangkat**: Meskipun mengusung konsep _Desktop OS_, setiap aplikasi di dalamnya dirancang responsif agar tetap nyaman dimainkan baik di layar desktop maupun perangkat _mobile_ (_portrait_).
 
-Karena kamu secara langsung menyelesaikan masalah nyata di dunia pendidikan IT:
+---
 
-Mengubah materi peta belajar yang tadinya membosankan dan abstrak di roadmap.sh, menjadi media simulasi interaktif yang menyenangkan dan visual (100% selaras dengan Sub-Tema 2 lomba kita!).
+## 3. Ekosistem Fitur & Aplikasi (Features & The Arcade)
 
-Gimana Wil, apakah sekarang konsep roadmap.sh dan wujud game RoadmapQuest.exe sudah terang benderang di kepalamu?
+WiraXP memisahkan antara **Core OS Shell** (sistem operasi inti) dan **Educational Arcade** (aplikasi pembelajaran di dalamnya).
 
-buatkan satu prompt di figma terkait roadmaps.sh, sahya ingin dia buatkan satu file saja sebagai gambarannya
+### A. Core Desktop Shell & OS Simulation
 
-Prompt khusus 1 file lengkap untuk RoadmapQuest.exe sudah selesai saya buat dan disimpan di:
-📄 PROMPT_FIGMA_ROADMAPQUEST_APP3.md
+- **Lock Screen & Welcome Experience**: Layar masuk klasik bergaya Windows XP (_"To begin, click your user account"_) lengkap dengan dukungan input _call-sign_ arcade tanpa memerlukan registrasi akun yang rumit.
+- **Advanced Window Manager**: Mendukung interaksi _drag-and-drop_ pada _titlebar_, klik ganda untuk _maximize/restore_, tombol _minimize/close_, manajemen _z-index_ dinamis, auto-_cascade_ posisi jendela baru, serta _viewport clamping_ agar jendela tidak keluar dari area layar.
+- **Dynamic Taskbar & Start Menu**: Dilengkapi tombol **Start** hijau ikonik, _Start Menu_ dua kolom klasik, jam digital _real-time_, notifikasi _toast_, serta paginasi otomatis pada tab _taskbar_ saat banyak jendela terbuka bersamaan.
+- **State Persistence (`wiraSave`)**: Mesin penyimpanan lokal berbasis `localStorage` dengan mekanisme _debounced autosave_ (250ms) untuk menyimpan posisi ikon desktop, ukuran ikon, progres level, dan statistik permainan pengguna secara otomatis.
 
-Berikut prompt ringkas bahasa Inggris yang bisa langsung kamu copy-paste ke Figma AI:
+### B. The Educational Arcade (5+ Aplikasi Pembelajaran)
 
-text
-Design an authentic Windows XP Luna Classic desktop user interface (1440x900 resolution) for an interactive developer career skill-tree simulator game named "RoadmapQuest.exe" (part of WiraXP OS).
-Theme & Window Chrome:
+1. **`ConveyorAI.exe` — Simulasi Pemrosesan Dataset Machine Learning** _(by Pefiye)_
+   - **Konsep**: _3-Lane Conveyor Belt Game_ untuk melatih model AI tanpa bergantung pada _pretrained LLM API_.
+   - **Gameplay**: Pemain harus memilah token data bersih (_clean tokens_) dan membuang data beracun/bias (_malware/spam_) pada 3 lajur ban berjalan berkecepatan tinggi, lalu menguji model tersebut melawan _AI Boss_ dalam 3 skenario misi: _Spam Detector_, _Cyber Guard_, dan _Medical AI_.
 
-- Windows XP Luna blue gradient title bar (#0055EA to #3E80ED) with title "🗺️ RoadmapQuest.exe - Web Developer Skill Tree Adventure" and classic XP window caption buttons (minimize, maximize, red close button).
-- Classic Windows menu bar: File, Edit, Career Tracks, Simulation, Help.
-- Neutral beige-gray window interior (#ECE9D8) with 3D beveled container frames.
-  Layout Specification (Single Desktop Screen - 3-Zone View):
+2. **`CodeTyper.exe` — Pelatihan Sintaks & Kecepatan Mengetik** _(by Pefiye)_
+   - **Konsep**: _Speed-typing_ khusus pemrogram (terinspirasi dari MonkeyType) untuk melatih _muscle memory_ sintaks kode nyata.
+   - **Gameplay**: Mendukung berbagai bahasa pemrograman (JavaScript, Python, C++, SQL, HTML/CSS) dengan metrik **WPM (Words Per Minute)** dan akurasi _real-time_, mode _Sprint_ (30s/60s), serta mode _Survival_.
 
-1. Left Sidebar - Career Track & Player Stats (22% width):
-   - XP Task Pane blue-collapsible card style.
-   - Player Badge Card: Pixel adventurer icon, "Developer: WILDAN", "Level: Junior Architect", "Total XP: 2,450 XP", "Stars: ⭐ 7 / 12".
-   - Career Track Selector: Active radio button "(•) Frontend Web Navigator" with sub-options "( ) Backend Engineer", "( ) DevOps Master".
-   - Action Button: An XP button with lightbulb icon: "[ 💡 Open Dev Handbook ]".
-2. Center Main Canvas - Interactive Metro/RPG Skill-Tree Graph (53% width):
-   - White container with 3D inset border displaying a branching subway-style / RPG skill-tree with colorful connected rail tracks:
-     - Node 1 (Start): "🌐 Internet & HTTP" | Status: Green circle with checkmark "[✓ MASTERED - 3 Stars]".
-     - Branching Track: Rail splits into two directions.
-     - Node 2 (Upper branch): "🐙 Git & Version Control" | Status: Active glowing orange pulsing border "[▶ CURRENT MISSION - Tap to play]".
-     - Node 3 (Lower branch): "🎨 CSS Flexbox Warehouse" | Status: Gray padlock "[🔒 LOCKED - Finish Git first]".
-     - Final Node (Boss Stage): "🚀 Master Deploy (Crack The Egg)" | Status: Golden Egg graphic with metallic lock "[🔒 FINAL BOSS]".
-   - Visual detail: A cute pixel retro train / avatar on the track sitting at Node 2.
-3. Right Panel - Active Micro-Puzzle Challenge Simulator (25% width):
-   - Context: Displays the interactive 20-second challenge for the currently selected Node 2 ("Git & Version Control").
-   - Challenge Title: "Mission #02: Git Flow Pipeline".
-   - Objective Callout: "Arrange the 3 terminal command cards into the correct order to push your code from laptop to GitHub cloud!"
-   - Interactive Drag-and-Drop Area:
-     - 3 Drop zones: "[ 1. Staging Area ]" -> "[ 2. Local Commit ]" -> "[ 3. Remote Cloud ]"
-     - Draggable command cards below: "[ git push origin main ]", "[ git add . ]", "[ git commit -m ]".
-     - Live Feedback Indicator: A small progress bar showing "[ 1 / 3 Cards Placed ]".
-   - Timer & Action: Live timer "[ 00:24 ]", Green XP action button "[ 🚀 Verify Pipeline ]", and button "[ ? Hint (-50 XP) ]".
-     Bottom Status Bar:
+3. **`RoadmapQuest.exe` — Peta Karier & Skill-Tree Interaktif** _(by Wldnz)_
+   - **Konsep**: Mengatasi masalah _information overload_ pada peta belajar statis (seperti _roadmap.sh_) dengan mengubahnya menjadi peta stasiun RPG interaktif.
+   - **Gameplay**: Setiap _node_ pembelajaran (Internet/HTTP, Git Flow, CSS Flexbox, hingga Deployment) dikemas menjadi _micro-puzzle_ visual berdurasi 15–30 detik (seperti _drag-and-drop_ urutan perintah `git add` $\rightarrow$ `git commit` $\rightarrow$ `git push`).
 
-- Classic XP etched status bar: "Track: Frontend Explorer | Connected to GitHub API (Simulated) | 4 Nodes Total | WiraXP OS".
+4. **`LogicLab.exe` — Simulator Gerbang Logika & Sirkuit Biner** _(by Wldnz)_
+   - **Konsep**: Papan sirkuit virtual (_breadboard_) ala Logisim untuk mempelajari arsitektur komputer dasar secara visual.
+   - **Gameplay**: Pengguna menghubungkan sakelar biner (`0`/`1`) ke gerbang logika (`AND`, `OR`, `NOT`, `XOR`, `NAND`, `NOR`, `XNOR`) menggunakan kabel SVG interaktif (menyala hijau neon saat berarus `1`, abu-abu saat `0`) untuk membuka brankas rahasia (_Puzzle Mode_) atau bereksperimen bebas (_Sandbox Mode_).
 
-Tinggal salin teks di atas ke Figma AI, maka kamu akan langsung mendapatkan 1 layar utuh yang menampilkan:
+5. **`RegexDetective.exe` — Investigasi Forensik Pattern Matching** _(by Wldnz)_
+   - **Konsep**: Mengubah materi _Regular Expression_ yang sering ditakuti pemula menjadi permainan detektif siber yang selaras dengan tema _"Crack The EGG"_.
+   - **Gameplay**: Pemain menganalisis berkas log server untuk menemukan kode telur rahasia, email tersangka, hingga alamat IP hacker. Setiap karakter RegEx yang diketik langsung menyorot (_live highlight_) teks yang cocok secara instan, dilengkapi _Cheat-Sheet_ balok yang bisa diklik oleh pemula.
 
-Peta cabang stasiun (Skill-Tree) di tengah.
-Profil developer & pilihan karier di kiri.
-Mini-game interaktif (Git drag-and-drop puzzle) di panel kanan!
-well disini kami sudah hampir tahap finishing - tinggal melakukan testing saja... dan yapp sudah siap untuk di deploy hari ini - (deadline)
+6. **`WiraTunes.exe`, `Scoreboard.exe`, & Utilitas Pendukung**
+   - **`WiraTunes.exe`**: Pemutar audio latar (_lofi/ambience_) bergaya retro menggunakan _YouTube Iframe Player API_ resmi sebagai teman belajar.
+   - **`Scoreboard.exe`**: Papan peringkat _arcade_ global untuk membandingkan skor antar pemain di setiap game.
+   - **`Notepad.exe`**: Editor teks multi-jendela dengan fitur _Word Wrap_, stempel waktu (`F5`), dan ekspor dokumen `.txt`.
 
-Disini anda bisa melihatnya dsini
-"C:\Users\ade muliana\OneDrive\Documents\Competition\Crack The Egg - Horizon"
+---
 
-Dan yaap overall sudah siap!
+## 4. Tech Stack & Arsitektur Perangkat Lunak
 
-Mantap, Wil! Selamat untuk kamu dan Radit yang sudah berhasil menuntaskan WiraXP tepat di hari deadline! 🚀🎉
+WiraXP dibangun menggunakan tumpukan teknologi modern yang ringan, cepat, dan terstruktur:
 
-Semua persiapan dari perencanaan, desain UI/UX Windows XP, hingga implementasi aplikasi dan integrasi sudah beres. Semoga proses deployment ke Vercel dan pengumpulan hari ini berjalan lancar tanpa kendala, dan semoga WiraXP bisa lolos ke babak 15 besar hingga meraih juara di Crack The EGG - Horizon 2026!
+| Lapisan                | Teknologi                                                  | Keterangan                                                                                                                                                                               |
+| :--------------------- | :--------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Framework Utama**    | **SvelteKit** (`^3.2.0`) + **Svelte 5** (`^5.57.3`)        | Menggunakan **Runes Mode** secara ketat (`$state`, `$derived`, `$effect`, `$props`, `{#snippet}`). SSR dinonaktifkan (`ssr = false`) pada rute utama untuk simulasi _client-side_ murni. |
+| **Bahasa**             | **TypeScript** (`^6.0.3`)                                  | Konfigurasi `strict: true` di seluruh lapisan aplikasi dan _game engine_.                                                                                                                |
+| **Styling**            | **Tailwind CSS v4** (`@tailwindcss/vite`)                  | Dipadukan dengan kelas utilitas kustom tema _Windows XP Luna_ di `src/app.css`.                                                                                                          |
+| **Database & Backend** | **Supabase** (PostgreSQL) & **Express.js / Server Routes** | Menyimpan dan memvalidasi skor _leaderboard_ secara aman di sisi server.                                                                                                                 |
+| **Testing & Kualitas** | **Vitest** (`^5.1.0`) & **Playwright** (`^1.65.1`)         | _Unit test_ untuk _pure logic engine_ (tanpa DOM) dan _End-to-End (E2E) test_ untuk interaksi UI desktop.                                                                                |
+| **Ikon & Audio**       | **Bootstrap Icons** (lokal SVG) & **Web Audio API**        | ~2.000+ SVG lokal dirender via CSS `mask-image`; efek suara retro dibangkitkan secara prosedural.                                                                                        |
+| **Deployment**         | **Vercel**                                                 | Hosting produksi otomatis dengan performa tinggi.                                                                                                                                        |
 
-Sukses terus untuk presentasi dan lombanya! 🏆✨
+---
 
-buatkan readme.mdnya dong, disini readme yang saya lampirkan baru sedikit banget infornya bisa anda tambahkan sampai panjang lebar banget..?
+## 5. Cara Penggunaan & Instalasi Lokal (Installation & Usage)
 
-Tambahkan juga untuk authornya dan beberapa tools AI? (perlu atau tidak?) dan lain lainnya sesuai dengan ketentuan lomba crack the egg horizon juga, dan disini tolong banget jelasin lebih detail lagi
+### Prasyarat Sistem
 
-README.md versi lengkap dan mendalam sudah saya buatkan dan simpan di:
-📄 README_FINAL.md
+- **Node.js** versi `20.0` atau lebih baru
+- **npm** / **pnpm** / **yarn**
+- Browser modern (Chrome, Edge, Firefox)
 
-Apa Saja yang Sudah Ditambahkan & Diperbaiki?
-Latar Belakang & Tujuan yang Lebih Kuat: Menjelaskan secara jelas masalah barrier to entry bagi pemula dan bagaimana pendekatan Immersive Gamification di WiraXP menjawab Sub-tema 2.
-Penjelasan Lengkap Seluruh Aplikasi: Merinci ke-5 game utama (ConveyorAI, CodeTyper, RoadmapQuest, LogicLab, RegexDetective) beserta WiraTunes.exe, Scoreboard.exe, dan Notepad.exe.
-Bagian Author & Pembagian Peran: Menuliskan nama lengkap Wildan Izhar Al Haqq (Wldnz) dan Radit (Pefiye) beserta pembagian modulnya (plus memperbaiki link GitHub Pefiye yang sebelumnya sempat terbungkus link Google Search).
-Transparansi Penggunaan AI & Kepatuhan Lomba (Penting!):
-Menjelaskan secara tegas bahwa WiraXP tidak menggunakan pre-trained LLM API sebagai fitur utama (sesuai aturan Q&A panitia).
-Menuliskan pertanggungjawaban penggunaan AI tools (Figma AI & asisten koding) secara jujur dan profesional.
-Mencantumkan kepatuhan hak cipta eksternal (YouTube Embed API untuk WiraTunes.exe).
+### Langkah Menjalankan di Lokal
 
-Tinggal copy-paste isi README_FINAL.md ke README.md di repositori GitHub kalian, Wil. Gas deploy dan submit! 🚀🏆
+1. **Kloning Repositori**
 
-npm run check # Sinkronisasi SvelteKit & pengecekan tipe TypeScript
-npm run test:unit # Menjalankan Vitest unit test pada logic engine
-npm run test:e2e # Menjalankan Playwright E2E test pada browser
+   ```bash
+   git clone https://github.com/Pefiye/WiraXP.git
+   cd WiraXP
+   ```
 
-````
+2. **Instal Dependensi**
+
+   ```bash
+   npm install
+   ```
+
+3. **Jalankan Server Pengembangan (Development)**
+
+   ```bash
+   npm run dev
+   ```
+
+   Buka browser dan akses `http://localhost:5173`.
+
+4. **Pengujian & Validasi Kode**
+
+   ```bash
+   npm run check        # Sinkronisasi SvelteKit & pengecekan tipe TypeScript
+   npm run test:unit    # Menjalankan Vitest unit test pada logic engine
+   npm run test:e2e     # Menjalankan Playwright E2E test pada browser
+   ```
+
 5. **Build Produksi**
-```bash
-npm run build
-npm run preview
-````
+   ```bash
+   npm run build
+   npm run preview
+   ```
 
 ---
 
@@ -175,6 +142,7 @@ Proyek **WiraXP** dirancang dan dikembangkan secara kolaboratif oleh:
 - **Wildan Izhar Al Haqq (`Wldnz`)**  
   _Peran_: Perancangan UI/UX (_Figma_), arsitektur & implementasi modul **RoadmapQuest.exe**, **LogicLab.exe**, **RegexDetective.exe**, **WiraTunes.exe**, serta infrastruktur **Scoreboard**.  
   🔗 [GitHub](https://github.com/wldnz) | 🌐 [Website](https://wldnz.xyz)
+
 - **Radit (`Pefiye`)**  
   _Peran_: Arsitektur **Core Desktop Shell**, **Window Manager**, sistem persistensi (`wiraSave`), pengujian E2E, serta implementasi modul **ConveyorAI.exe** dan **CodeTyper.exe**.  
   🔗 [GitHub](https://github.com/pefiye) | 🌐 [Website](https://pefiye.net)
