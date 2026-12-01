@@ -26,9 +26,11 @@
     Boolean(wiraSave.getPreference("showWelcomeOnStartup", false)),
   );
 
-  const prefValue = $derived(wiraSave.getPreference<boolean>('wireframeTestPref', false));
+  const prefValue = $derived(
+    wiraSave.getPreference<boolean>("wireframeTestPref", false),
+  );
   function togglePref() {
-    wiraSave.setPreference('wireframeTestPref', !prefValue);
+    wiraSave.setPreference("wireframeTestPref", !prefValue);
   }
 
   // Layout mode untuk Programs: 'grid' (2-3 kolom) atau 'list' (1 kolom vertikal)
@@ -67,7 +69,9 @@
     // Cek limit harian (1x dalam 24 jam)
     const recent24h = validWeek.filter((ts) => now - ts < ONE_DAY_MS);
     if (recent24h.length >= 1) {
-      const waitHours = Math.ceil((ONE_DAY_MS - (now - recent24h[0])) / (60 * 60 * 1000));
+      const waitHours = Math.ceil(
+        (ONE_DAY_MS - (now - recent24h[0])) / (60 * 60 * 1000),
+      );
       return {
         isLocked: true,
         reason: localeStore.t.welcome.cooldownDaily(waitHours),
@@ -77,7 +81,9 @@
     // Cek limit mingguan (maks 3x seminggu)
     if (validWeek.length >= 3) {
       const oldestWeek = Math.min(...validWeek);
-      const waitDays = Math.ceil((ONE_WEEK_MS - (now - oldestWeek)) / (24 * 60 * 60 * 1000));
+      const waitDays = Math.ceil(
+        (ONE_WEEK_MS - (now - oldestWeek)) / (24 * 60 * 60 * 1000),
+      );
       return {
         isLocked: true,
         reason: localeStore.t.welcome.cooldownWeekly(waitDays),
@@ -336,7 +342,9 @@
   >
     <div class="flex flex-col gap-0.5 z-10 min-w-0">
       <div class="flex items-center gap-x-2 gap-y-1 flex-wrap">
-        <span class="text-base @md:text-lg font-bold tracking-tight drop-shadow-sm">
+        <span
+          class="text-base @md:text-lg font-bold tracking-tight drop-shadow-sm"
+        >
           Welcome to Wira<span class="text-[#ff9933] italic">XP</span>
         </span>
         <span
@@ -456,7 +464,9 @@
                 </div>
               </div>
 
-              <div class="pt-2.5 mt-2 border-t border-[#F0EFEA] flex justify-end">
+              <div
+                class="pt-2.5 mt-2 border-t border-[#F0EFEA] flex justify-end"
+              >
                 {#if feature.actionTab}
                   <button
                     type="button"
@@ -486,7 +496,10 @@
           class="flex flex-wrap items-center justify-between gap-2 p-3 rounded bg-[#FFFBEA] border border-[#F2DE8B] shadow-2xs"
         >
           <div class="flex items-center gap-2">
-            <XpIcon name="lightning-charge-fill" class="w-4 h-4 text-amber-600" />
+            <XpIcon
+              name="lightning-charge-fill"
+              class="w-4 h-4 text-amber-600"
+            />
             <span class="text-xs text-amber-950 font-bold">
               {localeStore.t.welcome.quickStartPrompt}
             </span>
@@ -535,7 +548,9 @@
                   : 'text-neutral-700 hover:bg-white/50'}"
               >
                 <XpIcon name="grid-fill" class="w-3 h-3" />
-                <span class="hidden @sm:inline">{localeStore.t.welcome.grid}</span>
+                <span class="hidden @sm:inline"
+                  >{localeStore.t.welcome.grid}</span
+                >
               </button>
               <button
                 type="button"
@@ -547,7 +562,9 @@
                   : 'text-neutral-700 hover:bg-white/50'}"
               >
                 <XpIcon name="list-ul" class="w-3.5 h-3.5" />
-                <span class="hidden @sm:inline">{localeStore.t.welcome.list}</span>
+                <span class="hidden @sm:inline"
+                  >{localeStore.t.welcome.list}</span
+                >
               </button>
             </div>
           </div>
@@ -630,7 +647,8 @@
               Version 2026 (Build 2600.xpsp_client)
             </span>
             <span class="text-[#0055EA] font-semibold text-[11px]">
-              {localeStore.t.welcome.registeredTo} {getPlayerName()}
+              {localeStore.t.welcome.registeredTo}
+              {getPlayerName()}
             </span>
           </div>
         </div>
@@ -638,22 +656,31 @@
         <div
           class="grid grid-cols-1 @sm:grid-cols-[auto_1fr] gap-x-4 gap-y-1 @sm:gap-y-2.5 p-3 @md:p-3.5 rounded bg-white break-words border border-[#D4D0C8] shadow-2xs"
         >
-          <div class="text-neutral-500">{localeStore.t.welcome.shellEngine}</div>
+          <div class="text-neutral-500">
+            {localeStore.t.welcome.shellEngine}
+          </div>
           <div class="font-medium text-neutral-900">
             SvelteKit 3 + Svelte 5 Runes
           </div>
 
-          <div class="text-neutral-500">{localeStore.t.welcome.displayTheme}</div>
+          <div class="text-neutral-500">
+            {localeStore.t.welcome.displayTheme}
+          </div>
           <div class="font-medium text-neutral-900">Windows XP Luna (Blue)</div>
 
-          <div class="text-neutral-500">{localeStore.t.welcome.storageBackend}</div>
+          <div class="text-neutral-500">
+            {localeStore.t.welcome.storageBackend}
+          </div>
           <div class="font-medium text-neutral-900">
             LocalStorage (`wira_one_save`) + Cloud Storage
           </div>
 
-          <div class="text-neutral-500">{localeStore.t.welcome.openWindows}</div>
+          <div class="text-neutral-500">
+            {localeStore.t.welcome.openWindows}
+          </div>
           <div class="font-medium text-neutral-900">
-            {windowManager.windows.length} {localeStore.t.welcome.active}
+            {windowManager.windows.length}
+            {localeStore.t.welcome.active}
           </div>
         </div>
 
@@ -693,7 +720,9 @@
             type="button"
             onclick={openFeedbackModal}
             disabled={feedbackCooldown.isLocked}
-            title={feedbackCooldown.isLocked ? feedbackCooldown.reason : localeStore.t.welcome.feedbackBtn}
+            title={feedbackCooldown.isLocked
+              ? feedbackCooldown.reason
+              : localeStore.t.welcome.feedbackBtn}
             class="xp-btn px-2.5 py-1 text-[11px] font-bold text-[#0053EE] cursor-pointer flex items-center gap-1.5 shadow-2xs disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <XpIcon name="chat-left-dots-fill" class="w-3 h-3" />
@@ -706,7 +735,10 @@
           <div
             class="px-2.5 py-2 bg-amber-50 border border-amber-300 text-amber-900 rounded text-[11px] flex items-center gap-2"
           >
-            <XpIcon name="clock-history" class="w-4 h-4 text-amber-600 shrink-0" />
+            <XpIcon
+              name="clock-history"
+              class="w-4 h-4 text-amber-600 shrink-0"
+            />
             <span>{feedbackCooldown.reason}</span>
           </div>
         {/if}
@@ -720,7 +752,7 @@
           >
             <XpIcon name="person-workspace" class="w-7 h-7 text-[#0053EE]" />
             <img
-              src="/images/credits/wldnz.jpg"
+              src="/images/credits/wldnz.webp"
               alt="Wldnz"
               class="absolute inset-0 w-full h-full object-cover"
               onerror={(e) => {
@@ -946,7 +978,9 @@
             : 'bg-red-100 border-2 border-red-500 text-red-600'}"
         >
           <XpIcon
-            name={feedbackPopout.success ? "check-circle-fill" : "exclamation-triangle-fill"}
+            name={feedbackPopout.success
+              ? "check-circle-fill"
+              : "exclamation-triangle-fill"}
             class="w-6 h-6"
           />
         </div>
