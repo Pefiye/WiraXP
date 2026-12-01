@@ -126,6 +126,8 @@
 
 		if (didDrag) {
 			onMove(app.appId, finalX, finalY);
+		} else if (e.type === 'pointerup' && (e.pointerType === 'touch' || workspaceBounds.width < 768)) {
+			onLaunch(app);
 		}
 	}
 

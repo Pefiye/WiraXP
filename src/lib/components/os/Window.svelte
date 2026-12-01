@@ -4,6 +4,7 @@
 	import XpIcon from '$lib/components/os/XpIcon.svelte';
 	import { animationStore } from '$lib/stores/animation.svelte';
 	import { localeStore } from '$lib/stores/locale.svelte';
+	import { windowManager } from '$lib/stores/windowManager.svelte';
 	import type { WindowInstance } from '$lib/types/os';
 
 	interface Props {
@@ -69,9 +70,12 @@
 	let startWinX = 0;
 	let startWinY = 0;
 
+	const isMobile = $derived(windowManager.workspaceBounds.width < 768);
+	const isFull = $derived(windowState.isMaximized || isMobile);
+
 	function handleTitleBarPointerDown(e: PointerEvent) {
 		if (e.button !== 0) return;
-		if (windowState.isMaximized) return;
+		if (isFull) return;
 		if ((e.target as HTMLElement | null)?.closest('button')) return;
 
 		isDragging = true;
@@ -114,7 +118,7 @@
 <div
 	role="dialog"
 	aria-label={windowState.title}
-	aria-hidden={windowState.isMinimized}
+	inert={windowState.isMinimized}
 	data-testid="window-{windowState.id}"
 	data-app-id={windowState.appId}
 	data-focused={isFocused}
@@ -126,10 +130,10 @@
 		: 'border-[#7B98E0] shadow-[inset_0_0_0_2px_#7B98E0,2px_4px_12px_rgba(0,0,0,0.3)]'} {animationClasses}"
 	class:hidden={windowState.isMinimized}
 	style:z-index={windowState.zIndex}
-	style:left={windowState.isMaximized ? '0px' : `${windowState.x}px`}
-	style:top={windowState.isMaximized ? '0px' : `${windowState.y}px`}
-	style:width={windowState.isMaximized ? '100%' : `${windowState.width}px`}
-	style:height={windowState.isMaximized ? '100%' : `${windowState.height}px`}
+	style:left={isFull ? '0px' : `${windowState.x}px`}
+	style:top={isFull ? '0px' : `${windowState.y}px`}
+	style:width={isFull ? '100%' : `${windowState.width}px`}
+	style:height={isFull ? '100%' : `${windowState.height}px`}
 	onpointerdowncapture={() => onFocus(windowState.id)}
 	oncontextmenu={(e) => {
 		e.preventDefault();
@@ -174,21 +178,26 @@
 				data-testid="window-minimize-{windowState.id}"
 				class="w-[21px] h-[21px] rounded-[3px] xp-caption-btn text-white flex items-center justify-center cursor-pointer"
 				onpointerdown={(e) => e.stopPropagation()}
-				onclick={() => onMinimize(windowState.id)}
+				onclick={(e) => {
+					(e.currentTarget as HTMLButtonElement).blur();
+					onMinimize(windowState.id);
+				}}
 			>
 				<XpIcon name="dash-lg" class="w-3 h-3" />
 			</button>
 
-			<button
-				type="button"
-				aria-label={windowState.isMaximized ? 'Restore' : 'Maximize'}
-				data-testid="window-maximize-{windowState.id}"
-				class="w-[21px] h-[21px] rounded-[3px] xp-caption-btn text-white flex items-center justify-center cursor-pointer"
-				onpointerdown={(e) => e.stopPropagation()}
-				onclick={() => onToggleMaximize(windowState.id)}
-			>
-				<XpIcon name={windowState.isMaximized ? 'copy' : 'square'} class="w-2.5 h-2.5" />
-			</button>
+			{#if !isMobile}
+				<button
+					type="button"
+					aria-label={windowState.isMaximized ? 'Restore' : 'Maximize'}
+					data-testid="window-maximize-{windowState.id}"
+					class="w-[21px] h-[21px] rounded-[3px] xp-caption-btn text-white flex items-center justify-center cursor-pointer"
+					onpointerdown={(e) => e.stopPropagation()}
+					onclick={() => onToggleMaximize(windowState.id)}
+				>
+					<XpIcon name={windowState.isMaximized ? 'copy' : 'square'} class="w-2.5 h-2.5" />
+				</button>
+			{/if}
 
 			<button
 				type="button"

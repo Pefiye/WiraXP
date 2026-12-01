@@ -284,7 +284,7 @@
     >
       <!-- KOLOM KIRI: PLAYER BADGE & CAREER TRACKS -->
       <div
-        class="w-full md:w-[220px] shrink-0 bg-gradient-to-b from-[#98B4E8] to-[#7C9CE0] border border-[#4A6FB5] p-2.5 flex flex-col gap-2.5 overflow-y-auto select-none"
+        class="hidden md:flex w-full md:w-[220px] shrink-0 bg-gradient-to-b from-[#98B4E8] to-[#7C9CE0] border border-[#4A6FB5] p-2.5 flex-col gap-2.5 overflow-y-auto select-none"
       >
         <div class="bg-[#EBF1FC] border border-white shadow-2xs">
           <div

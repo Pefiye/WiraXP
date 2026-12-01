@@ -70,15 +70,29 @@
     );
     onOpenStation(target.id);
   }
+  let showMobileProfile = $state(false);
 </script>
 
 <div
-  class="flex flex-col md:flex-row h-full bg-[#ECE9D8] p-2 gap-2 overflow-hidden select-none"
+  class="flex flex-col md:flex-row h-full bg-[#ECE9D8] p-2 gap-2 overflow-y-auto md:overflow-hidden select-none"
   data-testid="track-archive-view"
 >
+  <!-- Mobile Profile Toggle Bar -->
+  <button
+    type="button"
+    onclick={() => (showMobileProfile = !showMobileProfile)}
+    class="flex md:hidden items-center justify-between w-full bg-gradient-to-r from-[#5D87D6] to-[#8FB0EC] border border-[#4A6FB5] px-2.5 py-1.5 text-[11px] font-bold text-[#0B2358] shrink-0 cursor-pointer"
+  >
+    <span class="inline-flex items-center gap-1.5">
+      <XpIcon name="person-fill" class="w-3.5 h-3.5" />
+      {localeStore.t.roadmapQuest.explorerProfile} • {totalXp} XP
+    </span>
+    <span>{showMobileProfile ? '▲ Hide Profile' : '▼ Profile & Filter'}</span>
+  </button>
+
   <!-- KOLOM KIRI: Profil Explorer & Filter (Gaya Windows XP Explorer) -->
   <div
-    class="w-full md:w-[255px] shrink-0 bg-gradient-to-b from-[#98B4E8] to-[#7C9CE0] border border-[#4A6FB5] p-2.5 flex flex-col gap-2.5 overflow-y-auto"
+    class="{showMobileProfile ? 'flex' : 'hidden'} md:flex w-full md:w-[255px] shrink-0 bg-gradient-to-b from-[#98B4E8] to-[#7C9CE0] border border-[#4A6FB5] p-2.5 flex-col gap-2.5 md:overflow-y-auto"
   >
     <!-- Kartu Profil Adventurer -->
     <div class="bg-[#EBF1FC] border border-white shadow-2xs">

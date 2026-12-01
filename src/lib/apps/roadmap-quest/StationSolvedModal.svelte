@@ -97,7 +97,7 @@
     </div>
 
     <div
-      class="relative z-10 w-full max-w-[440px] bg-[#ECE9D8] border-2 border-[#0055EA] shadow-2xl text-black"
+      class="relative z-10 w-full max-w-[440px] max-h-[90vh] overflow-y-auto bg-[#ECE9D8] border-2 border-[#0055EA] shadow-2xl text-black"
     >
       <!-- Title Bar XP -->
       <div
@@ -206,11 +206,11 @@
         </div>
 
         <!-- Tombol Navigasi -->
-        <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+        <div class="grid grid-cols-1 sm:flex sm:flex-wrap sm:items-center sm:justify-center gap-2 pt-1">
           <button
             type="button"
             onclick={onBackToArchive}
-            class="px-3 py-1.5 text-xs font-bold bg-[#ECE9D8] hover:bg-gray-200 border-2 border-white border-b-gray-500 border-r-gray-500 cursor-pointer"
+            class="w-full sm:w-auto px-3 py-1.5 text-xs font-bold bg-[#ECE9D8] hover:bg-gray-200 border-2 border-white border-b-gray-500 border-r-gray-500 cursor-pointer flex items-center justify-center gap-1"
           >
             <XpIcon name="folder-fill" class="w-3 h-3" /> {localeStore.t.roadmapQuest.backToArchive}
           </button>
@@ -218,7 +218,7 @@
           <button
             type="button"
             onclick={onClose}
-            class="px-3 py-1.5 text-xs font-bold bg-[#ECE9D8] hover:bg-gray-200 border-2 border-white border-b-gray-500 border-r-gray-500 cursor-pointer"
+            class="w-full sm:w-auto px-3 py-1.5 text-xs font-bold bg-[#ECE9D8] hover:bg-gray-200 border-2 border-white border-b-gray-500 border-r-gray-500 cursor-pointer flex items-center justify-center gap-1"
           >
             <XpIcon name="map" class="w-3 h-3" /> {localeStore.t.roadmapQuest.viewMap}
           </button>
@@ -228,7 +228,7 @@
               type="button"
               data-testid="next-station-btn"
               onclick={onNextStation}
-              class="px-4 py-1.5 text-xs font-bold bg-[#2E7D32] hover:bg-[#256628] text-white border-2 border-green-200 border-b-green-950 border-r-green-950 cursor-pointer"
+              class="w-full sm:w-auto px-4 py-1.5 text-xs font-bold bg-[#2E7D32] hover:bg-[#256628] text-white border-2 border-green-200 border-b-green-950 border-r-green-950 cursor-pointer flex items-center justify-center gap-1"
             >
               {localeStore.t.roadmapQuest.nextStation(station.order + 1)} <XpIcon name="arrow-right" class="w-3 h-3" />
             </button>

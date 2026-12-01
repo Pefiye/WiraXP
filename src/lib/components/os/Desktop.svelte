@@ -22,6 +22,10 @@
 	let { onCloseStartMenu }: Props = $props();
 
 	let desktopEl: HTMLDivElement | undefined = $state();
+	let mobileNoticeDismissed = $state(false);
+	const isMobileViewport = $derived(
+		windowManager.workspaceBounds.width > 0 && windowManager.workspaceBounds.width < 768
+	);
 	let selectedIconId = $state<string | null>(null);
 	let contextMenu = $state<{ x: number; y: number } | null>(null);
 
@@ -181,6 +185,25 @@
 	onpointerdown={handleWorkspacePointerDown}
 	oncontextmenu={handleWorkspaceContextMenu}
 >
+	{#if isMobileViewport && !mobileNoticeDismissed}
+		<div
+			class="absolute top-2 left-2 right-2 z-[5] flex items-center justify-between gap-2 rounded border border-[#003C74] bg-[#FFFFE1]/95 px-2.5 py-1.5 text-[11px] text-[#003C74] shadow-md"
+		>
+			<span>
+				{localeStore.current === 'id'
+					? 'Mode layar kecil aktif. Untuk pengalaman terbaik, gunakan layar tablet atau desktop.'
+					: 'Small-screen mode active. For the best experience, use a tablet or desktop screen.'}
+			</span>
+			<button
+				type="button"
+				onclick={() => (mobileNoticeDismissed = true)}
+				class="shrink-0 rounded px-1.5 py-0.5 font-bold hover:bg-[#003C74]/10 cursor-pointer"
+				aria-label="Dismiss"
+			>
+				×
+			</button>
+		</div>
+	{/if}
 	{#each desktopApps as app (app.appId)}
 		{@const pos = wiraSave.iconPositions[app.appId] ??
 			defaultPositions[app.appId] ?? { x: 16, y: 16 }}

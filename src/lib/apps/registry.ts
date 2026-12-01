@@ -21,20 +21,6 @@ import WiraTunesApp from './wira-tunes/WiraTunesApp.svelte';
 
 const SEEDED_APPS: AppDefinition[] = [
 	{
-		appId: 'test-window',
-		title: 'Test Window',
-		desktopLabel: 'TestWindow.exe',
-		iconText: 'TST',
-		iconName: 'window-stack',
-		component: EmptyApp,
-		defaultWidth: 420,
-		defaultHeight: 280,
-		singleton: false,
-		defaultProps: {
-			description: 'Multi-instance wireframe window without menu or status bars.'
-		}
-	},
-	{
 		appId: 'notepad',
 		title: 'Untitled - Notepad',
 		titleKey: 'notepad',
