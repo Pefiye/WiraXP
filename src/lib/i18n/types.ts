@@ -13,6 +13,8 @@ export interface TranslationSchema {
 		interactiveDesktop: string;
 		clickToLogOn: string;
 		typeUsername: string;
+		shutdownMessage: string;
+		bootRestartBtn: string;
 		contextMenu: {
 			refresh: string;
 			newEmptyWindow: string;
@@ -64,6 +66,8 @@ export interface TranslationSchema {
 		appsTab: string;
 		specsTab: string;
 		creditsTab: string;
+		wldnzQuote: string;
+		pefiyeQuote: string;
 		showOnStartup: string;
 		feedbackBtn: string;
 		feedbackModalTitle: string;
@@ -426,6 +430,9 @@ export interface TranslationSchema {
 		modeTotalBest: string;
 		modeArcadeRun: string;
 		showingTopRecords: (count: number) => string;
+		rankChampion: string;
+		rankRunnerUp: string;
+		rankContender: string;
 	};
 	roadmapQuest: {
 		playerBadge: string;
@@ -434,6 +441,9 @@ export interface TranslationSchema {
 		totalXp: string;
 		stars: string;
 		explorerProfile: string;
+		hideProfile: string;
+		showProfileFilter: string;
+		noMatchingStations: (query: string) => string;
 		nodesCleared: string;
 		searchPlaceholder: string;
 		searchLabel: string;

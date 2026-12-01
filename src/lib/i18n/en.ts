@@ -13,6 +13,8 @@ export const en: TranslationSchema = {
 		interactiveDesktop: 'Interactive Desktop Simulation',
 		clickToLogOn: 'Click to log on',
 		typeUsername: 'Type your username',
+		shutdownMessage: 'It is now safe to turn off Wira One.',
+		bootRestartBtn: 'Boot / Restart System',
 		contextMenu: {
 			refresh: 'Refresh',
 			newEmptyWindow: 'New Empty Window',
@@ -64,6 +66,8 @@ export const en: TranslationSchema = {
 		appsTab: 'Apps',
 		specsTab: 'Specs',
 		creditsTab: 'Credits',
+		wldnzQuote: 'To all freshmen, students, and anyone just starting to learn computer science—hopefully WiraXP helps you grasp the fundamentals of informatics. Thank you!',
+		pefiyeQuote: 'The purpose of WiraXP is to help people get the general idea of what programming is with fun and interactive programs.',
 		showOnStartup: 'Show Welcome screen on startup',
 		feedbackBtn: 'Feedback & Suggestions',
 		feedbackModalTitle: 'Feedback & Suggestions',
@@ -660,7 +664,10 @@ export const en: TranslationSchema = {
 		modeLabel: 'Mode:',
 		modeTotalBest: 'Total Best Score per Player',
 		modeArcadeRun: 'Arcade Run (Duplicate Names Allowed)',
-		showingTopRecords: (count: number) => `Showing top ${count} records`
+		showingTopRecords: (count: number) => `Showing top ${count} records`,
+		rankChampion: 'RANK #1 CHAMPION',
+		rankRunnerUp: 'RANK #2 RUNNER-UP',
+		rankContender: 'RANK #3 CONTENDER'
 	},
 	roadmapQuest: {
 		playerBadge: 'Player Badge',
@@ -669,6 +676,9 @@ export const en: TranslationSchema = {
 		totalXp: 'Total XP:',
 		stars: 'Stars:',
 		explorerProfile: 'Explorer Profile',
+		hideProfile: 'Hide Profile',
+		showProfileFilter: 'Profile & Filter',
+		noMatchingStations: (query: string) => `No stations match "${query}".`,
 		nodesCleared: 'Nodes Cleared:',
 		searchPlaceholder: 'Search HTTP, Git, Flexbox, SQL...',
 		searchLabel: 'Search Station / Topic:',

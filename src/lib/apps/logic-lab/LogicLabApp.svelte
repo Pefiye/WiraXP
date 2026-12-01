@@ -3,6 +3,7 @@
   import XpIcon from "../../components/os/XpIcon.svelte";
   import { windowManager } from "../../stores/windowManager.svelte";
   import { wiraSave } from "../../stores/wiraSave.svelte";
+  import { localeStore } from "$lib/stores/locale.svelte";
   import { getPlayerName } from "$lib/utils/playerIdentity";
   import BreadboardCanvas from "./BreadboardCanvas.svelte";
   import ComponentToolbox from "./ComponentToolbox.svelte";
@@ -595,9 +596,9 @@
                   : 'bg-gray-300 text-gray-500 border-gray-400 cursor-not-allowed'}"
               >
                 {#if validation.isSolved}
-                  <span class="inline-flex items-center gap-1"><XpIcon name="check" size={10} /> Verify & Complete</span>
+                  <span class="inline-flex items-center gap-1"><XpIcon name="check" size={10} /> {localeStore.t.logicLab.verifyBtn}</span>
                 {:else}
-                  Vault Locked
+                  {localeStore.t.logicLab.lockedStatus}
                 {/if}
               </button>
             {/if}

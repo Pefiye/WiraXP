@@ -87,7 +87,7 @@
       <XpIcon name="person-fill" class="w-3.5 h-3.5" />
       {localeStore.t.roadmapQuest.explorerProfile}
     </span>
-    <span>{showMobileProfile ? '▲ Hide Profile' : '▼ Profile & Filter'}</span>
+    <span>{showMobileProfile ? `▲ ${localeStore.t.roadmapQuest.hideProfile}` : `▼ ${localeStore.t.roadmapQuest.showProfileFilter}`}</span>
   </button>
 
   <!-- KOLOM KIRI: Profil Explorer & Filter (Gaya Windows XP Explorer) -->
@@ -260,7 +260,7 @@
 
       {#if filteredStations.length === 0}
         <div class="py-10 text-center text-gray-500 text-xs italic">
-          Tidak ada stasiun yang cocok dengan filter "{searchQuery}".
+          {localeStore.t.roadmapQuest.noMatchingStations(searchQuery)}
         </div>
       {:else}
         <div class="grid grid-cols-1 gap-2.5">

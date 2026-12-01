@@ -46,6 +46,11 @@ function readServerEnv(key: string): string | undefined {
 
 function isRateLimited(ip: string): boolean {
 	const now = Date.now();
+	if (rateLimitMap.size > 500) {
+		for (const [key, entry] of rateLimitMap.entries()) {
+			if (now > entry.resetAt) rateLimitMap.delete(key);
+		}
+	}
 	const current = rateLimitMap.get(ip);
 	if (!current || now > current.resetAt) {
 		rateLimitMap.set(ip, { count: 1, resetAt: now + 60_000 });
@@ -53,6 +58,11 @@ function isRateLimited(ip: string): boolean {
 	}
 	current.count += 1;
 	return current.count > 25;
+}
+
+function toSafeInt(value: unknown, fallback = 0): number {
+	const num = Number(value);
+	return Number.isFinite(num) ? Math.max(0, Math.round(num)) : fallback;
 }
 
 function resolveAllowedOrigin(request: Request): string | null {
@@ -127,9 +137,10 @@ function normalizePayload(body: Record<string, unknown>): NormalizedSubmission |
 
 	if (appId === 'logic-lab') {
 		const caseId = String(body.experimentId ?? body.caseId ?? '1').trim().slice(0, 32);
-		const timeSeconds = Math.max(0, Math.round(Number(body.elapsedSeconds ?? body.timeSeconds ?? 0)));
-		const wireCount = Math.max(0, Math.round(Number(body.wireCount ?? rawMetrics.wireCount ?? 0)));
-		const score = Math.round(Number(body.clientCalculatedScore ?? body.score ?? 0));
+		const timeSeconds = toSafeInt(body.elapsedSeconds ?? body.timeSeconds ?? 0);
+		const wireCount = toSafeInt(body.wireCount ?? rawMetrics.wireCount ?? 0);
+		const rawScore = Number(body.clientCalculatedScore ?? body.score ?? 0);
+		const score = Number.isFinite(rawScore) ? Math.round(rawScore) : 0;
 
 		return {
 			player_name: playerName,
@@ -144,15 +155,13 @@ function normalizePayload(body: Record<string, unknown>): NormalizedSubmission |
 	const caseId = String(body.caseId ?? body.stationId ?? body.missionId ?? 'default')
 		.trim()
 		.slice(0, 32);
-	const timeSeconds = Math.max(
-		0,
-		Math.round(Number(body.timeSeconds ?? body.timeInSeconds ?? body.elapsedSeconds ?? 0))
-	);
-	let score = Math.round(Number(body.score ?? body.clientCalculatedScore ?? 0));
+	const timeSeconds = toSafeInt(body.timeSeconds ?? body.timeInSeconds ?? body.elapsedSeconds ?? 0);
+	const rawScore = Number(body.score ?? body.clientCalculatedScore ?? 0);
+	let score = Number.isFinite(rawScore) ? Math.round(rawScore) : 0;
 
 	if (score <= 0 && appId === 'regex-detective') {
 		const basePoints = 1000;
-		const hintsUsed = Math.max(0, Math.round(Number(body.hintsUsed ?? rawMetrics.hintsUsed ?? 0)));
+		const hintsUsed = toSafeInt(body.hintsUsed ?? rawMetrics.hintsUsed ?? 0);
 		score = Math.max(100, basePoints - timeSeconds * 2 - hintsUsed * 150);
 	}
 
@@ -212,13 +221,21 @@ export const GET: RequestHandler = async ({ url, request }) => {
 	}
 
 	const appId = (url.searchParams.get('appId') || 'all').trim();
-	const caseId = (url.searchParams.get('caseId') || 'all').trim();
+	const caseId = (url.searchParams.get('caseId') || 'all')
+		.trim()
+		.replace(/[^a-zA-Z0-9_-]/g, '')
+		.slice(0, 32);
 	const mode = (url.searchParams.get('mode') || 'aggregate').trim();
 	const search = (url.searchParams.get('search') || '')
 		.trim()
 		.toUpperCase()
 		.replace(/[^A-Z0-9_-]/g, '');
-	const limit = Math.min(100, Math.max(1, Number(url.searchParams.get('limit') || 50)));
+	const rawLimit = Number(url.searchParams.get('limit') || 50);
+	const limit = Number.isFinite(rawLimit) ? Math.min(100, Math.max(1, Math.floor(rawLimit))) : 50;
+
+	if (appId !== 'all' && !APP_RULES[appId]) {
+		return json({ ok: false, message: 'Invalid appId filter', entries: [] }, { status: 400, headers: corsHeaders });
+	}
 
 	try {
 		const params = new URLSearchParams();
@@ -242,8 +259,9 @@ export const GET: RequestHandler = async ({ url, request }) => {
 
 		if (!response.ok) {
 			const errorText = await response.text();
+			console.error('[scores GET] Supabase error:', response.status, errorText);
 			return json(
-				{ ok: false, message: errorText, entries: [] },
+				{ ok: false, message: 'Gagal mengambil data skor dari database.', entries: [] },
 				{ status: 502, headers: corsHeaders }
 			);
 		}
@@ -397,7 +415,8 @@ export const POST: RequestHandler = async (event) => {
 
 		if (!response.ok) {
 			const errorText = await response.text();
-			return json({ ok: false, message: errorText }, { status: 502, headers: corsHeaders });
+			console.error('[scores POST] Supabase error:', response.status, errorText);
+			return json({ ok: false, message: 'Gagal menyimpan skor ke database.' }, { status: 502, headers: corsHeaders });
 		}
 
 		const inserted = (await response.json()) as ScoreRow[];

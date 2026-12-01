@@ -485,6 +485,28 @@ export function evaluateRegex(
     };
   }
 
+  if (inputPattern.length > 160 || /\([^)]*[+*][^)]*\)[+*?]/.test(inputPattern)) {
+    return {
+      isValidRegex: false,
+      errorMessage:
+        inputPattern.length > 160
+          ? 'Pattern terlalu panjang (maksimal 160 karakter).'
+          : 'Nested quantifier terdeteksi (berisiko ReDoS / hang).',
+      matchedTexts: [],
+      matchCount: 0,
+      expectedCount,
+      hasFalseLeads: false,
+      isSolved: false,
+      formattedHtml: renderHighlightedDocument(
+        caseData.logText,
+        targetSpans,
+        [],
+        caseData.expectedMatches,
+        showTargetHints
+      )
+    };
+  }
+
   let regex: RegExp;
   try {
     regex = new RegExp(inputPattern, 'g');
@@ -524,6 +546,10 @@ export function evaluateRegex(
       end: start + matchText.length,
       text: matchText
     });
+
+    if (matchedTexts.length >= 500) {
+      break;
+    }
   }
 
   const formattedHtml = renderHighlightedDocument(
