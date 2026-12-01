@@ -9,7 +9,7 @@ export interface WiraTrack {
 export const DEFAULT_WIRA_TRACKS: WiraTrack[] = [
 	{
 		id: 'CFGLoQIhmow',
-		title: 'lofi hip hop mix 📚 beats to relax/study to (Part 1)',
+		title: 'lofi hip hop mix - beats to relax/study to (Part 1)',
 		isDefault: true
 	},
 	{
@@ -19,7 +19,7 @@ export const DEFAULT_WIRA_TRACKS: WiraTrack[] = [
 	},
 	{
 		id: 'dNuI6ViswoE',
-		title: '4 HOURS Japanese Chill Lofi 🎧 Quiet Session for Work & Study',
+		title: '4 HOURS Japanese Chill Lofi - Quiet Session for Work & Study',
 		isDefault: true
 	},
 	{
@@ -29,7 +29,7 @@ export const DEFAULT_WIRA_TRACKS: WiraTrack[] = [
 	},
 	{
 		id: 'HrhzIVMC5DM',
-		title: '🌧️ Cozy Farming Vibes: Relaxing Stardew Valley Music w/ farm sounds ambience 🌾',
+		title: 'Cozy Farming Vibes: Relaxing Stardew Valley Music w/ farm sounds ambience',
 		isDefault: true
 	},
 	{

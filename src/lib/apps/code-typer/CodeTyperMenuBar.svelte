@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { wiraSave } from '$lib/stores/wiraSave.svelte';
+	import { localeStore } from '$lib/stores/locale.svelte';
 	import { CODE_TYPER_STATS_KEY, createDefaultPersistedStats } from './codeTyperEngine';
 
 	interface Props {
@@ -42,7 +43,7 @@
 			? 'bg-[#316AC5] text-white'
 			: 'hover:bg-[#316AC5] hover:text-white'}"
 	>
-		Game
+		{localeStore.t.codeTyper.gameMenu}
 	</button>
 
 	{#if menuOpen}
@@ -67,12 +68,12 @@
 					data-testid="code-typer-reset-progress-btn"
 					class="w-full text-left px-3 py-1 text-xs text-neutral-900 hover:bg-[#316AC5] hover:text-white cursor-pointer"
 				>
-					Reset Progress...
+					{localeStore.t.codeTyper.resetProgress}
 				</button>
 			{:else}
 				<div class="px-2.5 py-1.5 flex flex-col gap-1.5 bg-[#FFFFE1] border-y border-[#ACA899]/50">
 					<span class="text-[11px] font-semibold text-neutral-900">
-						Reset all stats, XP &amp; leaderboard?
+						{localeStore.t.codeTyper.confirmResetTitle}
 					</span>
 					<div class="flex items-center gap-1.5">
 						<button
@@ -81,7 +82,7 @@
 							data-testid="code-typer-confirm-reset-btn"
 							class="xp-btn px-2 py-0.5 text-[11px] font-bold text-red-700 cursor-pointer"
 						>
-							Confirm
+							{localeStore.t.codeTyper.confirmBtn}
 						</button>
 						<button
 							type="button"
@@ -91,7 +92,7 @@
 							}}
 							class="xp-btn px-2 py-0.5 text-[11px] text-neutral-800 cursor-pointer"
 						>
-							Cancel
+							{localeStore.t.codeTyper.cancelBtn}
 						</button>
 					</div>
 				</div>

@@ -1,4 +1,5 @@
 import type { Component } from 'svelte';
+import type { TranslationSchema } from '$lib/i18n/types';
 
 export interface WindowBounds {
 	x: number;
@@ -26,6 +27,7 @@ export interface AppComponentProps {
 export interface AppDefinition {
 	appId: string;
 	title: string;
+	titleKey?: keyof TranslationSchema['apps'];
 	desktopLabel: string;
 	/** 2-4 char wireframe placeholder badge, e.g. 'TST', 'TXT', 'SYS' */
 	iconText: string;
@@ -48,6 +50,8 @@ export interface AppDefinition {
 }
 
 /** Serializable runtime window instance (never holds Component references) */
+export type WindowTransitionState = 'opening' | 'closing' | 'minimizing' | 'restoring' | null;
+
 export interface WindowInstance {
 	id: string;
 	appId: string;
@@ -60,6 +64,7 @@ export interface WindowInstance {
 	isMinimized: boolean;
 	isMaximized: boolean;
 	prevBounds: WindowBounds | null;
+	transitionState?: WindowTransitionState;
 }
 
 /** Extensible user customization bag (future XP themes, wallpaper, settings, etc.) */

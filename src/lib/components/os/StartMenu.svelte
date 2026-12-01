@@ -4,6 +4,9 @@
 	import { getPlayerName } from '$lib/utils/playerIdentity';
 	import { systemState } from '$lib/stores/systemState.svelte';
 	import { windowManager } from '$lib/stores/windowManager.svelte';
+	import { animationStore } from '$lib/stores/animation.svelte';
+	import { localeStore } from '$lib/stores/locale.svelte';
+	import { fly } from 'svelte/transition';
 
 	let menuEl: HTMLElement | undefined = $state();
 	const startMenuApps = $derived(getStartMenuApps());
@@ -39,6 +42,7 @@
 	bind:this={menuEl}
 	aria-label="Start Menu"
 	data-testid="start-menu"
+	transition:fly={{ y: 20, duration: animationStore.effectiveAnimationsEnabled ? 150 : 0, easing: (t) => 1 - Math.pow(1 - t, 3) }}
 	class="fixed bottom-10 left-0 w-[340px] bg-white border-2 border-[#0046D5] rounded-t-[8px] shadow-[4px_4px_16px_rgba(0,0,0,0.45)] z-[1100] flex flex-col text-xs select-none text-neutral-900 overflow-hidden"
 >
 	<div
@@ -74,7 +78,7 @@
 								<span class="font-mono text-[10px] font-bold">{app.iconText}</span>
 							{/if}
 						</span>
-						<span class="truncate font-medium">{app.title}</span>
+						<span class="truncate font-medium">{app.titleKey ? localeStore.t.apps[app.titleKey] : app.title}</span>
 					</button>
 				{/each}
 			{/if}
@@ -92,7 +96,7 @@
 				}}
 			>
 				<XpIcon name="gear-fill" class="w-4 h-4 shrink-0" />
-				<span>Settings</span>
+				<span>{localeStore.t.os.settings}</span>
 			</button>
 			<button
 				type="button"
@@ -105,7 +109,7 @@
 				}}
 			>
 				<XpIcon name="trophy-fill" class="w-4 h-4 shrink-0" />
-				<span>Leaderboard</span>
+				<span>{localeStore.t.os.leaderboard}</span>
 			</button>
 		</div>
 	</div>
@@ -122,7 +126,7 @@
 			>
 				<XpIcon name="box-arrow-right" class="w-3.5 h-3.5" />
 			</span>
-			<span>Log Out</span>
+			<span>{localeStore.t.os.logOut}</span>
 		</button>
 	</div>
 </nav>

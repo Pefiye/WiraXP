@@ -551,7 +551,11 @@ function handleInputPinInteract(
             : 'bg-[#ECE9D8] hover:bg-white text-[#003399] border-white border-b-gray-600 border-r-gray-600'}"
           title={isBoardFullscreen ? "Keluar dari Fullscreen Board" : "Perbesar Board Canvas"}
         >
-          {isBoardFullscreen ? "✕ Exit Full" : "⛶ Full"}
+          {#if isBoardFullscreen}
+            <span class="inline-flex items-center gap-1"><XpIcon name="x" size={10} /> Exit Full</span>
+          {:else}
+            <span class="inline-flex items-center gap-1"><XpIcon name="fullscreen" size={10} /> Full</span>
+          {/if}
         </button>
       {/if}
     </div>

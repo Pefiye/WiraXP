@@ -120,7 +120,7 @@ export function formatDynamicMetric(row: ScoreboardRecord): string {
 	if (row.app_id === 'roadmap-quest') {
 		const stars = m.stars ?? '-';
 		const rank = m.rank ?? '-';
-		return `${stars}★ • Rank ${rank}`;
+		return `${stars} Star(s) • Rank ${rank}`;
 	}
 
 	if (row.app_id === 'conveyor-ai') {

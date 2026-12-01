@@ -11,6 +11,7 @@
 	import Window from '$lib/components/os/Window.svelte';
 	import { windowManager } from '$lib/stores/windowManager.svelte';
 	import { wiraSave } from '$lib/stores/wiraSave.svelte';
+	import { localeStore } from '$lib/stores/locale.svelte';
 	import type { AppDefinition, ContextMenuItem, DesktopIconSize } from '$lib/types/os';
 	import { clampIconPosition } from '$lib/utils/geometry';
 
@@ -49,7 +50,7 @@
 	const contextMenuItems = $derived<ContextMenuItem[]>([
 		{
 			id: 'refresh-desktop',
-			label: 'Refresh',
+			label: localeStore.t.os.contextMenu.refresh,
 			iconName: 'arrow-clockwise',
 			action: () => {
 				selectedIconId = null;
@@ -73,7 +74,7 @@
 		},
 		{
 			id: 'new-empty-window',
-			label: 'New Empty Window',
+			label: localeStore.t.os.contextMenu.newEmptyWindow,
 			iconName: 'window-plus',
 			dividerAfter: true,
 			action: () => {
@@ -85,24 +86,24 @@
 		},
 		{
 			id: 'icon-size',
-			label: 'Icon Size',
+			label: localeStore.t.os.contextMenu.iconSize,
 			iconName: 'grid',
 			children: [
 				{
 					id: 'icon-size-small',
-					label: 'Small',
+					label: localeStore.t.os.contextMenu.small,
 					checked: iconSize === 'small',
 					action: () => setIconSize('small')
 				},
 				{
 					id: 'icon-size-medium',
-					label: 'Medium',
+					label: localeStore.t.os.contextMenu.medium,
 					checked: iconSize === 'medium',
 					action: () => setIconSize('medium')
 				},
 				{
 					id: 'icon-size-large',
-					label: 'Large',
+					label: localeStore.t.os.contextMenu.large,
 					checked: iconSize === 'large',
 					action: () => setIconSize('large')
 				}
@@ -110,7 +111,7 @@
 		},
 		{
 			id: 'arrange-icons',
-			label: 'Reset Icons',
+			label: localeStore.t.os.contextMenu.resetIcons,
 			iconName: 'grid',
 			action: () => {
 				wiraSave.resetIconPositions(
@@ -120,7 +121,7 @@
 		},
 		{
 			id: 'close-all-windows',
-			label: 'Close All Windows',
+			label: localeStore.t.os.contextMenu.closeAllWindows,
 			iconName: 'window-x',
 			dividerAfter: false,
 			action: () => {

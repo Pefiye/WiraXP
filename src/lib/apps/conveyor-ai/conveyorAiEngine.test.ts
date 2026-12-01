@@ -6,6 +6,7 @@ import {
 	calculateAccuracy,
 	createInitialStats,
 	evaluateBossOutcome,
+	getDynamicLevelScaling,
 	getMissionById,
 	isMissionUnlocked,
 	MISSIONS,
@@ -47,18 +48,30 @@ describe('conveyorAiEngine', () => {
 		expect(stats.score).toBe(0);
 	});
 
-	it('spawns tokens across lanes 0-2 with deterministic rng', () => {
+	it('scales lanes from 3 up to 6 and increases speed across levels and elapsed time', () => {
+		const lv1 = getMissionById('spam-detector');
+		const lv3 = getMissionById('medical-ai');
+
+		expect(getDynamicLevelScaling(lv1, 0).laneCount).toBe(3);
+		expect(getDynamicLevelScaling(lv1, 45).laneCount).toBe(4);
+
+		expect(getDynamicLevelScaling(lv3, 0).laneCount).toBe(4);
+		expect(getDynamicLevelScaling(lv3, 45).laneCount).toBe(6);
+		expect(getDynamicLevelScaling(lv3, 45).speedMultiplier).toBeGreaterThan(1.3);
+	});
+
+	it('spawns tokens across active lanes with deterministic rng', () => {
 		const mission = getMissionById('cyber-guard');
-		const toxic = spawnToken(mission, 1, () => 0.1);
+		const toxic = spawnToken(mission, 1, () => 0.1, 4, 1.2);
 		expect(toxic.id).toBe(1);
 		expect(toxic.kind).toBe('toxic');
 		expect(toxic.lane).toBe(0);
 		expect(toxic.xPct).toBe(0);
 
-		const clean = spawnToken(mission, 2, () => 0.9);
+		const clean = spawnToken(mission, 2, () => 0.9, 6, 1.2);
 		expect(clean.id).toBe(2);
 		expect(clean.kind).toBe('clean');
-		expect(clean.lane).toBe(2);
+		expect(clean.lane).toBe(5);
 	});
 
 	it('evaluates boss victory when accuracy >= 85% and crash when < 85%', () => {

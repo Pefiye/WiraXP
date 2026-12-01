@@ -1,6 +1,9 @@
 <script lang="ts">
 	import XpIcon from '$lib/components/os/XpIcon.svelte';
 	import { soundStore } from '$lib/stores/sound.svelte';
+	import { animationStore } from '$lib/stores/animation.svelte';
+	import { localeStore } from '$lib/stores/locale.svelte';
+	import type { Locale } from '$lib/i18n/types';
 	import { getPlayerName, setPlayerName } from '$lib/utils/playerIdentity';
 	import type { AppComponentProps } from '$lib/types/os';
 
@@ -55,7 +58,7 @@
 </script>
 
 <div class="flex flex-col gap-3 text-sm text-neutral-900">
-	<h2 class="text-xs font-mono text-neutral-600 uppercase tracking-wider">Settings</h2>
+	<h2 class="text-xs font-mono text-neutral-600 uppercase tracking-wider">{localeStore.t.settings.title}</h2>
 
 	<!-- User Account Section -->
 	<div class="flex flex-col gap-2.5 border border-[#ACA899] bg-white p-3">
@@ -67,9 +70,9 @@
 			</div>
 			<div class="flex flex-col">
 				<label for="settings-username" class="font-mono text-xs font-bold text-neutral-800">
-					User Name
+					{localeStore.t.settings.userNameLabel}
 				</label>
-				<p class="text-xs text-neutral-500">Change your display name on the Start Menu and Lock Screen.</p>
+				<p class="text-xs text-neutral-500">{localeStore.t.settings.userNameDesc}</p>
 			</div>
 		</div>
 
@@ -98,7 +101,7 @@
 				data-testid="settings-username-save"
 				class="xp-btn px-3 py-1 text-xs text-neutral-900 cursor-pointer shrink-0 font-medium"
 			>
-				Apply
+				{localeStore.t.settings.applyBtn}
 			</button>
 		</form>
 
@@ -107,6 +110,26 @@
 				{saveFeedback}
 			</p>
 		{/if}
+	</div>
+
+	<!-- Language Selector Section -->
+	<div class="flex items-center justify-between gap-4 border border-[#ACA899] bg-white p-3">
+		<div>
+			<label for="language-select" class="font-bold text-xs">
+				{localeStore.t.settings.languageLabel}
+			</label>
+			<p class="text-[11px] text-gray-600">{localeStore.t.settings.languageDesc}</p>
+		</div>
+		<select
+			id="language-select"
+			data-testid="settings-language-select"
+			value={localeStore.current}
+			onchange={(e) => localeStore.setLocale(e.currentTarget.value as Locale)}
+			class="border border-gray-400 bg-white px-2 py-1 text-xs cursor-pointer"
+		>
+			<option value="en">{localeStore.t.settings.english}</option>
+			<option value="id">{localeStore.t.settings.indonesian}</option>
+		</select>
 	</div>
 
 	<!-- Sound Effects Section -->
@@ -119,12 +142,24 @@
 			class="accent-[#003C74] w-4 h-4 cursor-pointer"
 		/>
 		<label class="cursor-pointer select-none" for="sound-effects">
-			<span class="font-mono text-xs">Sound Effects</span>
+			<span class="font-mono text-xs">{localeStore.t.settings.soundEffectsLabel}</span>
 		</label>
-		<p class="text-xs text-neutral-500">Toggle application sound effects on or off.</p>
+		<p class="text-xs text-neutral-500">{localeStore.t.settings.soundEffectsDesc}</p>
 	</div>
 
-	<p class="text-xs text-neutral-500 italic">
-		Preferences are saved automatically.
+	<label class="flex items-center gap-2 cursor-pointer select-none px-1">
+		<input
+			type="checkbox"
+			data-testid="settings-window-animations"
+			checked={animationStore.animationsEnabled}
+			onchange={(e) => {
+				animationStore.animationsEnabled = e.currentTarget.checked;
+			}}
+		/>
+		<span>{localeStore.t.settings.windowAnimationsLabel}</span>
+	</label>
+
+	<p class="text-xs text-neutral-500 italic px-1">
+		{localeStore.t.settings.autoSaveNotice}
 	</p>
 </div>

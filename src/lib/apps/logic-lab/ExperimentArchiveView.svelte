@@ -1,6 +1,7 @@
 <script lang="ts">
 	import XpIcon from "../../components/os/XpIcon.svelte";
   import type { ExperimentDefinition, LogicLabStats } from "./logicEngine";
+  import { localeStore } from "$lib/stores/locale.svelte";
 
   interface Props {
     experiments: ExperimentDefinition[];
@@ -85,14 +86,14 @@
       type="button"
       onclick={() => (isSidebarCollapsed = !isSidebarCollapsed)}
       class="px-2 py-0.5 bg-[#ECE9D8] hover:bg-white/80 active:bg-[#D4D0C8] border-2 border-white border-b-gray-600 border-r-gray-600 active:border-t-gray-600 active:border-l-gray-600 text-[#003399] font-bold text-[11px] flex items-center gap-1 cursor-pointer shrink-0"
-      title={isSidebarCollapsed ? "Show Task Pane" : "Hide Task Pane"}
+      title={isSidebarCollapsed ? localeStore.t.logicLab.showTaskPane : localeStore.t.logicLab.hideTaskPane}
     >
       <XpIcon name="layout-sidebar" class="inline w-3.5 h-3.5" />
-      <span class="hidden sm:inline">{isSidebarCollapsed ? "Show Tasks" : "Hide Tasks"}</span>
+      <span class="hidden sm:inline">{isSidebarCollapsed ? localeStore.t.logicLab.showTasks : localeStore.t.logicLab.hideTasks}</span>
     </button>
 
     <div class="flex items-center gap-1.5 flex-1 min-w-[180px]">
-      <span class="text-gray-600 font-bold shrink-0">Address</span>
+      <span class="text-gray-600 font-bold shrink-0">{localeStore.t.logicLab.addressLabel}</span>
       <div
         class="flex-1 px-2.5 py-0.5 bg-white border border-[#7F9DB9] font-mono text-slate-800 truncate"
       >
@@ -109,7 +110,7 @@
         type="text"
         data-testid="archive-search-input"
         bind:value={searchQuery}
-        placeholder="Cari kasus / gate (NAND, MUX)..."
+        placeholder={localeStore.t.logicLab.searchEnginePlaceholder}
         class="w-full text-[11px] bg-transparent text-slate-900 focus:outline-none"
       />
       {#if searchQuery}
@@ -141,7 +142,7 @@
           <div
             class="px-2.5 py-1 bg-gradient-to-r from-[#0055EA] to-[#2B72E8] text-white font-bold text-[11px] flex items-center justify-between"
           >
-            <span>Lab Technician Profile</span>
+            <span>{localeStore.t.logicLab.labTechnicianProfile}</span>
             <button
               type="button"
               onclick={() => (isProfileOpen = !isProfileOpen)}
@@ -160,7 +161,7 @@
                   IC
                 </div>
                 <div class="min-w-0">
-                  <div class="text-[10px] text-slate-600">Technician on Duty:</div>
+                  <div class="text-[10px] text-slate-600">{localeStore.t.logicLab.technicianOnDuty}</div>
                   <div class="font-bold font-mono text-xs text-[#003399] truncate">
                     {stats.callSign}
                   </div>
@@ -169,13 +170,13 @@
 
               <div class="pt-1 border-t border-blue-200 space-y-1">
                 <div class="flex justify-between">
-                  <span>Total Logic Score:</span>
+                  <span>{localeStore.t.logicLab.totalLogicScore}</span>
                   <strong class="font-mono text-emerald-800"
                     >{totalScore.toLocaleString()} pts</strong
                   >
                 </div>
                 <div class="flex justify-between">
-                  <span>Circuits Solved:</span>
+                  <span>{localeStore.t.logicLab.circuitsSolved}</span>
                   <strong
                     >{stats.solvedExperiments.length} / {experiments.length}</strong
                   >
@@ -191,7 +192,7 @@
               <div
                 class="flex justify-between text-[9.5px] font-mono text-slate-700"
               >
-                <span>{progressPercent}% complete</span>
+                <span>{localeStore.t.logicLab.percentComplete(progressPercent)}</span>
                 <span>LEVEL {currentLevelBadge}</span>
               </div>
             </div>
@@ -205,7 +206,7 @@
           <div
             class="px-2.5 py-1 bg-gradient-to-r from-[#0055EA] to-[#2B72E8] text-white font-bold text-[11px] flex items-center justify-between"
           >
-            <span>Quick Links & Lab Tools</span>
+            <span>{localeStore.t.logicLab.quickLinksTitle}</span>
             <button
               type="button"
               onclick={() => (isQuickLinksOpen = !isQuickLinksOpen)}
@@ -222,7 +223,7 @@
                 onclick={onLaunchSandbox}
                 class="w-full py-1.5 px-2.5 text-left text-[11px] font-bold bg-white hover:bg-blue-50 text-[#003399] border border-blue-400 shadow-2xs cursor-pointer flex items-center justify-between"
               >
-                <span><XpIcon name="beaker" class="inline w-3 h-3" /> Launch Sandbox</span>
+                <span><XpIcon name="beaker" class="inline w-3 h-3" /> {localeStore.t.logicLab.launchSandbox}</span>
                 <span>→</span>
               </button>
 
@@ -231,7 +232,7 @@
                 onclick={onOpenHandbook}
                 class="w-full py-1.5 px-2.5 text-left text-[11px] font-bold bg-white hover:bg-blue-50 text-[#003399] border border-blue-400 shadow-2xs cursor-pointer flex items-center justify-between"
               >
-                <span><XpIcon name="lightbulb" class="inline w-3 h-3" /> Gates 101 Handbook</span>
+                <span><XpIcon name="lightbulb" class="inline w-3 h-3" /> {localeStore.t.logicLab.gatesHandbook}</span>
                 <span>?</span>
               </button>
             </div>
@@ -249,7 +250,7 @@
         type="button"
         class="hidden md:flex flex-col items-center py-2 px-1 bg-gradient-to-b from-[#7BA2E7] to-[#6375D6] border border-[#003399] w-7 shrink-0 cursor-pointer text-left"
         onclick={() => (isSidebarCollapsed = false)}
-        title="Buka Task Pane"
+        title={localeStore.t.logicLab.openTaskPaneTitle}
       >
         <span class="text-white hover:text-amber-200 font-bold text-xs" aria-hidden="true">
           »
@@ -269,10 +270,10 @@
       >
         <div>
           <h2 class="text-sm font-bold text-[#003399]">
-            Circuit Experiment Archive (20 Missions)
+            {localeStore.t.logicLab.circuitArchiveHeader}
           </h2>
           <p class="text-[11px] text-gray-600">
-            Menampilkan {filteredExperiments.length} dari {experiments.length} blueprint sirkuit.
+            {localeStore.t.logicLab.showingBlueprints(filteredExperiments.length, experiments.length)}
           </p>
         </div>
 
@@ -285,7 +286,7 @@
               ? 'bg-[#0055EA] text-white border-[#003399] font-bold'
               : 'bg-[#ECE9D8] text-gray-700 border-gray-400'}"
           >
-            Semua
+            {localeStore.t.logicLab.filterSemua}
           </button>
           <button
             type="button"
@@ -295,7 +296,7 @@
               ? 'bg-[#0055EA] text-white border-[#003399] font-bold'
               : 'bg-[#ECE9D8] text-gray-700 border-gray-400'}"
           >
-            Terbuka
+            {localeStore.t.logicLab.filterTerbuka}
           </button>
           <button
             type="button"
@@ -304,7 +305,7 @@
               ? 'bg-[#0055EA] text-white border-[#003399] font-bold'
               : 'bg-[#ECE9D8] text-gray-700 border-gray-400'}"
           >
-            Selesai
+            {localeStore.t.logicLab.filterSelesai}
           </button>
         </div>
       </div>
@@ -312,9 +313,7 @@
       {#if filteredExperiments.length === 0}
         <div class="py-10 text-center text-xs text-gray-500 space-y-2">
           <p>
-            Tidak ada eksperimen yang cocok dengan pencarian <strong
-              >"{searchQuery}"</strong
-            >.
+            {localeStore.t.logicLab.noExperimentsFound(searchQuery)}
           </p>
           <button
             type="button"
@@ -324,7 +323,7 @@
             }}
             class="px-3 py-1 bg-[#ECE9D8] border border-gray-400 text-black font-bold cursor-pointer"
           >
-            Reset Filter Pencarian
+            {localeStore.t.logicLab.resetSearchFilter}
           </button>
         </div>
       {:else}
@@ -334,6 +333,7 @@
             {@const bestScore = stats.bestScores[exp.id] ?? 0}
             {@const isBoss = exp.difficulty === "BOSS"}
             {@const paddedNum = String(exp.id).padStart(2, "0")}
+            {@const localizedExp = localeStore.t.logicLab.experiments[exp.id]}
 
             <div
               class="min-w-0 border p-3 flex flex-col justify-between gap-2.5 transition-colors {isBoss
@@ -382,7 +382,7 @@
               </div>
 
               <p class="text-[11px] text-slate-700 leading-relaxed line-clamp-3">
-                {exp.objective}
+                {localizedExp ? localizedExp.objective : exp.objective}
               </p>
 
               <div
@@ -390,15 +390,15 @@
               >
                 {#if status === "solved"}
                   <span class="font-bold text-emerald-700 truncate">
-                    [ <XpIcon name="check" class="inline w-3 h-3" /> SOLVED - {bestScore.toLocaleString()} pts ]
+                    {localeStore.t.logicLab.badgeSolved(bestScore)}
                   </span>
                 {:else if status === "ready"}
-                  <span class="font-bold text-[#0055EA] truncate"
-                    >[ <XpIcon name="play-fill" class="inline w-3 h-3" /> READY TO BUILD ]</span
-                  >
+                  <span class="font-bold text-[#0055EA] truncate">
+                    {localeStore.t.logicLab.badgeReady}
+                  </span>
                 {:else}
                   <span class="font-bold text-gray-500 truncate">
-                    [ <XpIcon name="lock-fill" class="inline w-3 h-3" /> LOCKED - Selesaikan Exp {exp.id - 1} ]
+                    {localeStore.t.logicLab.badgeLocked(exp.id - 1)}
                   </span>
                 {/if}
 
@@ -413,9 +413,9 @@
                       : 'bg-[#388E3C] hover:bg-[#2E7D32] text-white border-green-200 border-b-green-950 border-r-green-950'}"
                   >
                     {#if status === "solved"}
-                      <XpIcon name="lightning" class="inline w-3 h-3" /> Replay Lab
+                      <XpIcon name="lightning" class="inline w-3 h-3" /> {localeStore.t.logicLab.replayLab}
                     {:else}
-                      <XpIcon name="lightning" class="inline w-3 h-3" /> Open Circuit Lab
+                      <XpIcon name="lightning" class="inline w-3 h-3" /> {localeStore.t.logicLab.openCircuitLab}
                     {/if}
                   </button>
                 {/if}

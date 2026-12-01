@@ -34,6 +34,7 @@ export interface FlexboxConfig {
 	targetJustify: 'flex-start' | 'center' | 'flex-end';
 	targetAlign: 'flex-start' | 'center' | 'flex-end';
 	itemLabel: string;
+	itemIcon?: string;
 }
 
 export interface StationNode {
@@ -235,7 +236,8 @@ export const CAREER_TRACKS: CareerTrack[] = [
 					initialAlign: 'flex-start',
 					targetJustify: 'center',
 					targetAlign: 'center',
-					itemLabel: '🥚 EGG_CRATE'
+					itemLabel: 'EGG_CRATE',
+					itemIcon: 'egg-fill'
 				}
 			},
 			{
@@ -377,7 +379,8 @@ export const CAREER_TRACKS: CareerTrack[] = [
 					initialAlign: 'flex-end',
 					targetJustify: 'flex-end',
 					targetAlign: 'flex-start',
-					itemLabel: '🔔 TOAST_ALERT'
+					itemLabel: 'TOAST_ALERT',
+					itemIcon: 'bell-fill'
 				}
 			},
 			{
@@ -645,7 +648,8 @@ export const CAREER_TRACKS: CareerTrack[] = [
 					initialAlign: 'center',
 					targetJustify: 'flex-end',
 					targetAlign: 'flex-end',
-					itemLabel: '📨 MSG_QUEUE'
+					itemLabel: 'MSG_QUEUE',
+					itemIcon: 'envelope-arrow-up'
 				}
 			},
 			{
@@ -787,7 +791,8 @@ export const CAREER_TRACKS: CareerTrack[] = [
 					initialAlign: 'flex-start',
 					targetJustify: 'center',
 					targetAlign: 'flex-end',
-					itemLabel: '🗄️ SHARD_04'
+					itemLabel: 'SHARD_04',
+					itemIcon: 'archive'
 				}
 			},
 			{
@@ -975,7 +980,8 @@ export const CAREER_TRACKS: CareerTrack[] = [
 					initialAlign: 'flex-end',
 					targetJustify: 'flex-end',
 					targetAlign: 'flex-start',
-					itemLabel: '☸️ EGG_POD'
+					itemLabel: 'EGG_POD',
+					itemIcon: 'gear-fill'
 				}
 			},
 			{
@@ -1149,7 +1155,8 @@ export const CAREER_TRACKS: CareerTrack[] = [
 					initialAlign: 'flex-end',
 					targetJustify: 'center',
 					targetAlign: 'center',
-					itemLabel: '🌐 CORE_HUB'
+					itemLabel: 'CORE_HUB',
+					itemIcon: 'globe'
 				}
 			},
 			{

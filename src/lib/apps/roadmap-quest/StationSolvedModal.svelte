@@ -1,6 +1,8 @@
 <script lang="ts">
   import { playStampSlamSound } from "./retroSound";
+  import XpIcon from "$lib/components/os/XpIcon.svelte";
   import type { StationNode } from "./roadmapEngine";
+  import { localeStore } from "$lib/stores/locale.svelte";
 
   interface Props {
     isOpen: boolean;
@@ -102,11 +104,15 @@
         class="flex items-center justify-between px-3 py-1.5 bg-gradient-to-r from-[#0055EA] to-[#3E80ED] text-white text-xs font-bold"
       >
         <span>
-          {isFinalBoss
-            ? "🐣 FINAL BOSS CLEARED!"
-            : isMidBoss
-              ? "⚔️ MID-BOSS DEFEATED!"
-              : "⭐ Station Mastered!"}
+          <span class="inline-flex items-center gap-1">
+            {#if isFinalBoss}
+              <XpIcon name="egg-fried" size={10} /> {localeStore.t.roadmapQuest.stationSolved.finalBossCleared}
+            {:else if isMidBoss}
+              <XpIcon name="shield-exclamation" size={10} /> {localeStore.t.roadmapQuest.stationSolved.midBossDefeated}
+            {:else}
+              <XpIcon name="star-fill" size={10} /> {localeStore.t.roadmapQuest.stationSolved.stationMastered}
+            {/if}
+          </span>
         </span>
         <button
           type="button"
@@ -121,11 +127,13 @@
       <div
         class="bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 border-b-2 border-amber-700 py-1 text-center font-black text-[11px] tracking-[0.2em] text-amber-950 uppercase shadow-2xs"
       >
-        🎀 {isFinalBoss
+        <XpIcon name="award" size={10} />
+        {isFinalBoss
           ? "FINAL EGG CRACKED!"
           : isMidBoss
             ? "ACT I MID-BOSS CLEARED!"
-            : "MISSION COMPLETED"} 🎀
+            : "MISSION COMPLETED"}
+        <XpIcon name="award" size={10} />
       </div>
 
       <div class="p-4 space-y-3 text-center relative">
@@ -138,11 +146,13 @@
                 ? 'border-amber-700 text-amber-800 bg-amber-50/90'
                 : 'border-emerald-700 text-emerald-700 bg-emerald-50/90'}"
           >
-            {isFinalBoss
-              ? "🥚 EGG CRACKED"
-              : isMidBoss
-                ? "⚔️ MID-BOSS CLEARED"
-                : "✓ STATION MASTERED"}
+            {#if isFinalBoss}
+              <XpIcon name="egg-fill" class="w-3.5 h-3.5" /> EGG CRACKED
+            {:else if isMidBoss}
+              <XpIcon name="shield-exclamation" class="w-3.5 h-3.5" /> MID-BOSS CLEARED
+            {:else}
+              <XpIcon name="check-lg" class="w-3.5 h-3.5" /> STATION MASTERED
+            {/if}
           </div>
         </div>
 
@@ -166,7 +176,7 @@
         >
           <div class="flex items-center justify-between px-2">
             <span class="text-2xl text-amber-500 tracking-widest">
-              {"★".repeat(stars)}{"☆".repeat(3 - stars)}
+              {#each Array(stars) as _}<XpIcon name="star-fill" class="w-5 h-5" />{/each}{#each Array(3 - stars) as _}<XpIcon name="star" class="w-5 h-5" />{/each}
             </span>
             <span
               class="px-2.5 py-0.5 font-black text-xs border-2 {rank === 'S'
@@ -188,7 +198,7 @@
             </strong>
           </div>
           <div class="flex justify-between text-xs px-2">
-            <span class="text-gray-600">Developer XP:</span>
+            <span class="text-gray-600">{localeStore.t.roadmapQuest.stationSolved.devXp}</span>
             <strong class="font-mono text-sm text-[#1E3A8A]">
               +{displayedXp.toLocaleString()} XP
             </strong>
@@ -202,7 +212,7 @@
             onclick={onBackToArchive}
             class="px-3 py-1.5 text-xs font-bold bg-[#ECE9D8] hover:bg-gray-200 border-2 border-white border-b-gray-500 border-r-gray-500 cursor-pointer"
           >
-            📁 Back to Archive
+            <XpIcon name="folder-fill" class="w-3 h-3" /> {localeStore.t.roadmapQuest.backToArchive}
           </button>
 
           <button
@@ -210,7 +220,7 @@
             onclick={onClose}
             class="px-3 py-1.5 text-xs font-bold bg-[#ECE9D8] hover:bg-gray-200 border-2 border-white border-b-gray-500 border-r-gray-500 cursor-pointer"
           >
-            🗺️ View Map
+            <XpIcon name="map" class="w-3 h-3" /> {localeStore.t.roadmapQuest.viewMap}
           </button>
 
           {#if hasNextStation}
@@ -220,7 +230,7 @@
               onclick={onNextStation}
               class="px-4 py-1.5 text-xs font-bold bg-[#2E7D32] hover:bg-[#256628] text-white border-2 border-green-200 border-b-green-950 border-r-green-950 cursor-pointer"
             >
-              Next Station (#{String(station.order + 1).padStart(2, "0")}) ➔
+              {localeStore.t.roadmapQuest.nextStation(station.order + 1)} <XpIcon name="arrow-right" class="w-3 h-3" />
             </button>
           {/if}
         </div>

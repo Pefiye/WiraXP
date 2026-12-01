@@ -4,6 +4,7 @@
     ExperimentDefinition,
     ExperimentValidationResult,
   } from "./logicEngine";
+  import { localeStore } from "$lib/stores/locale.svelte";
 
   interface Props {
     experiment: ExperimentDefinition;
@@ -20,6 +21,24 @@
     void experiment.id;
     showHint = false;
   });
+
+  const localizedExp = $derived(localeStore.t.logicLab.experiments[experiment.id]);
+
+  const localizedFeedback = $derived.by(() => {
+    if (validation.isSolved) {
+      return localeStore.t.logicLab.feedback.circuitVerified;
+    }
+    if (!validation.hasRequiredGatesInPath) {
+      return localeStore.t.logicLab.feedback.requiredGate(experiment.requiredGates.join(' + '));
+    }
+    if (!validation.allTruthTablePassed) {
+      return localeStore.t.logicLab.feedback.truthTableMismatch;
+    }
+    if (!validation.isLiveOutputHigh) {
+      return localeStore.t.logicLab.feedback.adjustSwitches;
+    }
+    return localeStore.t.logicLab.feedback.connectGate;
+  });
 </script>
 
 <aside
@@ -30,7 +49,7 @@
     class="px-2.5 py-1.5 bg-gradient-to-r from-[#0055EA] to-[#3E80ED] text-white font-bold text-[11px] flex items-center justify-between"
   >
     <div class="flex items-center gap-1.5 min-w-0">
-      <span class="truncate">Mission Briefing & Objectives</span>
+      <span class="truncate">{localeStore.t.logicLab.missionBriefingTitle}</span>
     </div>
     <div class="flex items-center gap-1 shrink-0">
       <span class="text-[9.5px] font-mono bg-white/20 px-1.5 rounded-xs">
@@ -57,16 +76,16 @@
         {experiment.codeName}
       </div>
       <h3 class="font-bold text-xs text-slate-900 leading-snug">
-        {experiment.title}
+        {localizedExp ? localizedExp.title : experiment.title}
       </h3>
       <p class="text-[11px] text-slate-700 leading-relaxed">
-        {experiment.objective}
+        {localizedExp ? localizedExp.objective : experiment.objective}
       </p>
 
       <div
         class="bg-blue-50 border border-blue-200 px-2 py-1 font-mono text-[10px] text-blue-950"
       >
-        Target: <strong>{experiment.targetSummary}</strong>
+        {localeStore.t.logicLab.targetLabel} <strong>{experiment.targetSummary}</strong>
       </div>
     </div>
 
@@ -79,13 +98,13 @@
       <div
         class="flex items-center justify-between text-[9.5px] font-bold uppercase mb-1"
       >
-        <span>● LIVE OUTPUT</span>
+        <span>● {localeStore.t.logicLab.liveOutput}</span>
         <span class="font-mono"
-          >Par: {wireCount}/{experiment.parWires} wires</span
+          >{localeStore.t.logicLab.parWires(wireCount, experiment.parWires)}</span
         >
       </div>
       <p class="text-[11px] font-bold leading-snug">
-        {validation.feedbackMessage}
+        {localizedFeedback}
       </p>
     </div>
 
@@ -94,7 +113,7 @@
       <div
         class="flex items-center justify-between text-[9.5px] font-bold text-slate-700 uppercase mb-1.5 min-w-[200px]"
       >
-        <span>{experiment.primaryGate} GATE • TRUTH TABLE</span>
+        <span>{experiment.primaryGate} GATE • {localeStore.t.logicLab.truthTable}</span>
         <span class="text-[9px] text-slate-500">Live Check</span>
       </div>
 

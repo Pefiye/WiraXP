@@ -1,6 +1,9 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { getAppById } from '$lib/apps/registry';
 	import XpIcon from '$lib/components/os/XpIcon.svelte';
+	import { animationStore } from '$lib/stores/animation.svelte';
+	import { localeStore } from '$lib/stores/locale.svelte';
 	import type { WindowInstance } from '$lib/types/os';
 
 	interface Props {
@@ -44,7 +47,22 @@
 		contentClass
 	}: Props = $props();
 
-	let isDragging = false;
+	let isDragging = $state(false);
+	const animationClasses = $derived.by(() => {
+		if (!animationStore.effectiveAnimationsEnabled) return '';
+		const classes: string[] = [];
+		if (windowState.transitionState === 'opening') classes.push('xp-anim-window-opening');
+		if (windowState.transitionState === 'closing') classes.push('xp-anim-window-closing');
+		if (windowState.transitionState === 'minimizing') classes.push('xp-anim-window-minimizing');
+		if (windowState.transitionState === 'restoring') classes.push('xp-anim-window-restoring');
+		return classes.join(' ');
+	});
+
+	const app = $derived(getAppById(windowState.appId));
+	const localizedTitle = $derived(
+		app?.titleKey ? localeStore.t.apps[app.titleKey] : windowState.title
+	);
+
 	let activePointerId: number | null = null;
 	let startPointerX = 0;
 	let startPointerY = 0;
@@ -105,7 +123,7 @@
 		? 'rounded-none'
 		: 'rounded-t-[8px] rounded-b-[2px]'} {isFocused
 		? 'border-[#0054E3] shadow-[inset_0_0_0_2px_#0054E3,2px_4px_12px_rgba(0,0,0,0.4)]'
-		: 'border-[#7B98E0] shadow-[inset_0_0_0_2px_#7B98E0,2px_4px_12px_rgba(0,0,0,0.3)]'}"
+		: 'border-[#7B98E0] shadow-[inset_0_0_0_2px_#7B98E0,2px_4px_12px_rgba(0,0,0,0.3)]'} {animationClasses}"
 	class:hidden={windowState.isMinimized}
 	style:z-index={windowState.zIndex}
 	style:left={windowState.isMaximized ? '0px' : `${windowState.x}px`}
@@ -142,7 +160,7 @@
 			{:else if iconText}
 				<span class="font-mono text-[10px] opacity-90 shrink-0">[{iconText}]</span>
 			{/if}
-			<span class="text-xs truncate min-w-0">{windowState.title}</span>
+			<span class="text-xs truncate min-w-0">{localizedTitle}</span>
 		</div>
 
 		<div class="flex items-center gap-1 shrink-0">

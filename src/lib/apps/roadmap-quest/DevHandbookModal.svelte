@@ -1,4 +1,5 @@
 <script lang="ts">
+  import XpIcon from "$lib/components/os/XpIcon.svelte";
   interface Props {
     isOpen: boolean;
     onClose: () => void;
@@ -20,7 +21,7 @@
       <div
         class="flex items-center justify-between px-3 py-1.5 bg-gradient-to-r from-[#0055EA] to-[#3E80ED] text-white text-xs font-bold"
       >
-        <span>📘 Developer Field Handbook — 30-Station Reference</span>
+        <span class="inline-flex items-center gap-1"><XpIcon name="book" size={12} /> Developer Field Handbook — 30-Station Reference</span>
         <button
           type="button"
           onclick={onClose}
@@ -42,7 +43,7 @@
             ? 'bg-white border-gray-500 text-[#0055EA]'
             : 'bg-[#ECE9D8] border-gray-400 text-gray-700'}"
         >
-          🌐 HTTP & Security
+          <span class="inline-flex items-center gap-1"><XpIcon name="globe" size={10} /></span> HTTP & Security
         </button>
         <button
           type="button"
@@ -52,7 +53,7 @@
             ? 'bg-white border-gray-500 text-[#0055EA]'
             : 'bg-[#ECE9D8] border-gray-400 text-gray-700'}"
         >
-          🌿 Git & Frontend
+          <span class="inline-flex items-center gap-1"><XpIcon name="git" size={10} /></span> Git & Frontend
         </button>
         <button
           type="button"
@@ -62,7 +63,7 @@
             ? 'bg-white border-gray-500 text-[#0055EA]'
             : 'bg-[#ECE9D8] border-gray-400 text-gray-700'}"
         >
-          📐 CSS Flexbox
+          <span class="inline-flex items-center gap-1"><XpIcon name="layout-sidebar" size={10} /></span> CSS Flexbox
         </button>
         <button
           type="button"
@@ -72,7 +73,7 @@
             ? 'bg-white border-gray-500 text-[#0055EA]'
             : 'bg-[#ECE9D8] border-gray-400 text-gray-700'}"
         >
-          🗄️ Backend & DevOps
+          <span class="inline-flex items-center gap-1"><XpIcon name="database" size={10} /></span> Backend & DevOps
         </button>
       </div>
 

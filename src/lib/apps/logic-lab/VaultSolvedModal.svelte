@@ -1,6 +1,7 @@
 <script lang="ts">
 	import XpIcon from "../../components/os/XpIcon.svelte";
   import type { ExperimentDefinition } from "./logicEngine";
+  import { localeStore } from "$lib/stores/locale.svelte";
 
   interface Props {
     isOpen: boolean;
@@ -35,20 +36,20 @@
     if (wireCount <= experiment.parWires && elapsedSeconds <= 35) {
       return {
         grade: "S",
-        label: "CHIEF ARCHITECT",
+        label: localeStore.t.logicLab.vaultSolved.chiefArchitect,
         color: "bg-amber-400 text-black border-amber-700",
       };
     }
     if (wireCount <= experiment.parWires + 1 && elapsedSeconds <= 90) {
       return {
         grade: "A",
-        label: "SENIOR ENGINEER",
+        label: localeStore.t.logicLab.vaultSolved.seniorEngineer,
         color: "bg-emerald-500 text-white border-emerald-800",
       };
     }
     return {
       grade: "B",
-      label: "LAB TECHNICIAN",
+      label: localeStore.t.logicLab.vaultSolved.labTechnician,
       color: "bg-blue-600 text-white border-blue-900",
     };
   });
@@ -107,7 +108,7 @@
       <div
         class="flex items-center justify-between px-3 py-1.5 bg-gradient-to-r from-[#0055EA] to-[#3E80ED] text-white text-xs font-bold shrink-0"
       >
-        <span><XpIcon name="lightning" class="inline w-3 h-3" /> Experiment Completed - Vault Cracked!</span>
+        <span><XpIcon name="lightning" class="inline w-3 h-3" /> {localeStore.t.logicLab.vaultSolved.title}</span>
         <button
           type="button"
           onclick={onBackToLab}
@@ -125,7 +126,7 @@
         <span
           class="font-mono font-black text-[11px] tracking-[0.2em] text-amber-950 uppercase"
         >
-          <XpIcon name="star-fill" class="inline w-3 h-3" /> MISSION COMPLETED • VAULT UNLOCKED <XpIcon name="star-fill" class="inline w-3 h-3" />
+          <XpIcon name="star-fill" class="inline w-3 h-3" /> {localeStore.t.logicLab.vaultSolved.ribbon} <XpIcon name="star-fill" class="inline w-3 h-3" />
         </span>
       </div>
 
@@ -150,7 +151,7 @@
                 {experiment.title}
               </div>
               <div class="text-[10.5px] sm:text-[11px] text-emerald-700 font-mono">
-                Time: {elapsedSeconds}s • Wires: {wireCount}/{experiment.parWires}
+                {localeStore.t.logicLab.vaultSolved.timeWires(elapsedSeconds, wireCount, experiment.parWires)}
               </div>
             </div>
           </div>
@@ -158,7 +159,7 @@
           <div
             class="stamp-slam self-end sm:self-center shrink-0 px-2 py-1 sm:px-2.5 sm:py-1.5 border-3 sm:border-4 border-emerald-700 text-emerald-800 font-mono font-black text-[10px] sm:text-xs tracking-wider bg-white/95 shadow-md"
           >
-            CIRCUIT VERIFIED
+            {localeStore.t.logicLab.vaultSolved.circuitVerified}
           </div>
         </div>
 
@@ -167,21 +168,21 @@
           class="bg-white border border-gray-400 p-2.5 sm:p-3 text-[11px] sm:text-xs space-y-1 font-mono"
         >
           <div class="flex justify-between gap-2 text-gray-700">
-            <span>Base Points:</span>
+            <span>{localeStore.t.logicLab.vaultSolved.basePoints}</span>
             <span class="shrink-0">{scoreBreakdown.basePoints.toLocaleString()} pts</span>
           </div>
           <div class="flex justify-between gap-2 text-emerald-700">
-            <span>Wire Efficiency Bonus:</span>
+            <span>{localeStore.t.logicLab.vaultSolved.wireBonus}</span>
             <span class="shrink-0">+{scoreBreakdown.wireBonus.toLocaleString()} pts</span>
           </div>
           <div class="flex justify-between gap-2 text-blue-700">
-            <span>Time Bonus:</span>
+            <span>{localeStore.t.logicLab.vaultSolved.timeBonus}</span>
             <span class="shrink-0">+{scoreBreakdown.timeBonus.toLocaleString()} pts</span>
           </div>
           <div
             class="border-t-2 border-dashed border-gray-300 pt-1.5 mt-1 flex items-center justify-between gap-2 font-bold text-xs sm:text-sm text-black"
           >
-            <span>TOTAL SCORE:</span>
+            <span>{localeStore.t.logicLab.vaultSolved.totalScore}</span>
             <span
               class="text-base sm:text-lg font-black text-emerald-700 bg-emerald-50 px-2 py-0.5 border border-emerald-300 shrink-0"
             >
@@ -200,7 +201,7 @@
           onclick={onBackToLab}
           class="px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs font-bold bg-[#ECE9D8] hover:bg-gray-200 border-2 border-white border-b-gray-600 border-r-gray-600 cursor-pointer shrink-0"
         >
-          <XpIcon name="folder" class="inline w-3 h-3" /> Back to Lab
+          <XpIcon name="folder" class="inline w-3 h-3" /> {localeStore.t.logicLab.vaultSolved.backToLab}
         </button>
 
         <button
@@ -209,9 +210,9 @@
           class="flex-1 py-1.5 px-3 sm:py-2 sm:px-4 text-xs font-black text-white bg-[#388E3C] hover:bg-[#2E7D32] border-2 border-green-200 border-b-green-950 border-r-green-950 shadow-md cursor-pointer animate-pulse hover:animate-none text-center"
         >
           {#if hasNextExperiment}
-            <XpIcon name="lightning" class="inline w-3 h-3" /> NEXT EXPERIMENT →
+            <XpIcon name="lightning" class="inline w-3 h-3" /> {localeStore.t.logicLab.vaultSolved.nextExperiment}
           {:else}
-            <XpIcon name="trophy" class="inline w-3 h-3" /> SELESAI & KEMBALI KE ARCHIVE
+            <XpIcon name="trophy" class="inline w-3 h-3" /> {localeStore.t.logicLab.vaultSolved.finishAndArchive}
           {/if}
         </button>
       </div>

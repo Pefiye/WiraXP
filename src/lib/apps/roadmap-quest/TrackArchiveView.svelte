@@ -10,6 +10,8 @@
     type RoadmapQuestStats,
     type TrackId,
   } from "./roadmapEngine";
+  import XpIcon from "$lib/components/os/XpIcon.svelte";
+  import { localeStore } from "$lib/stores/locale.svelte";
 
   interface Props {
     stats: RoadmapQuestStats;
@@ -83,14 +85,14 @@
       <div
         class="px-2.5 py-1 bg-gradient-to-r from-[#5D87D6] to-[#8FB0EC] text-[#0B2358] font-bold text-[11px]"
       >
-        Explorer Profile
+        {localeStore.t.roadmapQuest.explorerProfile}
       </div>
       <div class="p-2.5 text-[11px] space-y-1.5">
         <div class="flex items-center gap-2">
           <div
             class="w-9 h-9 bg-[#1E293B] border-2 border-gray-500 flex items-center justify-center text-base shrink-0"
           >
-            🧭
+            <XpIcon name="person-fill" class="w-4 h-4 text-white" />
           </div>
           <div class="min-w-0">
             <div class="font-bold text-[#0F2C6B] font-mono truncate">
@@ -102,23 +104,23 @@
 
         <div class="pt-1.5 border-t border-blue-200 space-y-1">
           <div class="flex justify-between">
-            <span class="text-gray-600">Arcade Score:</span>
+            <span class="text-gray-600">{localeStore.t.roadmapQuest.score}</span>
             <strong class="text-emerald-700 font-mono"
               >{stats.totalArcadeScore.toLocaleString()} pts</strong
             >
           </div>
           <div class="flex justify-between">
-            <span class="text-gray-600">Total XP:</span>
+            <span class="text-gray-600">{localeStore.t.roadmapQuest.totalXp}</span>
             <strong class="text-[#1E3A8A] font-mono"
               >{stats.xp.toLocaleString()} XP</strong
             >
           </div>
           <div class="flex justify-between">
-            <span class="text-gray-600">Stars Earned:</span>
-            <strong class="text-amber-600">★ {totalStars} / {maxStars}</strong>
+            <span class="text-gray-600">{localeStore.t.roadmapQuest.stars}</span>
+            <strong class="text-amber-600"><XpIcon name="star-fill" class="w-3 h-3" /> {totalStars} / {maxStars}</strong>
           </div>
           <div class="flex justify-between">
-            <span class="text-gray-600">Nodes Cleared:</span>
+            <span class="text-gray-600">{localeStore.t.roadmapQuest.nodesCleared}</span>
             <strong>{masteredCount} / {totalStationsAllTracks}</strong>
           </div>
         </div>
@@ -128,20 +130,20 @@
     <!-- Kotak Pencarian Misi -->
     <div class="bg-[#EBF1FC] border border-white p-2.5 text-[11px] space-y-1.5">
       <label for="station-search" class="font-bold text-[#0F2C6B] block"
-        >🔍 Search Station / Topic:</label
+        ><XpIcon name="search" class="w-3 h-3" /> {localeStore.t.roadmapQuest.searchLabel}</label
       >
       <input
         id="station-search"
         type="text"
         bind:value={searchQuery}
-        placeholder="Cari HTTP, Git, Flexbox, SQL..."
+        placeholder={localeStore.t.roadmapQuest.searchPlaceholder}
         class="w-full bg-white border-2 border-gray-400 border-t-gray-600 border-l-gray-600 px-2 py-1 text-xs focus:outline-none focus:border-[#0055EA]"
       />
     </div>
 
     <!-- Filter Status -->
     <div class="bg-[#EBF1FC] border border-white p-2.5 text-[11px] space-y-1">
-      <div class="font-bold text-[#0F2C6B] mb-1">Filter Station Status:</div>
+      <div class="font-bold text-[#0F2C6B] mb-1">{localeStore.t.roadmapQuest.filterLabel}</div>
       <label class="flex items-center gap-2 cursor-pointer">
         <input
           type="radio"
@@ -149,7 +151,7 @@
           value="all"
           bind:group={filterStatus}
         />
-        <span>All Stations ({activeTrack.stations.length})</span>
+        <span>{localeStore.t.roadmapQuest.allStations(activeTrack.stations.length)}</span>
       </label>
       <label class="flex items-center gap-2 cursor-pointer">
         <input
@@ -158,7 +160,7 @@
           value="mastered"
           bind:group={filterStatus}
         />
-        <span>Mastered</span>
+        <span>{localeStore.t.roadmapQuest.mastered}</span>
       </label>
       <label class="flex items-center gap-2 cursor-pointer">
         <input
@@ -167,7 +169,7 @@
           value="locked"
           bind:group={filterStatus}
         />
-        <span>Locked</span>
+        <span>{localeStore.t.roadmapQuest.locked}</span>
       </label>
     </div>
 
@@ -176,7 +178,7 @@
       onclick={onOpenHandbook}
       class="mt-auto w-full py-2 px-2.5 bg-[#F5F4EE] hover:bg-white border-2 border-white border-b-gray-500 border-r-gray-500 text-[11px] font-bold text-[#0F2C6B] cursor-pointer shadow-2xs"
     >
-      📘 Open Dev Handbook
+      <XpIcon name="book-fill" class="w-3 h-3" /> {localeStore.t.roadmapQuest.openHandbook}
     </button>
   </div>
 
@@ -189,7 +191,7 @@
       class="flex flex-wrap items-center justify-between gap-2 bg-[#F3F1E6] border border-gray-400 px-2.5 py-1.5 text-[11px]"
     >
       <div class="font-mono text-gray-700 truncate">
-        📂 C:\WiraQuest\Career_Roadmaps\{activeTrack.id}\
+        <XpIcon name="folder2-open" class="w-3 h-3" /> C:\WiraQuest\Career_Roadmaps\{activeTrack.id}\
       </div>
       <button
         type="button"
@@ -197,7 +199,7 @@
         onclick={openCurrentActiveStation}
         class="px-3 py-1 bg-[#2E7D32] hover:bg-[#256628] text-white font-bold text-[11px] border-2 border-green-200 border-b-green-950 border-r-green-950 cursor-pointer"
       >
-        🗺️ Open Interactive Skill-Tree Map ➔
+        <XpIcon name="map" class="w-3 h-3" /> {localeStore.t.roadmapQuest.openSkillTree} <XpIcon name="arrow-right" class="w-3 h-3" />
       </button>
     </div>
 
@@ -281,27 +283,27 @@
                     <span
                       class="text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-400 px-1.5 py-0.5"
                     >
-                      ✓ MASTERED ({"★".repeat(completion.stars)} • {completion.bestScore}
+                      <XpIcon name="check-lg" class="w-3 h-3 inline" /> {localeStore.t.roadmapQuest.masteredBadge} ({#each Array(completion.stars) as _}<XpIcon name="star-fill" class="w-2.5 h-2.5 inline" />{/each} • {completion.bestScore}
                       pts)
                     </span>
                   {:else if status === "active"}
                     <span
                       class="text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-400 px-1.5 py-0.5 animate-pulse"
                     >
-                      ▶ READY TO PLAY
+                      {localeStore.t.roadmapQuest.readyToPlayBadge}
                     </span>
                   {:else}
                     <span
                       class="text-[10px] font-bold bg-gray-200 text-gray-600 border border-gray-300 px-1.5 py-0.5"
                     >
-                      🔒 LOCKED (Selesaikan Stasiun #{station.order - 1})
+                      <XpIcon name="lock-fill" class="w-3 h-3 inline" /> {localeStore.t.roadmapQuest.lockedBadge(station.order - 1)}
                     </span>
                   {/if}
                 </div>
 
-                <h4 class="font-bold text-sm text-slate-900">
-                  {station.isBoss ? "🥚 " : "🚉 "}
-                  {station.title}
+                <h4 class="font-bold text-sm text-slate-900 flex items-center gap-1.5">
+                  {#if station.isBoss}<XpIcon name="egg-fill" class="w-3.5 h-3.5" />{:else}<XpIcon name="train-front" class="w-3.5 h-3.5" />{/if}
+                  <span>{station.title}</span>
                   <span class="text-xs font-normal text-gray-500"
                     >— {station.category}</span
                   >
@@ -315,7 +317,7 @@
                 class="shrink-0 flex sm:flex-col items-end justify-between gap-2"
               >
                 <span class="text-[10.5px] font-mono font-bold text-[#1E3A8A]">
-                  +{station.baseXp} Base XP
+                  {localeStore.t.roadmapQuest.baseXp(station.baseXp)}
                 </span>
 
                 {#if status !== "locked"}
@@ -329,8 +331,8 @@
                       : 'bg-[#2E7D32] hover:bg-[#256628] text-white'}"
                   >
                     {status === "mastered"
-                      ? "↻ Replay Station"
-                      : "▶ Enter Playground"}
+                      ? localeStore.t.roadmapQuest.replayStation
+                      : localeStore.t.roadmapQuest.enterPlayground}
                   </button>
                 {/if}
               </div>

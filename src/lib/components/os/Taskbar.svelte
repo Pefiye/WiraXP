@@ -4,6 +4,7 @@
 	import { systemState } from '$lib/stores/systemState.svelte';
 	import { windowManager } from '$lib/stores/windowManager.svelte';
 	import { wiraSave } from '$lib/stores/wiraSave.svelte';
+	import { localeStore } from '$lib/stores/locale.svelte';
 
 	function formatTime(date: Date): string {
 		const hours = String(date.getHours()).padStart(2, '0');
@@ -104,7 +105,7 @@
 		onclick={() => systemState.toggleStartMenu()}
 	>
 		<XpIcon name="windows" class="w-4 h-4 text-white drop-shadow" />
-		<span>Start</span>
+		<span>{localeStore.t.os.start}</span>
 	</button>
 
 	<div
@@ -133,7 +134,7 @@
 					{#if appDef?.iconName}
 						<XpIcon name={appDef.iconName} class="w-3.5 h-3.5 shrink-0" />
 					{/if}
-					<span class="truncate">{win.title}</span>
+					<span class="truncate">{appDef?.titleKey ? localeStore.t.apps[appDef.titleKey] : win.title}</span>
 				</button>
 			{/each}
 		</div>
@@ -171,6 +172,14 @@
 	<div
 		class="h-full shrink-0 xp-tray pl-3 pr-3 flex items-center gap-2 text-xs text-white"
 	>
+		{#if wiraSave.toastMessage}
+			<span
+				data-testid="save-toast"
+				class="border border-black bg-[#FFFFE1] px-2 py-0.5 text-[11px] text-black rounded-[3px] shadow-md"
+			>
+				{wiraSave.toastMessage}
+			</span>
+		{/if}
 		<time data-testid="system-clock" class="font-medium xp-title-text-shadow">{clockText}</time>
 	</div>
 </footer>

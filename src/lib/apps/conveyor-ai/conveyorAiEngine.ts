@@ -20,6 +20,8 @@ export interface MissionConfig {
 	difficulty: 'Standard' | 'Elevated' | 'Critical';
 	spawnIntervalMs: number;
 	tokenSpeedPctPerSec: number;
+	baseLanes: number;
+	maxLanes: number;
 	bossName: string;
 	cleanTokens: TokenTemplate[];
 	toxicTokens: TokenTemplate[];
@@ -31,7 +33,7 @@ export interface ConveyorToken {
 	label: string;
 	kind: TokenKind;
 	category: string;
-	lane: 0 | 1 | 2;
+	lane: number;
 	/** Horizontal progress along the belt: 0 (left spawn) -> 100 (AI Core hopper) */
 	xPct: number;
 	speedPctPerSec: number;
@@ -56,6 +58,7 @@ export type ConveyorAiStatsMap = Partial<Record<MissionId, MissionBestRecord>>;
 export const CONVEYOR_DURATION_SEC = 45;
 export const BOSS_ACCURACY_THRESHOLD = 85;
 export const LANE_COUNT = 3;
+export const MAX_LANE_COUNT = 6;
 export const BOSS_VICTORY_BONUS = 1500;
 
 export const MISSIONS: MissionConfig[] = [
@@ -64,8 +67,10 @@ export const MISSIONS: MissionConfig[] = [
 		name: 'Spam Detector AI',
 		subtitle: 'Filter phishing & crypto scams out of legitimate inbox traffic.',
 		difficulty: 'Standard',
-		spawnIntervalMs: 1150,
-		tokenSpeedPctPerSec: 20,
+		spawnIntervalMs: 1100,
+		tokenSpeedPctPerSec: 21,
+		baseLanes: 3,
+		maxLanes: 4,
 		bossName: 'PhishNet Overlord',
 		cleanTokens: [
 			{ label: 'Order Receipt', kind: 'clean', category: 'Transactional' },
@@ -96,8 +101,10 @@ export const MISSIONS: MissionConfig[] = [
 		name: 'Cybersecurity Guard AI',
 		subtitle: 'Inspect live network packets and neutralize zero-day exploits.',
 		difficulty: 'Elevated',
-		spawnIntervalMs: 980,
-		tokenSpeedPctPerSec: 23,
+		spawnIntervalMs: 920,
+		tokenSpeedPctPerSec: 25,
+		baseLanes: 4,
+		maxLanes: 5,
 		bossName: 'Data Breach Boss',
 		cleanTokens: [
 			{ label: 'Verified SSL', kind: 'clean', category: 'TLS 1.3' },
@@ -128,8 +135,10 @@ export const MISSIONS: MissionConfig[] = [
 		name: 'Medical Diagnosis AI',
 		subtitle: 'Curate clinical diagnostics while purging corrupted & biased samples.',
 		difficulty: 'Critical',
-		spawnIntervalMs: 880,
-		tokenSpeedPctPerSec: 25,
+		spawnIntervalMs: 800,
+		tokenSpeedPctPerSec: 28,
+		baseLanes: 4,
+		maxLanes: 6,
 		bossName: 'Artifact Drift Hydra',
 		cleanTokens: [
 			{ label: 'Calibrated MRI', kind: 'clean', category: 'Imaging' },
@@ -221,18 +230,38 @@ export function applyTokenOutcome(stats: ConveyorStats, isCorrect: boolean): Con
 }
 
 /**
- * Spawns a new data token on one of the 3 conveyor lanes.
+ * Computes active lane count and speed multiplier as elapsed time progresses.
+ * Expands from mission.baseLanes up to mission.maxLanes (up to 6 on higher levels).
+ */
+export function getDynamicLevelScaling(
+	mission: MissionConfig,
+	elapsedSec: number = 0
+): { laneCount: number; speedMultiplier: number; spawnIntervalMs: number } {
+	const progress = Math.min(1, Math.max(0, elapsedSec / CONVEYOR_DURATION_SEC));
+	const extraLanes = Math.floor(progress * (mission.maxLanes - mission.baseLanes + 0.99));
+	const laneCount = Math.min(MAX_LANE_COUNT, mission.baseLanes + extraLanes);
+	const speedMultiplier = 1 + progress * 0.35;
+	const spawnIntervalMs = Math.max(480, Math.round(mission.spawnIntervalMs / (1 + progress * 0.25)));
+
+	return { laneCount, speedMultiplier, spawnIntervalMs };
+}
+
+/**
+ * Spawns a new data token on one of the active conveyor lanes.
  * Toxic probability is slightly weighted (45%) so the player stays actively engaged.
  */
 export function spawnToken(
 	mission: MissionConfig,
 	nextId: number,
-	rng: () => number = Math.random
+	rng: () => number = Math.random,
+	activeLanes: number = mission.baseLanes,
+	speedMultiplier: number = 1
 ): ConveyorToken {
 	const isToxic = rng() < 0.45;
 	const pool = isToxic ? mission.toxicTokens : mission.cleanTokens;
 	const template = pool[Math.floor(rng() * pool.length) % pool.length];
-	const lane = (Math.floor(rng() * LANE_COUNT) % LANE_COUNT) as 0 | 1 | 2;
+	const safeLanes = Math.max(1, Math.min(MAX_LANE_COUNT, activeLanes));
+	const lane = Math.floor(rng() * safeLanes) % safeLanes;
 	const speedVariance = 0.9 + rng() * 0.25;
 
 	return {
@@ -242,7 +271,7 @@ export function spawnToken(
 		category: template.category,
 		lane,
 		xPct: 0,
-		speedPctPerSec: mission.tokenSpeedPctPerSec * speedVariance
+		speedPctPerSec: mission.tokenSpeedPctPerSec * speedMultiplier * speedVariance
 	};
 }
 

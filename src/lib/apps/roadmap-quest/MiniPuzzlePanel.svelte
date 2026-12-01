@@ -9,6 +9,8 @@
     playErrorSound,
     playGatePassSound,
   } from "./retroSound";
+  import XpIcon from "$lib/components/os/XpIcon.svelte";
+  import { localeStore } from "$lib/stores/locale.svelte";
 
   interface Props {
     station: StationNode;
@@ -139,7 +141,7 @@
       feedbackBanner = null;
       const nextRouted = routedCount + 1;
       routedCount = nextRouted;
-      lastGateFeedback = `✓ Paket #${currentScenarioIdx + 1} (${current.endpoint}) berhasil lewat gerbang ${code}!`;
+      lastGateFeedback = `Paket #${currentScenarioIdx + 1} (${current.endpoint}) berhasil lewat gerbang ${code}!`;
 
       if (nextRouted >= scenarios.length) {
         onCompleteStation();
@@ -197,7 +199,7 @@
   <div
     class="px-3 py-1.5 bg-gradient-to-r from-[#8BA7DF] to-[#B7C9EE] border-b border-[#808080] text-[#0F2C6B] font-bold text-xs flex items-center justify-between"
   >
-    <span>Active Micro-Puzzle</span>
+    <span>{localeStore.t.roadmapQuest.activeMicroPuzzle}</span>
     <span class="text-[10px] font-mono bg-white/70 px-1.5 py-0.5 rounded-xs">
       {station.codeLabel}
     </span>
@@ -207,17 +209,17 @@
     <!-- Judul Misi -->
     <div>
       <h3 class="font-bold text-sm text-[#1E3A8A] leading-snug">
-        Mission #{String(station.order).padStart(2, "0")}: {station.title}
+        {localeStore.t.roadmapQuest.missionOrder(station.order, station.title)}
       </h3>
       <p class="text-[11px] text-gray-600">{station.category}</p>
     </div>
 
-    <!-- Kotak Panduan Cara Bermain (Selalu Jelas bagi Pemula) -->
+    <!-- Kotak Panduan Cara Bermain -->
     <div class="bg-[#EEF4FF] border border-[#93B4F5] p-2 space-y-1">
       <div
         class="text-[9.5px] font-extrabold tracking-wider text-[#0F2C6B] uppercase"
       >
-        📖 Cara Bermain (Langkah Demi Langkah)
+        <span class="inline-flex items-center gap-1"><XpIcon name="book" size={10} /></span> {localeStore.t.roadmapQuest.howToPlayTitle}
       </div>
       <ol
         class="list-decimal pl-4 space-y-0.5 text-[10.5px] text-slate-800 leading-snug"
@@ -231,7 +233,7 @@
     <!-- Timer LCD & Progress Bar -->
     <div class="grid grid-cols-2 gap-2 items-center">
       <div>
-        <div class="text-[9.5px] font-bold text-gray-600 mb-0.5">TIME</div>
+        <div class="text-[9.5px] font-bold text-gray-600 mb-0.5">{localeStore.t.roadmapQuest.timeLabel}</div>
         <div
           class="px-2 py-1 bg-[#18261B] border-2 border-gray-500 text-[#4ADE80] font-mono font-bold text-sm text-center tracking-wider"
         >
@@ -240,7 +242,7 @@
       </div>
       <div>
         <div class="text-[9.5px] font-bold text-gray-600 mb-0.5">
-          PROGRESS ({progressStepCount}/{totalStepCount})
+          {localeStore.t.roadmapQuest.progressLabel(progressStepCount, totalStepCount)}
         </div>
         <div class="h-6 bg-white border border-gray-400 p-1 flex gap-1">
           {#each Array.from({ length: totalStepCount }) as _, idx}
@@ -291,7 +293,7 @@
                 class="px-2 py-1.5 bg-[#DCFCE7] border border-[#166534] font-mono text-[11px] font-bold text-[#14532D] flex items-center justify-between"
               >
                 <span>[ {getCardLabel(assignedId)} ]</span>
-                <span>✓</span>
+                <span><XpIcon name="check" size={9} /></span>
               </div>
             {:else}
               <div class="py-0.5 text-[10px] text-gray-400 italic">
@@ -361,13 +363,13 @@
             <div
               class="flex items-center gap-2 pt-1 text-[10px] font-mono text-emerald-400"
             >
-              <span>🌐 Browser</span>
+              <span class="inline-flex items-center gap-1"><XpIcon name="globe" size={9} /></span> Browser
               <span
                 class="flex-1 border-b border-dashed border-emerald-500 text-center"
               >
-                ──[📦]──▶
+                ──[<XpIcon name="box" size={9} />]──<XpIcon name="arrow-right-short" size={9} />
               </span>
-              <span>🖥️ Server</span>
+              <span class="inline-flex items-center gap-1"><XpIcon name="laptop" size={9} /></span> Server
             </div>
           </div>
         {/if}
@@ -391,7 +393,7 @@
                   {gate.desc}
                 </div>
               </div>
-              <span class="font-bold text-xs shrink-0">PILIH ➔</span>
+              <span class="font-bold text-xs shrink-0 inline-flex items-center gap-1">PILIH <XpIcon name="arrow-right-short" size={9} /></span>
             </button>
           {/each}
         </div>
@@ -418,9 +420,12 @@
           </div>
 
           <div
-            class="relative z-10 px-2 py-1 bg-amber-300 border-2 border-amber-700 text-black font-mono font-bold text-[10px] shadow-md transition-all"
+            class="relative z-10 px-2 py-1 bg-amber-300 border-2 border-amber-700 text-black font-mono font-bold text-[10px] shadow-md transition-all flex items-center gap-1"
           >
-            {station.flexboxConfig.itemLabel}
+            {#if station.flexboxConfig.itemIcon}
+              <XpIcon name={station.flexboxConfig.itemIcon} class="w-3 h-3 inline" />
+            {/if}
+            <span>{station.flexboxConfig.itemLabel}</span>
           </div>
         </div>
 
@@ -447,7 +452,7 @@
           </div>
 
           <div class="text-[10px] font-mono font-bold text-slate-700 pt-1">
-            2. align-items (Vertikal):
+            {localeStore.t.roadmapQuest.alignVerticalLabel}
           </div>
           <div class="grid grid-cols-3 gap-1">
             {#each ["flex-start", "center", "flex-end"] as val}
@@ -475,7 +480,7 @@
       <div
         class="p-2 bg-amber-50 border border-amber-400 text-[10.5px] text-amber-950 leading-snug"
       >
-        <strong>💡 Hint:</strong>
+        <strong class="inline-flex items-center gap-1"><XpIcon name="lightbulb" size={10} /> {localeStore.t.roadmapQuest.hintLabel}</strong>
         {station.hint}
       </div>
     {/if}
@@ -488,7 +493,7 @@
         <div
           class="inline-block px-1.5 py-0.5 bg-red-600 text-white font-black text-[9px] uppercase tracking-wider"
         >
-          ❌ ROUTE REJECTED
+          <span class="inline-flex items-center gap-1"><XpIcon name="x-octagon" size={9} /></span> {localeStore.t.roadmapQuest.routeRejected}
         </div>
         <div class="font-semibold">{feedbackBanner.text}</div>
       </div>
@@ -504,13 +509,14 @@
         onclick={handleVerify}
         class="w-full py-2 px-3 bg-[#2E7D32] hover:bg-[#256628] text-white font-bold text-xs border-2 border-green-200 border-b-green-950 border-r-green-950 shadow-xs cursor-pointer"
       >
-        [ 🚀 {station.verifyButtonLabel} ]
+        [<XpIcon name="rocket-fill" size={9} /> {station.verifyButtonLabel}]
       </button>
     {:else}
       <div
-        class="w-full py-1.5 px-2 bg-emerald-50 border border-emerald-400 text-center text-[10.5px] font-bold text-emerald-900"
+        class="w-full py-1.5 px-2 bg-emerald-50 border border-emerald-400 text-center text-[10.5px] font-bold text-emerald-900 flex items-center justify-center gap-1.5"
       >
-        👆 Klik gerbang hijau di atas untuk mengirim paket!
+        <XpIcon name="hand-index" class="w-3 h-3 inline" />
+        <span>{localeStore.t.roadmapQuest.clickGreenGateHint}</span>
       </div>
     {/if}
 
@@ -524,7 +530,11 @@
         ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
         : 'bg-white hover:bg-amber-50 text-slate-800'}"
     >
-      {hintsUsed > 0 ? "[ ✓ Hint Unlocked ]" : "[ ? Hint (-50 XP) ]"}
+      {#if hintsUsed > 0}
+        {localeStore.t.roadmapQuest.hintUnlocked}
+      {:else}
+        {localeStore.t.roadmapQuest.useHintCost}
+      {/if}
     </button>
   </div>
 </aside>
