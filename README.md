@@ -140,11 +140,15 @@ WiraXP dibangun menggunakan tumpukan teknologi modern yang ringan, cepat, dan te
 Proyek **WiraXP** dirancang dan dikembangkan secara kolaboratif oleh:
 
 - **Wildan Izhar Al Haqq (`Wldnz`)**  
-  _Peran_: Perancangan UI/UX (_Figma_), arsitektur & implementasi modul **RoadmapQuest.exe**, **LogicLab.exe**, **RegexDetective.exe**, **WiraTunes.exe**, serta infrastruktur **Scoreboard**.  
+  _Peran_: Perancangan UI/UX (_Figma_), implementasi **Windows XP Luna Design System** (`app.css` & ikonografi SVG), arsitektur dan pengembangan **LogicLab.exe** (simulator sirkuit & papan sirkuit interaktif), **RegexDetective.exe**, **RoadmapQuest.exe**, **WiraTunes.exe**, **Notepad.exe**, efek audio retro (Web Audio API), serta infrastruktur **Scoreboard / Leaderboard**.  
   🔗 [GitHub](https://github.com/wldnz) | 🌐 [Website](https://wldnz.xyz)
 
+
 - **Radit (`Pefiye`)**  
-  _Peran_: Arsitektur **Core Desktop Shell**, **Window Manager**, sistem persistensi (`wiraSave`), pengujian E2E, serta implementasi modul **ConveyorAI.exe** dan **CodeTyper.exe**.  
+  _Peran_: **Lead Desktop & Core Architecture**  
+  - **Desktop Shell & Window Manager**: Merancang alur penuh mulai dari *Lock Screen*, *Desktop*, *Start Menu*, hingga manajemen jendela (*drag*, *resize*, *minimize*, *maximize*, animasi UI, dan *viewport responsiveness*).
+  - **Core Framework & Sistem**: Membangun arsitektur dasar registrasi aplikasi (`registry.ts`), sistem penyimpanan lokal (`wiraSave`), manajemen audio (`SoundStore`), serta pengujian E2E (Playwright).
+  - **Aplikasi & Utilitas**: Mengembangkan **ConveyorAI.exe**, **CodeTyper.exe**, jendela **Welcome / System Info**, dan **Settings**.  
   🔗 [GitHub](https://github.com/pefiye) | 🌐 [Website](https://pefiye.net)
 
 ---
